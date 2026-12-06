@@ -1,0 +1,542 @@
+/* 词灵图鉴 · 程序化版画插画
+ * 风格：夜间博物馆 / 丝网版画（riso）——纸底、拱形窗、发光日轮、奶油色地台、墨色剪影。
+ * 全部由 SVG 现场生成，无外部图片依赖。
+ */
+window.CARD_ART = (function () {
+  'use strict';
+
+  /* ---------- 工具 ---------- */
+  function hash(str) {
+    var x = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      x ^= str.charCodeAt(i);
+      x = Math.imul(x, 16777619);
+    }
+    return x >>> 0;
+  }
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hex2rgb(h) {
+    h = (h || '#000').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgb2hex(r, g, b) {
+    var f = function (v) { return ('0' + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2); };
+    return '#' + f(r) + f(g) + f(b);
+  }
+  function mix(c1, c2, t) {
+    var a = hex2rgb(c1), b = hex2rgb(c2);
+    return rgb2hex(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
+  }
+  function light(c, t) { return mix(c, '#ffffff', t); }
+  function dark(c, t) { return mix(c, '#000000', t); }
+  function n(v) { return Math.round(v * 100) / 100; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  var RCOLOR = { N: '#7f8a93', R: '#3f6f9e', SR: '#c08a2e', SSR: '#b4508c', UR: '#d9b24c' };
+  var RSHORT = { N: 'N', R: 'R', SR: 'SR', SSR: 'SSR', UR: 'UR' };
+
+  /* ---------- 语义符号（坐标系：x -52..52，y -108..0，基线 y=0） ---------- */
+  /* 每个符号：k=墨色 p=纸色 a=点缀色 */
+  var MOTIF = {
+    mountain: function (k, p, a) {
+      return '<path d="M-54 0 L-32 -44 L-22 -26 L-6 -72 L12 -34 L24 -50 L54 0 Z" fill="' + p + '"/>' +
+        '<path d="M-6 -72 L-13 -58 L-6 -60 L-1 -53 L5 -61 L11 -55 Z" fill="' + k + '" opacity=".55"/>' +
+        '<path d="M-32 -44 L-27 -36 L-22 -40 L-19 -34 Z" fill="' + k + '" opacity=".4"/>' +
+        '<path d="M-54 0 L54 0" stroke="' + k + '" stroke-width="2" opacity=".45"/>';
+    },
+    water: function (k, p, a) {
+      var w = '<path d="M-52 -8 q13 -12 26 0 t26 0 t26 0 t26 0" fill="none" stroke="' + p + '" stroke-width="3.4"/>' +
+        '<path d="M-52 -26 q13 -12 26 0 t26 0 t26 0 t26 0" fill="none" stroke="' + p + '" stroke-width="3" opacity=".72"/>' +
+        '<path d="M-52 -44 q13 -12 26 0 t26 0 t26 0 t26 0" fill="none" stroke="' + p + '" stroke-width="2.6" opacity=".45"/>';
+      return w + '<circle cx="18" cy="-62" r="6" fill="' + a + '"/>';
+    },
+    leaf: function (k, p, a) {
+      return '<path d="M0 0 C-4 -28 -4 -56 0 -88" fill="none" stroke="' + p + '" stroke-width="3.2"/>' +
+        '<path d="M0 -30 C-24 -36 -36 -54 -32 -74 C-12 -70 -2 -52 0 -30 Z" fill="' + p + '"/>' +
+        '<path d="M0 -36 C24 -42 36 -60 32 -80 C12 -76 2 -58 0 -36 Z" fill="' + p + '" opacity=".92"/>' +
+        '<path d="M0 -66 C-12 -74 -22 -82 -30 -88 C-14 -88 -4 -80 0 -66 Z" fill="' + p + '"/>' +
+        '<path d="M0 -36 C-12 -46 -22 -58 -30 -74 M0 -40 C12 -50 22 -62 30 -80" fill="none" stroke="' + k + '" stroke-width="1.4" opacity=".45"/>';
+    },
+    flower: function (k, p, a) {
+      var s = '<path d="M0 0 C0 -24 0 -40 0 -62" fill="none" stroke="' + p + '" stroke-width="3"/>';
+      for (var i = 0; i < 6; i++) {
+        s += '<ellipse cx="0" cy="-80" rx="10" ry="17" fill="' + p + '" transform="rotate(' + (i * 60) + ' 0 -64)" opacity="' + (i % 2 ? 0.85 : 1) + '"/>';
+      }
+      s += '<circle cx="0" cy="-64" r="9" fill="' + a + '"/>';
+      s += '<path d="M0 -34 C-14 -40 -22 -50 -26 -60 C-12 -56 -4 -46 0 -34 Z" fill="' + p + '" opacity=".9"/>';
+      s += '<path d="M0 -44 C14 -50 22 -60 26 -70 C12 -66 4 -56 0 -44 Z" fill="' + p + '" opacity=".9"/>';
+      return s;
+    },
+    animal: function (k, p, a) {
+      return '<path d="M0 -8 C-17 -8 -27 2 -27 14 C-27 24 -16 28 0 28 C16 28 27 24 27 14 C27 2 17 -8 0 -8 Z" fill="' + p + '"/>' +
+        '<ellipse cx="-23" cy="-14" rx="7" ry="10" fill="' + p + '" transform="rotate(-22 -23 -14)"/>' +
+        '<ellipse cx="-8" cy="-25" rx="7" ry="10" fill="' + p + '" transform="rotate(-8 -8 -25)"/>' +
+        '<ellipse cx="8" cy="-25" rx="7" ry="10" fill="' + p + '" transform="rotate(8 8 -25)"/>' +
+        '<ellipse cx="23" cy="-14" rx="7" ry="10" fill="' + p + '" transform="rotate(22 23 -14)"/>' +
+        '<circle cx="-38" cy="-30" r="2.2" fill="' + a + '"/><circle cx="38" cy="-30" r="2.2" fill="' + a + '"/>';
+    },
+    space: function (k, p, a) {
+      return '<circle cx="0" cy="-58" r="27" fill="' + p + '"/>' +
+        '<path d="M-14 -66 C-6 -76 8 -78 16 -70" fill="none" stroke="' + k + '" stroke-width="2" opacity=".35"/>' +
+        '<ellipse cx="0" cy="-58" rx="45" ry="11" fill="none" stroke="' + a + '" stroke-width="3.2" transform="rotate(-18 0 -58)"/>' +
+        '<circle cx="-40" cy="-88" r="2.4" fill="' + p + '"/><circle cx="34" cy="-92" r="1.8" fill="' + p + '"/>' +
+        '<circle cx="-30" cy="-30" r="1.6" fill="' + p + '" opacity=".8"/><circle cx="40" cy="-36" r="2.6" fill="' + a + '"/>' +
+        '<path d="M-20 -96 l2.5 6 6 .5 -4.7 4 1.4 6 -5.2 -3.4 -5.2 3.4 1.4 -6 -4.7 -4 6 -.5z" fill="' + p + '" opacity=".9" transform="scale(.8)"/>';
+    },
+    book: function (k, p, a) {
+      return '<path d="M-46 -4 L-46 -34 C-30 -42 -12 -42 -2 -34 L-2 -4 Z" fill="' + p + '"/>' +
+        '<path d="M46 -4 L46 -34 C30 -42 12 -42 2 -34 L2 -4 Z" fill="' + p + '" opacity=".92"/>' +
+        '<path d="M-2 -34 L-2 -4" stroke="' + k + '" stroke-width="1.6" opacity=".5"/>' +
+        '<path d="M-40 -14 C-30 -19 -16 -19 -8 -14 M-40 -24 C-30 -29 -16 -29 -8 -24 M8 -14 C16 -19 30 -19 40 -14 M8 -24 C16 -29 30 -29 40 -24" fill="none" stroke="' + k + '" stroke-width="1.4" opacity=".4"/>' +
+        '<path d="M-46 -34 L-46 -4 L46 -4" fill="none" stroke="' + k + '" stroke-width="1.6" opacity=".45"/>' +
+        '<rect x="12" y="-40" width="7" height="22" fill="' + a + '" opacity=".9"/>';
+    },
+    tech: function (k, p, a) {
+      var s = '';
+      for (var i = 0; i < 8; i++) {
+        s += '<rect x="-4.5" y="-38" width="9" height="10" rx="2" fill="' + p + '" transform="rotate(' + (i * 45) + ')"/>';
+      }
+      s += '<circle cx="0" cy="-26" r="26" fill="' + p + '"/><circle cx="0" cy="-26" r="9" fill="' + k + '"/>';
+      s += '<path d="M-46 -6 H-30 V-20 H-18" fill="none" stroke="' + p + '" stroke-width="2"/>' +
+        '<path d="M46 -10 H34 V-24" fill="none" stroke="' + p + '" stroke-width="2"/>' +
+        '<circle cx="-30" cy="-6" r="2.6" fill="' + a + '"/><circle cx="34" cy="-10" r="2.6" fill="' + a + '"/>';
+      return s;
+    },
+    monument: function (k, p, a) {
+      var s = '<path d="M-50 0 H50 V-8 H-50 Z" fill="' + p + '"/>';
+      s += '<path d="M-40 -8 H40 V-16 H-40 Z" fill="' + p + '" opacity=".92"/>';
+      s += '<rect x="-24" y="-70" width="48" height="54" fill="' + p + '"/>';
+      s += '<path d="M-30 -70 H30 V-78 H-30 Z" fill="' + p + '"/>';
+      s += '<path d="M-34 -78 L0 -100 L34 -78 Z" fill="' + p + '" opacity=".95"/>';
+      s += '<path d="M-16 -70 V-16 M-6 -70 V-16 M6 -70 V-16 M16 -70 V-16" stroke="' + k + '" stroke-width="1.6" opacity=".38"/>';
+      s += '<circle cx="0" cy="-90" r="4" fill="' + a + '"/>';
+      return s;
+    },
+    letter: function (k, p, a) {
+      return '<path d="M-34 2 C-20 -28 4 -56 32 -92" fill="none" stroke="' + p + '" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M10 -52 C26 -62 36 -78 38 -92 C26 -86 14 -72 10 -52 Z" fill="' + p + '"/>' +
+        '<path d="M-46 -2 C-38 -10 -28 -10 -22 -2 C-16 6 -6 6 0 -2 C6 -10 16 -10 22 -2" fill="none" stroke="' + p + '" stroke-width="2.6" opacity=".8"/>' +
+        '<circle cx="34" cy="-98" r="3" fill="' + a + '"/>';
+    },
+    music: function (k, p, a) {
+      var s = '';
+      for (var i = 0; i < 5; i++) {
+        s += '<path d="M-50 ' + (-14 - i * 13) + ' H50" stroke="' + p + '" stroke-width="1.6" opacity="' + (0.35 + i * 0.06) + '"/>';
+      }
+      s += '<circle cx="-16" cy="-52" r="9" fill="' + p + '"/><path d="M-7 -52 V-92 L14 -86 V-48" stroke="' + p + '" stroke-width="3" fill="none"/>';
+      s += '<circle cx="14" cy="-48" r="9" fill="' + p + '"/><circle cx="14" cy="-48" r="3.4" fill="' + a + '"/>';
+      return s;
+    },
+    vessel: function (k, p, a) {
+      return '<path d="M-15 -86 H15 L19 -74 C27 -56 30 -38 22 -22 C16 -10 6 -3 0 0 C-6 -3 -16 -10 -22 -22 C-30 -38 -27 -56 -19 -74 Z" fill="' + p + '"/>' +
+        '<path d="M-18 -76 C-36 -74 -38 -52 -22 -46" fill="none" stroke="' + p + '" stroke-width="4"/>' +
+        '<path d="M18 -76 C36 -74 38 -52 22 -46" fill="none" stroke="' + p + '" stroke-width="4"/>' +
+        '<path d="M-24 -58 H24 M-20 -40 H20" stroke="' + k + '" stroke-width="2" opacity=".4"/>' +
+        '<path d="M-14 -70 H14" stroke="' + a + '" stroke-width="2.4" opacity=".8"/>';
+    },
+    dress: function (k, p, a) {
+      return '<path d="M0 -98 L0 -88" stroke="' + p + '" stroke-width="3"/>' +
+        '<path d="M-22 -88 H22 L0 -70 Z" fill="none" stroke="' + p + '" stroke-width="3"/>' +
+        '<path d="M-14 -70 L-22 -52 L-18 -50 L-26 -6 C-18 -1 18 -1 26 -6 L18 -50 L22 -52 L14 -70 Z" fill="' + p + '"/>' +
+        '<path d="M-19 -50 H19" stroke="' + a + '" stroke-width="3" opacity=".9"/>' +
+        '<path d="M-8 -66 L-11 -52 M8 -66 L11 -52" stroke="' + k + '" stroke-width="1.4" opacity=".35"/>';
+    },
+    food: function (k, p, a) {
+      return '<path d="M-42 -30 H42 C42 -8 24 -1 0 -1 C-24 -1 -42 -8 -42 -30 Z" fill="' + p + '"/>' +
+        '<ellipse cx="0" cy="-30" rx="42" ry="7" fill="none" stroke="' + p + '" stroke-width="2.4"/>' +
+        '<path d="M-30 -52 C-26 -62 -34 -68 -30 -78 M-8 -56 C-4 -68 -12 -74 -8 -84 M14 -52 C18 -62 10 -68 14 -78" fill="none" stroke="' + p + '" stroke-width="2.6" opacity=".65"/>' +
+        '<path d="M22 -96 L38 -44 M34 -98 L46 -46" stroke="' + p + '" stroke-width="2.6"/>' +
+        '<circle cx="-18" cy="-20" r="2.4" fill="' + a + '"/>';
+    },
+    plane: function (k, p, a) {
+      return '<path d="M-56 -34 C-30 -52 6 -60 40 -64" fill="none" stroke="' + a + '" stroke-width="1.6" stroke-dasharray="3 6" opacity=".8"/>' +
+        '<path d="M0 -54 L6 -36 L46 -4 L46 4 L10 -6 L5 14 L16 28 L16 34 L0 28 L-16 34 L-16 28 L-5 14 L-10 -6 L-46 4 L-46 -4 L-6 -36 Z" fill="' + p + '"/>' +
+        '<path d="M0 -46 L0 -18" stroke="' + k + '" stroke-width="1.4" opacity=".3"/>';
+    },
+    coin: function (k, p, a) {
+      return '<ellipse cx="0" cy="-8" rx="34" ry="11" fill="' + p + '"/>' +
+        '<ellipse cx="0" cy="-19" rx="34" ry="11" fill="' + p + '"/>' +
+        '<path d="M-34 -19 V-27 C-34 -20 -20 -15 0 -15 C20 -15 34 -20 34 -27 V-19" fill="' + p + '" opacity=".85"/>' +
+        '<ellipse cx="0" cy="-34" rx="34" ry="11" fill="' + p + '"/>' +
+        '<path d="M-34 -34 V-42 C-34 -35 -20 -30 0 -30 C20 -30 34 -35 34 -42 V-34" fill="' + p + '" opacity=".85"/>' +
+        '<path d="M0 -58 l4 9 10 1 -7.4 7 1.8 10 -8.4 -4.6 -8.4 4.6 1.8 -10 -7.4 -7 10 -1 z" fill="' + a + '"/>';
+    },
+    law: function (k, p, a) {
+      return '<path d="M0 -98 V-6" stroke="' + p + '" stroke-width="4"/>' +
+        '<path d="M-48 -86 H48" stroke="' + p + '" stroke-width="4"/>' +
+        '<path d="M-48 -86 L-58 -50 M-48 -86 L-38 -50" stroke="' + p + '" stroke-width="1.8"/>' +
+        '<path d="M48 -86 L38 -50 M48 -86 L58 -50" stroke="' + p + '" stroke-width="1.8"/>' +
+        '<path d="M-58 -50 C-50 -34 -38 -34 -38 -50 Z M38 -50 C46 -34 58 -34 58 -50 Z" fill="' + p + '"/>' +
+        '<path d="M-30 0 H30 V-8 H-30 Z" fill="' + p + '"/>' +
+        '<circle cx="0" cy="-100" r="4" fill="' + a + '"/>';
+    },
+    sword: function (k, p, a) {
+      return '<g transform="rotate(32)"><path d="M0 -92 L7 -78 V-20 H-7 V-78 Z" fill="' + p + '"/><path d="M-18 -20 H18 V-13 H-18 Z" fill="' + a + '"/><path d="M-4 -13 H4 V0 H-4 Z" fill="' + p + '"/></g>' +
+        '<g transform="rotate(-32)"><path d="M0 -92 L7 -78 V-20 H-7 V-78 Z" fill="' + p + '" opacity=".9"/><path d="M-18 -20 H18 V-13 H-18 Z" fill="' + a + '" opacity=".85"/><path d="M-4 -13 H4 V0 H-4 Z" fill="' + p + '" opacity=".9"/></g>';
+    },
+    person: function (k, p, a) {
+      return '<circle cx="0" cy="-80" r="15" fill="' + p + '"/>' +
+        '<path d="M-32 0 C-32 -44 -18 -62 0 -62 C18 -62 32 -44 32 0 Z" fill="' + p + '"/>' +
+        '<path d="M0 -62 L0 -30 L-9 0 M0 -30 L9 0" fill="none" stroke="' + k + '" stroke-width="2" opacity=".38"/>' +
+        '<circle cx="0" cy="-20" r="2.6" fill="' + a + '"/>';
+    },
+    figure: function (k, p, a) {
+      return '<circle cx="16" cy="-78" r="10" fill="' + p + '"/>' +
+        '<path d="M14 -68 L2 -36" stroke="' + p + '" stroke-width="9" stroke-linecap="round"/>' +
+        '<path d="M13 -64 L34 -50 M13 -50 L-12 -40" stroke="' + p + '" stroke-width="6.6" stroke-linecap="round"/>' +
+        '<path d="M2 -36 L-20 -6 M2 -36 L26 -8" stroke="' + p + '" stroke-width="7.4" stroke-linecap="round"/>' +
+        '<path d="M-42 -64 H-24 M-46 -44 H-28" stroke="' + a + '" stroke-width="2.6" opacity=".85"/>';
+    },
+    heart: function (k, p, a) {
+      return '<path d="M0 0 C-6 -12 -44 -30 -44 -56 C-44 -74 -30 -84 -16 -80 C-8 -77 -2 -70 0 -62 C2 -70 8 -77 16 -80 C30 -84 44 -74 44 -56 C44 -30 6 -12 0 0 Z" fill="' + p + '"/>' +
+        '<path d="M-34 -34 H-12 L-6 -46 L2 -24 L9 -40 L14 -34 H34" fill="none" stroke="' + a + '" stroke-width="2.6" stroke-linejoin="round"/>';
+    },
+    clock: function (k, p, a) {
+      var s = '<circle cx="0" cy="-54" r="36" fill="' + p + '"/>';
+      for (var i = 0; i < 12; i++) {
+        s += '<path d="M0 -86 L0 -80" stroke="' + k + '" stroke-width="' + (i % 3 ? 1.2 : 2.4) + '" opacity=".5" transform="rotate(' + (i * 30) + ' 0 -54)"/>';
+      }
+      s += '<path d="M0 -54 L0 -76 M0 -54 L18 -44" stroke="' + k + '" stroke-width="3" stroke-linecap="round"/>';
+      s += '<circle cx="0" cy="-54" r="3.4" fill="' + a + '"/>';
+      s += '<path d="M-34 -54 L-34 -92 L34 -92 L34 -54" fill="none" stroke="' + p + '" stroke-width="2" opacity=".55"/>';
+      return s;
+    },
+    weather: function (k, p, a) {
+      return '<circle cx="-22" cy="-70" r="15" fill="' + a + '" opacity=".9"/>' +
+        '<path d="M-46 -46 a12 12 0 0 1 2 -24 a16 16 0 0 1 30 -4 a12 12 0 0 1 8 24 Z" fill="' + p + '"/>' +
+        '<path d="M-28 -26 L-34 -8 M-6 -26 L-12 -8 M16 -26 L10 -8 M34 -30 L28 -12" stroke="' + p + '" stroke-width="2.6" opacity=".6" stroke-linecap="round"/>' +
+        '<circle cx="30" cy="-56" r="2.2" fill="' + p + '"/>';
+    },
+    fire: function (k, p, a) {
+      return '<path d="M0 0 C-26 -8 -30 -30 -20 -48 C-14 -60 -6 -68 0 -88 C6 -72 16 -62 18 -48 C22 -28 14 -6 0 0 Z" fill="' + p + '"/>' +
+        '<path d="M0 -6 C-12 -14 -12 -28 -6 -40 C-3 -48 0 -52 0 -60 C2 -52 8 -46 8 -38 C10 -24 6 -12 0 -6 Z" fill="' + a + '"/>';
+    },
+    map: function (k, p, a) {
+      return '<path d="M-46 -4 L-16 -14 L16 -4 L46 -14 V-88 L16 -98 L-16 -88 L-46 -78 Z" fill="' + p + '"/>' +
+        '<path d="M-16 -88 V-14 M16 -98 V-4" stroke="' + k + '" stroke-width="1.6" opacity=".35"/>' +
+        '<path d="M-34 -26 C-20 -44 -4 -34 8 -52 C16 -66 26 -62 34 -76" fill="none" stroke="' + a + '" stroke-width="2.4" stroke-dasharray="4 5"/>' +
+        '<path d="M34 -84 a7 7 0 0 1 7 7 c0 6 -7 12 -7 12 s-7 -6 -7 -12 a7 7 0 0 1 7 -7 Z" fill="' + k + '" opacity=".75"/>' +
+        '<circle cx="34" cy="-77" r="2.4" fill="' + p + '"/>';
+    },
+    factory: function (k, p, a) {
+      return '<path d="M-50 0 H50 V-44 H10 V-56 L2 -44 H-16 V-62 L-24 -44 H-50 Z" fill="' + p + '"/>' +
+        '<path d="M-42 -48 H-34 V-38 H-42 Z M-28 -48 H-20 V-38 H-28 Z M-2 -34 H6 V-24 H-2 Z M12 -34 H20 V-24 H12 Z M26 -34 H34 V-24 H26 Z" fill="' + k + '" opacity=".45"/>' +
+        '<path d="M-42 -62 C-42 -76 -30 -74 -30 -86 M-12 -60 C-12 -72 -2 -72 -2 -82" fill="none" stroke="' + p + '" stroke-width="3" opacity=".45"/>' +
+        '<circle cx="-30" cy="-90" r="5" fill="' + p + '" opacity=".35"/><circle cx="-2" cy="-86" r="4" fill="' + p + '" opacity=".3"/>';
+    },
+    farm: function (k, p, a) {
+      return '<path d="M-34 -34 L-34 -74 L0 -94 L34 -74 L34 -34 Z" fill="' + p + '"/>' +
+        '<path d="M-38 -70 L0 -96 L38 -70" fill="none" stroke="' + p + '" stroke-width="4"/>' +
+        '<path d="M-9 -34 V-58 H9 V-34" fill="' + k + '" opacity=".5"/>' +
+        '<path d="M-52 -6 H52 M-52 -18 H52" stroke="' + p + '" stroke-width="2.4" opacity=".4"/>' +
+        '<circle cx="30" cy="-84" r="8" fill="' + a + '"/>';
+    },
+    flag: function (k, p, a) {
+      return '<path d="M-30 0 V-100" stroke="' + p + '" stroke-width="4"/>' +
+        '<path d="M-28 -96 C-10 -102 8 -88 26 -94 L26 -62 C8 -56 -10 -70 -28 -64 Z" fill="' + p + '"/>' +
+        '<path d="M-2 -84 l3 7 8 .8 -5.8 5.6 1.5 8 -7.1 -3.8 -7.1 3.8 1.5 -8 -5.8 -5.6 8 -.8 z" fill="' + a + '"/>' +
+        '<path d="M-44 -2 H-16" stroke="' + p + '" stroke-width="3" opacity=".4"/>';
+    },
+    brain: function (k, p, a) {
+      return '<path d="M-22 0 C-22 -22 -30 -34 -30 -48 C-30 -70 -14 -84 4 -84 C26 -84 38 -68 38 -46 C38 -26 28 -18 28 0 Z" fill="' + p + '"/>' +
+        '<path d="M-6 -58 C-16 -56 -18 -46 -10 -42 M10 -64 C20 -60 20 -48 10 -44 M-2 -34 C-10 -30 -10 -20 -2 -16 M14 -38 C22 -34 22 -24 14 -20" fill="none" stroke="' + k + '" stroke-width="2" opacity=".45"/>' +
+        '<circle cx="30" cy="-30" r="3" fill="' + a + '"/><circle cx="-30" cy="-40" r="2.4" fill="' + a + '"/>';
+    },
+    ship: function (k, p, a) {
+      return '<path d="M-46 -6 C-30 4 30 4 46 -6 L36 -20 H-36 Z" fill="' + p + '"/>' +
+        '<path d="M-2 -20 V-92" stroke="' + p + '" stroke-width="3"/>' +
+        '<path d="M2 -88 C18 -80 30 -60 30 -44 H2 Z" fill="' + p + '" opacity=".95"/>' +
+        '<path d="M-6 -84 C-22 -74 -30 -58 -28 -44 H-6 Z" fill="' + p + '" opacity=".8"/>' +
+        '<path d="M-52 4 q12 -8 24 0 t24 0 t24 0" fill="none" stroke="' + a + '" stroke-width="2" opacity=".6"/>';
+    },
+    vehicle: function (k, p, a) {
+      return '<path d="M-50 -18 L-44 -38 C-42 -46 -34 -50 -24 -50 H10 C20 -50 26 -46 30 -40 L40 -22 L48 -18 V-6 H-50 Z" fill="' + p + '"/>' +
+        '<path d="M-34 -24 L-26 -42 H6 L14 -24 Z" fill="' + k + '" opacity=".4"/>' +
+        '<circle cx="-26" cy="-4" r="10" fill="' + p + '"/><circle cx="-26" cy="-4" r="4" fill="' + k + '" opacity=".5"/>' +
+        '<circle cx="28" cy="-4" r="10" fill="' + p + '"/><circle cx="28" cy="-4" r="4" fill="' + k + '" opacity=".5"/>' +
+        '<path d="M-56 -8 H56" stroke="' + p + '" stroke-width="1.6" opacity=".4"/>';
+    },
+    sport: function (k, p, a) {
+      var s = '<circle cx="0" cy="-44" r="30" fill="' + p + '"/>';
+      s += '<path d="M0 -74 L0 -14 M-30 -44 H30" stroke="' + k + '" stroke-width="1.6" opacity=".35"/>';
+      s += '<path d="M-20 -68 C-6 -60 -6 -28 -20 -20 M20 -68 C6 -60 6 -28 20 -20" fill="none" stroke="' + k + '" stroke-width="1.6" opacity=".35"/>';
+      s += '<circle cx="0" cy="-44" r="6" fill="' + a + '" opacity=".9"/>';
+      s += '<path d="M-46 -86 H-24 M-50 -70 H-26" stroke="' + p + '" stroke-width="2.6" opacity=".55"/>';
+      return s;
+    },
+    building: function (k, p, a) {
+      var s = '';
+      /* 山花 */
+      s += '<path d="M-48 -56 L0 -84 L48 -56 Z" fill="' + p + '"/>';
+      s += '<path d="M-30 -62 L0 -78 L30 -62" fill="none" stroke="' + k + '" stroke-width="1.6" opacity=".45"/>';
+      /* 额枋 */
+      s += '<rect x="-46" y="-56" width="92" height="7" fill="' + p + '"/>';
+      /* 柱廊 */
+      for (var i2 = 0; i2 < 5; i2++) {
+        var cx = -34 + i2 * 17;
+        s += '<rect x="' + (cx - 3.4) + '" y="-49" width="6.8" height="39" fill="' + p + '"/>';
+        s += '<rect x="' + (cx - 5) + '" y="-51" width="10" height="2.6" fill="' + p + '"/>';
+        s += '<rect x="' + (cx - 5) + '" y="-11" width="10" height="3" fill="' + p + '"/>';
+      }
+      /* 中门 */
+      s += '<rect x="-7" y="-40" width="14" height="29" fill="' + k + '" opacity=".55"/>';
+      /* 台基 */
+      s += '<rect x="-52" y="-8" width="104" height="4" fill="' + p + '"/>';
+      s += '<rect x="-48" y="-4" width="96" height="4" fill="' + p + '"/>';
+      s += '<circle cx="41" cy="-72" r="3" fill="' + a + '" opacity=".9"/>';
+      return s;
+    },
+    medicine: function (k, p, a) {
+      return '<path d="M-12 -92 H12 M-6 -92 V-60 L-30 -14 C-34 -6 -28 0 -20 0 H20 C28 0 34 -6 30 -14 L6 -60 V-92" fill="' + p + '"/>' +
+        '<path d="M-24 -26 H24 L30 -14 C34 -6 28 0 20 0 H-20 C-28 0 -34 -6 -30 -14 Z" fill="' + a + '" opacity=".9"/>' +
+        '<path d="M-8 -52 H8 M0 -60 V-44" stroke="' + k + '" stroke-width="2.4" opacity=".45"/>';
+    }
+  };
+
+  var MOTIF_KEYS = Object.keys(MOTIF);
+  function motifSvg(name, ink, paper, accent, scale, x, y) {
+    var fn = MOTIF[name] || MOTIF.mountain;
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + n(scale) + ')">' + fn(ink, paper, accent) + '</g>';
+  }
+
+  /* ---------- 卡面 ---------- */
+  var ICONS = (typeof window !== 'undefined' && window.CARD_ICONS) || null;
+  function iconHex(card, opts) {
+    /* 一义一图：调用方可以指定该义项自己的图标 */
+    if (opts && opts.hex) return opts.hex;
+    if (!ICONS || !ICONS.forWord) return null;
+    return ICONS.forWord(card.w) || null;
+  }
+  function iconSecond(card) {
+    if (!ICONS || !ICONS.secondFor) return null;
+    return ICONS.secondFor(card.w) || null;
+  }
+  function useIcon(hex, x, y, size, color) {
+    return '<use href="#oi-' + hex + '" x="' + n(x) + '" y="' + n(y) + '" width="' + n(size) + '" height="' + n(size) + '" style="color:' + color + '"/>';
+  }
+
+  function cardArt(card, topic, opts) {
+    opts = opts || {};
+    var detail = !!opts.detail;
+    /* 一义一卡：同一个词会渲染多张卡，uid 必须带义项序号，否则渐变/裁切 id 撞车 */
+    var uid = 'c' + card.i + (opts.sense != null ? 's' + opts.sense : '');
+    var pal = topic.pal;
+    var ink = pal[0], mid = pal[1], acc = pal[2], paper = pal[3];
+    var rand = rng((card.i * 2654435761 ^ hash(card.w || 'w')) >>> 0);
+    var motif = card.mo || topic.motif;
+    var rare = card.r || 'N';
+    var rc = RCOLOR[rare] || RCOLOR.N;
+
+    var skyTop = dark(ink, 0.35);
+    var skyBottom = mix(ink, acc, 0.22);
+    var orb = mix(acc, '#fff', 0.62);
+    var orb2 = mix(acc, '#fff', 0.3);
+    var ground = mix(paper, acc, 0.08);
+    var sunX = 150 + (rand() * 26 - 13);
+    var sunR = 92 + rand() * 10;
+    var sunY = 150;
+
+    var defs =
+      '<defs>' +
+      '<linearGradient id="sky' + uid + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="' + skyTop + '"/><stop offset="1" stop-color="' + skyBottom + '"/></linearGradient>' +
+      '<radialGradient id="orb' + uid + '" cx=".42" cy=".36" r=".72">' +
+      '<stop offset="0" stop-color="' + light(orb, 0.25) + '"/><stop offset=".62" stop-color="' + orb + '"/><stop offset="1" stop-color="' + orb2 + '"/></radialGradient>' +
+      '<radialGradient id="vig' + uid + '" cx=".5" cy=".46" r=".78">' +
+      '<stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>' +
+      '<pattern id="ht' + uid + '" width="5.2" height="5.2" patternUnits="userSpaceOnUse">' +
+      '<circle cx="2.6" cy="2.6" r="1.15" fill="' + dark(acc, 0.15) + '" opacity=".5"/></pattern>' +
+      '<radialGradient id="halo' + uid + '" cx=".5" cy=".5" r=".5">' +
+      '<stop offset="0" stop-color="' + paper + '" stop-opacity=".9"/>' +
+      '<stop offset=".62" stop-color="' + paper + '" stop-opacity=".78"/>' +
+      '<stop offset="1" stop-color="' + paper + '" stop-opacity="0"/></radialGradient>' +
+      '<clipPath id="arch' + uid + '"><path d="M30 250 V148 A124 124 0 0 1 270 148 V250 Z"/></clipPath>' +
+      (detail ? '<filter id="grain' + uid + '" x="0" y="0" width="100%" height="100%">' +
+        '<feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>' +
+        '<feColorMatrix type="saturate" values="0"/>' +
+        '<feComponentTransfer><feFuncA type="linear" slope=".14"/></feComponentTransfer></filter>' : '') +
+      '</defs>';
+
+    /* 场景 */
+    var scene = '';
+    scene += '<rect x="24" y="12" width="252" height="244" fill="url(#sky' + uid + ')"/>';
+    /* 远山 */
+    scene += '<path d="M10 210 L48 176 L74 196 L104 166 L138 200 L170 174 L206 202 L240 178 L292 208 V260 H10 Z" fill="' + dark(ink, 0.18) + '" opacity=".55"/>';
+    /* 日轮 */
+    scene += '<circle cx="' + n(sunX) + '" cy="' + sunY + '" r="' + n(sunR) + '" fill="url(#orb' + uid + ')"/>';
+    scene += '<circle cx="' + n(sunX) + '" cy="' + sunY + '" r="' + n(sunR - 11) + '" fill="none" stroke="' + paper + '" stroke-width=".8" opacity=".35" stroke-dasharray="2 5"/>';
+    scene += '<circle cx="' + n(sunX) + '" cy="' + sunY + '" r="' + n(sunR + 9) + '" fill="none" stroke="' + paper + '" stroke-width=".7" opacity=".22"/>';
+    /* 点阵 */
+    scene += '<circle cx="' + n(sunX) + '" cy="' + sunY + '" r="' + n(sunR) + '" fill="url(#ht' + uid + ')"/>';
+    /* 地台 */
+    scene += '<path d="M24 214 C72 204 108 214 150 212 C196 210 232 200 276 214 V256 H24 Z" fill="' + ground + '"/>';
+    scene += '<path d="M24 222 C80 214 120 224 160 222 C200 220 240 212 276 222" fill="none" stroke="' + dark(acc, 0.2) + '" stroke-width="1.2" opacity=".5"/>';
+
+    /* 主图：象形图标（看图认词）；无图标时回退旧剪影 */
+    var hex = iconHex(card, opts);
+    if (hex) {
+      var cxp = 150, cyp = 138;
+      /* 纸色光晕：压掉点阵，让线描图标读得清 */
+      scene += '<circle cx="' + cxp + '" cy="' + cyp + '" r="92" fill="url(#halo' + uid + ')"/>';
+      scene += '<circle cx="' + cxp + '" cy="' + cyp + '" r="86" fill="none" stroke="' + dark(ink, 0.12) + '" stroke-width="1" opacity=".42"/>';
+      var size = 158;
+      scene += useIcon(hex, cxp - size / 2, cyp - size / 2, size, dark(ink, 0.06));
+      var hex2 = iconSecond(card);
+      if (hex2) {
+        var s2 = 42, bx = 212, by = 194;
+        scene += '<circle cx="' + (bx + s2 / 2) + '" cy="' + (by + s2 / 2) + '" r="' + (s2 / 2 + 6) + '" fill="' + paper + '" opacity=".9"/>';
+        scene += '<circle cx="' + (bx + s2 / 2) + '" cy="' + (by + s2 / 2) + '" r="' + (s2 / 2 + 6) + '" fill="none" stroke="' + dark(acc, 0.18) + '" stroke-width=".8"/>';
+        scene += useIcon(hex2, bx, by, s2, dark(acc, 0.3));
+      }
+    } else {
+      scene += motifSvg(motif, paper, ink, acc, 1.18, 150, 216);
+    }
+    /* 漂浮点 */
+    var dots = '';
+    for (var i = 0; i < 3; i++) {
+      dots += '<circle cx="' + n(40 + rand() * 220) + '" cy="' + n(40 + rand() * 80) + '" r="' + n(1 + rand() * 1.4) + '" fill="' + paper + '" opacity="' + n(0.3 + rand() * 0.4) + '"/>';
+    }
+    scene += dots;
+    scene += '<rect x="24" y="12" width="252" height="244" fill="url(#vig' + uid + ')"/>';
+
+    var art = '<g clip-path="url(#arch' + uid + ')">' + scene + '</g>';
+    if (detail) art += '<rect x="24" y="12" width="252" height="244" filter="url(#grain' + uid + ')" fill="' + ink + '" opacity=".5" style="mix-blend-mode:multiply"/>';
+
+    /* 画框与装饰 */
+    var bg = '<rect x="0" y="0" width="300" height="276" fill="' + paper + '"/>';
+    var frame = '';
+    frame += '<rect x="12.5" y="12.5" width="275" height="251" fill="none" stroke="' + dark(ink, 0.1) + '" stroke-width="1" opacity=".55"/>';
+    frame += '<rect x="16.5" y="16.5" width="267" height="243" fill="none" stroke="' + dark(ink, 0.1) + '" stroke-width=".8" opacity=".3"/>';
+    frame += '<path d="M30 250 V148 A124 124 0 0 1 270 148 V250" fill="none" stroke="' + dark(ink, 0.15) + '" stroke-width="2"/>';
+    /* 拱肩小点 */
+    frame += '<circle cx="54" cy="44" r="2" fill="' + dark(ink, 0.1) + '" opacity=".45"/>';
+    frame += '<circle cx="246" cy="44" r="2" fill="' + dark(ink, 0.1) + '" opacity=".45"/>';
+    /* 稀有度印记 */
+    var sealY = 34;
+    frame += '<circle cx="262" cy="' + sealY + '" r="15" fill="' + (rare === 'N' ? dark(ink, 0.1) : rc) + '"/>';
+    frame += '<circle cx="262" cy="' + sealY + '" r="17.5" fill="none" stroke="' + (rare === 'N' ? dark(ink, 0.1) : rc) + '" stroke-width=".8" opacity=".45"/>';
+    frame += '<text x="262" y="' + (sealY + 3.6) + '" text-anchor="middle" font-family="Georgia,serif" font-size="' + (rare === 'SSR' ? 10 : 11) + '" font-weight="700" fill="' + paper + '" letter-spacing=".5">' + RSHORT[rare] + '</text>';
+
+    if (rare === 'SR' || rare === 'SSR' || rare === 'UR') {
+      var bw = rare === 'UR' ? 2.2 : 1.2;
+      frame += '<rect x="9" y="9" width="282" height="258" fill="none" stroke="' + rc + '" stroke-width="' + bw + '" opacity=".9"/>';
+      frame += cornerTicks(rc, 18);
+    }
+    if (rare === 'SSR') {
+      frame += '<rect x="12" y="12" width="276" height="252" fill="url(#holo' + uid + ')" opacity=".1" style="mix-blend-mode:screen"/>';
+      frame += '<defs><linearGradient id="holo' + uid + '" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="#7de3ff"/><stop offset=".35" stop-color="#ff9ad5"/><stop offset=".7" stop-color="#ffe27a"/><stop offset="1" stop-color="#9b8cff"/></linearGradient></defs>';
+      frame += sparkles(uid, rand, paper, 7);
+    }
+    if (rare === 'UR') {
+      var rays = '';
+      for (var j = 0; j < 24; j++) {
+        rays += '<path d="M150 150 L' + n(150 + 260 * Math.cos(j * Math.PI / 12)) + ' ' + n(150 + 260 * Math.sin(j * Math.PI / 12)) + '" stroke="#e8c86a" stroke-width=".8" opacity=".12"/>';
+      }
+      frame += '<g clip-path="url(#arch' + uid + ')">' + rays + '</g>';
+      frame += '<path d="M262 19 l3.2 7.4 8 .7 -6 5.4 1.8 8 -7.4 -4.2 -7.4 4.2 1.8 -8 -6 -5.4 8 -.7 z" fill="#e8c86a" opacity=".9"/>';
+    }
+
+    return '<svg class="art-svg" viewBox="0 0 300 276" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc((card.w || '') + ' 插画') + '">' + defs + bg + art + frame + '</svg>';
+  }
+
+  function cornerTicks(color, off) {
+    var s = '';
+    var pts = [[off, off, 1, 1], [300 - off, off, -1, 1], [off, 276 - off, 1, -1], [300 - off, 276 - off, -1, -1]];
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      s += '<path d="M' + p[0] + ' ' + (p[1] + p[3] * 12) + ' V' + p[1] + ' H' + (p[0] + p[2] * 12) + '" fill="none" stroke="' + color + '" stroke-width="1.6" opacity=".85"/>';
+    }
+    return s;
+  }
+  function sparkles(uid, rand, color, count) {
+    var s = '';
+    for (var i = 0; i < count; i++) {
+      var x = n(30 + rand() * 240), y = n(30 + rand() * 210), r = n(1.4 + rand() * 2.6);
+      s += '<path d="M' + x + ' ' + (y - r) + ' L' + (x + r * 0.28) + ' ' + (y - r * 0.28) + ' L' + (x + r) + ' ' + y + ' L' + (x + r * 0.28) + ' ' + (y + r * 0.28) + ' L' + x + ' ' + (y + r) + ' L' + (x - r * 0.28) + ' ' + (y + r * 0.28) + ' L' + (x - r) + ' ' + y + ' L' + (x - r * 0.28) + ' ' + (y - r * 0.28) + ' Z" fill="' + color + '" opacity=".85"/>';
+    }
+    return s;
+  }
+
+  /* ---------- 卡背 ---------- */
+  function cardBack(topic) {
+    var pal = topic ? topic.pal : ['#1b2a33', '#4f7f8a', '#c9a227', '#efe6d2'];
+    var ink = pal[0], acc = pal[2], paper = pal[3];
+    var uid = 'b' + (topic ? topic.k : 'x');
+    var s = '<svg class="art-svg" viewBox="0 0 300 276" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="卡背">';
+    s += '<defs><pattern id="bk' + uid + '" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+      '<rect width="14" height="14" fill="' + dark(ink, 0.2) + '"/><path d="M0 7 H14" stroke="' + mix(ink, acc, 0.35) + '" stroke-width="1" opacity=".45"/><circle cx="7" cy="7" r="1.5" fill="' + acc + '" opacity=".35"/></pattern>' +
+      '<radialGradient id="bkv' + uid + '" cx=".5" cy=".5" r=".7"><stop offset=".4" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>';
+    s += '<rect x="0" y="0" width="300" height="276" fill="url(#bk' + uid + ')"/>';
+    s += '<rect x="0" y="0" width="300" height="276" fill="url(#bkv' + uid + ')"/>';
+    s += '<rect x="14" y="14" width="272" height="248" fill="none" stroke="' + paper + '" stroke-width="1" opacity=".35"/>';
+    s += '<circle cx="150" cy="138" r="74" fill="' + dark(ink, 0.12) + '" stroke="' + acc + '" stroke-width="1.4" opacity=".95"/>';
+    s += '<circle cx="150" cy="138" r="66" fill="none" stroke="' + paper + '" stroke-width=".8" opacity=".3" stroke-dasharray="2 5"/>';
+    s += motifSvg(topic ? topic.motif : 'space', dark(ink, 0.25), paper, acc, 0.68, 150, 200);
+    s += '</svg>';
+    return s;
+  }
+
+  /* ---------- 卡包 ---------- */
+  function packArt(pack, topic) {
+    var isSpecial = !topic;
+    var pal = topic ? topic.pal : (pack.kind === 'star' ? ['#141b33', '#2f3f72', '#e6c264', '#f2ead7'] : ['#2a1b14', '#7a3b22', '#e0b04a', '#f5ecd8']);
+    var ink = pal[0], acc = pal[2], paper = pal[3], mid = pal[1];
+    var uid = 'p' + (topic ? topic.k : pack.id);
+    var motif = topic ? topic.motif : (pack.kind === 'star' ? 'space' : 'coin');
+    var title = topic ? topic.n : pack.name;
+    var sub = topic ? topic.e : pack.en;
+    var num = topic ? pack.no : pack.tag;
+    var count = pack.count;
+
+    var s = '<svg class="pack-svg" viewBox="0 0 240 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(title) + ' 卡包">';
+    s += '<defs><linearGradient id="pg' + uid + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="' + mix(paper, acc, 0.06) + '"/><stop offset="1" stop-color="' + mix(paper, mid, 0.18) + '"/></linearGradient>' +
+      '<pattern id="ph' + uid + '" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="' + ink + '" opacity=".07"/></pattern>' +
+      '</defs>';
+    s += '<rect x="0" y="0" width="240" height="340" rx="6" fill="url(#pg' + uid + ')"/>';
+    s += '<rect x="0" y="0" width="240" height="340" rx="6" fill="url(#ph' + uid + ')"/>';
+    /* 顶部墨带 */
+    s += '<path d="M0 6 a6 6 0 0 1 6 -6 H234 a6 6 0 0 1 6 6 V44 H0 Z" fill="' + ink + '"/>';
+    s += '<text x="18" y="28" font-family="Georgia,serif" font-size="13" fill="' + paper + '" letter-spacing="2.6" opacity=".95">PACK</text>';
+    s += '<text x="222" y="28" text-anchor="end" font-family="Georgia,serif" font-size="13" fill="' + acc + '" letter-spacing=".8">' + esc(num) + '</text>';
+    /* 中央勋章 */
+    s += '<circle cx="120" cy="146" r="80" fill="' + dark(ink, 0.05) + '"/>';
+    s += '<circle cx="120" cy="146" r="80" fill="none" stroke="' + acc + '" stroke-width="1.2" opacity=".8"/>';
+    s += '<circle cx="120" cy="146" r="72" fill="none" stroke="' + paper + '" stroke-width=".8" opacity=".35" stroke-dasharray="1 4"/>';
+    s += motifSvg(motif, ink, paper, acc, 1.28, 120, 206);
+    /* 两侧细线 */
+    s += '<path d="M14 56 V286 M226 56 V286" stroke="' + ink + '" stroke-width=".8" opacity=".25"/>';
+    /* 标题 */
+    s += '<text x="120" y="262" text-anchor="middle" font-family="Georgia,\'Songti SC\',serif" font-size="26" font-weight="600" fill="' + ink + '">' + esc(title) + '</text>';
+    s += '<text x="120" y="282" text-anchor="middle" font-family="Georgia,serif" font-size="12.5" letter-spacing="1.8" fill="' + ink + '" opacity=".72">' + esc(sub.toUpperCase()) + '</text>';
+    s += '<path d="M76 294 H164" stroke="' + acc + '" stroke-width="1" opacity=".8"/>';
+    s += '<text x="120" y="315" text-anchor="middle" font-family="Georgia,serif" font-size="12" letter-spacing="1.4" fill="' + ink + '" opacity=".72">' + count + ' CARDS</text>';
+    /* 角标 */
+    s += '<path d="M12 12 h14 M12 12 v14 M228 12 h-14 M228 12 v14" fill="none" stroke="' + paper + '" stroke-width="1.2" opacity=".7"/>';
+    if (pack.kind === 'star') {
+      s += sparkles(uid, rng(hash(pack.id) || 7), acc, 10);
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  return {
+    card: cardArt,
+    back: cardBack,
+    pack: packArt,
+    motifs: MOTIF_KEYS,
+    color: RCOLOR
+  };
+})();

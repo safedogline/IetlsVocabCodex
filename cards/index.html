@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<title>词灵图鉴 · 3674 个雅思词的抽卡图鉴</title>
+<meta name="description" content="把 3674 个雅思核心词做成卡牌：22 个主题卡包、程序化版画插画、开包与图鉴。">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <img class="brand-mark" src="mark.svg" alt="" width="24" height="24" draggable="false">
+    <span class="brand-text">
+      <span class="brand-cn">词灵图鉴</span>
+      <span class="brand-en">VOCAB CODEX</span>
+    </span>
+  </div>
+  <div class="hud">
+    <div class="hud-lv" title="收藏等级">
+      <span class="hud-k">LV</span><b id="hudLevel">1</b>
+      <div class="xp"><i id="hudXpBar"></i></div>
+    </div>
+    <div class="hud-item" title="墨滴：重复卡牌自动熔炼而成">
+      <span class="ic ic-ink"></span><b id="hudInk">0</b>
+    </div>
+    <div class="hud-item" title="开包券：升级获得，可直接开主题包">
+      <span class="ic ic-ticket"></span><b id="hudTicket">0</b>
+    </div>
+    <div class="hud-item hud-progress" title="图鉴收集进度">
+      <b id="hudOwned">0</b><span class="dim">/3674</span>
+    </div>
+  </div>
+  <div class="topbar-tools">
+    <button class="icon-btn" id="btnSettings" title="显示设置（字号 / 皮肤）" aria-label="显示设置">Aa</button>
+    <div class="winbtns" id="winBtns">
+      <button class="winbtn" id="btnPin" title="置顶" aria-label="置顶">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2h4l-.6 4.2 2.1 2.1H3.5l2.1-2.1L5 2z"/><path d="M8 8.3V14"/></svg>
+      </button>
+      <button class="winbtn" id="btnMin" title="最小化" aria-label="最小化">
+        <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3.5 8h9"/></svg>
+      </button>
+      <button class="winbtn" id="btnMax" title="最大化" aria-label="最大化">
+        <svg class="ic-max" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.3" y="3.3" width="9.4" height="9.4" rx="1.7"/></svg>
+        <svg class="ic-res" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.9" y="5.6" width="7.5" height="7.5" rx="1.4"/><path d="M5.9 5.6V3.9a1 1 0 0 1 1-1h5.2a1 1 0 0 1 1 1v5.2a1 1 0 0 1-1 1H10.4"/></svg>
+      </button>
+      <button class="winbtn close" id="btnClose" title="关闭" aria-label="关闭">
+        <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- 首页 -->
+  <section class="view" id="view-home">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="kicker">NIGHT MUSEUM · 夜间博物馆</p>
+        <h1>把三千个词，<br>一张一张<span class="hl">抽</span>回家。</h1>
+        <p class="lede">每一个雅思核心词都是一张图版：22 个主题卡包、5 档稀有度、3674 张手绘感的程序版画。抽到重复的词会熔成墨滴，也会让这张卡多一颗熟练星。</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="btnFeatured">开一包精选 <span class="mono" id="featuredCost">220</span></button>
+          <button class="btn btn-ghost" id="btnGoBinder">翻图鉴</button>
+        </div>
+        <div class="hero-meta" id="heroMeta"></div>
+      </div>
+      <div class="hero-art">
+        <div class="featured-stack" id="heroPacks"></div>
+      </div>
+    </div>
+
+    <div class="rail-head">
+      <h2>卡包架</h2>
+      <p class="dim">主题卡包每包 3 张，只出该主题的词。等级到了才会解锁。</p>
+    </div>
+    <div class="shelf" id="shelf"></div>
+  </section>
+
+  <!-- 图鉴 -->
+  <section class="view" id="view-binder" hidden>
+    <div class="binder-head">
+      <div>
+        <p class="kicker">THE BINDER</p>
+        <h2>图鉴</h2>
+      </div>
+      <div class="binder-tools">
+        <input id="searchInput" class="search" type="search" placeholder="搜单词 / 中文义…" autocomplete="off">
+        <div class="chips" id="rarityChips"></div>
+      </div>
+    </div>
+    <div class="topicbar" id="topicBar"></div>
+    <div class="binder-summary" id="binderSummary"></div>
+    <div class="grid" id="binderGrid"></div>
+    <div class="more-wrap"><button class="btn btn-ghost" id="btnMore" hidden>加载更多</button></div>
+  </section>
+
+  <!-- 成就 -->
+  <section class="view" id="view-trophy" hidden>
+    <div class="binder-head">
+      <div>
+        <p class="kicker">THE ARCHIVE</p>
+        <h2>成就与档案</h2>
+      </div>
+    </div>
+    <div class="stat-row" id="statRow"></div>
+    <div class="ach-list" id="achList"></div>
+    <div class="footnote">
+      <button class="btn btn-danger-ghost" id="btnReset">清空存档</button>
+      <p class="dim">进度保存在本机 localStorage（ielts-cards-v1）。清空后不可恢复。</p>
+    </div>
+  </section>
+</main>
+
+<nav class="dock">
+  <button class="dock-btn active" data-view="home"><span>首页</span></button>
+  <button class="dock-btn" data-view="binder"><span>图鉴</span></button>
+  <button class="dock-btn" data-view="trophy"><span>成就</span></button>
+</nav>
+
+<!-- 开包 -->
+<div class="overlay" id="packOverlay" hidden>
+  <div class="overlay-scrim"></div>
+  <div class="overlay-body">
+    <div class="pack-stage" id="packStage"></div>
+    <div class="reveal-wrap" id="revealWrap" hidden>
+      <div class="reveal-head" id="revealHead"></div>
+      <div class="reveal" id="reveal"></div>
+      <div class="overlay-actions" id="overlayActions"></div>
+    </div>
+  </div>
+  <button class="overlay-close" id="overlayClose" aria-label="关闭">×</button>
+</div>
+
+<!-- 显示设置 -->
+<div class="modal" id="settingsModal" hidden>
+  <div class="modal-scrim" data-close-settings="1"></div>
+  <div class="modal-panel sheet" role="dialog" aria-modal="true" aria-label="显示设置">
+    <p class="sheet-title">显示设置</p>
+    <div class="sheet-body">
+      <div class="set-row">
+        <span class="set-label">字号</span>
+        <div class="stepper">
+          <button type="button" data-font="-1" aria-label="减小字号">−</button>
+          <output id="fontOut">100%</output>
+          <button type="button" data-font="1" aria-label="增大字号">＋</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <span class="set-label">皮肤</span>
+        <div class="theme-grid" id="themeGrid"></div>
+      </div>
+      <div class="set-row set-row-col">
+        <span class="set-label">快捷键</span>
+        <div class="keys-edit" id="keyEdit"></div>
+        <p class="set-note">点「录制」再按一个键或组合（Ctrl / Alt / Shift + 字母、数字、方向键都行）。这里改的是<b>窗口内</b>的按键；窗口没被选中时用的全局热键仍是 Ctrl+Alt + 字母。</p>
+      </div>
+      <p class="set-note">字号只放大文字与按钮，卡面插画按卡片宽度等比缩放；皮肤只换页面配色，卡面永远是纸色版画。拖动窗口边缘改大小，内容会自己重排；双击顶栏或按 F11 最大化，Ctrl+Alt+加号 / 减号也能调字号。设置会记在本机。</p>
+    </div>
+    <button class="modal-close" id="settingsClose" aria-label="关闭">×</button>
+  </div>
+</div>
+
+<!-- 卡片详情 -->
+<div class="modal" id="cardModal" hidden>
+  <div class="modal-scrim" data-close="1"></div>
+  <div class="modal-panel" id="modalPanel" role="dialog" aria-modal="true"></div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="data.js"></script>
+<script src="icons.js"></script>
+<script src="senses.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

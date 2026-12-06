@@ -1,0 +1,1157 @@
+/* 词灵图鉴 · 抽卡与图鉴逻辑 */
+(function () {
+  'use strict';
+
+  var DB = window.CARDS;
+  var ART = window.CARD_ART;
+  var TOPICS = DB.topics;
+  var CARDS = DB.cards;
+  var RAR = DB.rarities;
+
+  var KEY = 'ielts-cards-v1';
+  var PITY_SR = 10;
+  var PITY_SSR = 70;
+
+  var XP_GAIN = { N: 12, R: 20, SR: 45, SSR: 90, UR: 200 };
+  var XP_DUPE = 4;
+  var REFUND = { N: 8, R: 20, SR: 70, SSR: 260, UR: 800 };
+
+  /* ---------- 索引 ---------- */
+  var byId = {};
+  var byTopic = TOPICS.map(function () { return []; });
+  CARDS.forEach(function (c) { byId[c.i] = c; byTopic[c.t].push(c); });
+
+  var ALL = CARDS;
+  var RPLUS = CARDS.filter(function (c) { return c.r !== 'N'; });
+
+  function poolFor(pack) {
+    if (pack.kind === 'topic') return byTopic[pack.topic];
+    if (pack.kind === 'star') return RPLUS;
+    return ALL;
+  }
+  function pickRarity(pack) {
+    var odds = pack.kind === 'topic' ? { N: 0.56, R: 0.30, SR: 0.11, SSR: 0.03 }
+      : pack.kind === 'star' ? { R: 0.45, SR: 0.39, SSR: 0.15, UR: 0.01 }
+        : { N: 0.40, R: 0.34, SR: 0.20, SSR: 0.06 };
+    var r = Math.random(), acc = 0;
+    for (var k in odds) { acc += odds[k]; if (r < acc) return k; }
+    return 'N';
+  }
+  function pickCard(pack, rarity) {
+    var pool = poolFor(pack);
+    var list = pool.filter(function (c) { return c.r === rarity; });
+    if (!list.length) {
+      var order = ['SSR', 'SR', 'R', 'N', 'UR'];
+      for (var i = 0; i < order.length; i++) {
+        list = pool.filter(function (c) { return c.r === order[i]; });
+        if (list.length) break;
+      }
+    }
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  /* ---------- 存档 ---------- */
+  function fresh() {
+    return {
+      v: 1, level: 1, xp: 0, ink: 300, ticket: 2, starTicket: 0,
+      pity: 0, ssrPity: 0, pulls: 0, packs: 0, tenDone: 0,
+      own: {}, ach: {}, born: Date.now()
+    };
+  }
+  var state;
+  try {
+    var raw = localStorage.getItem(KEY);
+    state = raw ? JSON.parse(raw) : fresh();
+  } catch (e) { state = fresh(); }
+  ['own', 'ach'].forEach(function (k) { if (!state[k]) state[k] = {}; });
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* 忽略配额问题 */ }
+  }
+  function needXp(level) { return 100 + (level - 1) * 60; }
+  function ownedCount() { return Object.keys(state.own).length; }
+
+  /* ---------- 等级 ---------- */
+  function addXp(amount) {
+    state.xp += amount;
+    var ups = 0;
+    while (state.xp >= needXp(state.level)) {
+      state.xp -= needXp(state.level);
+      state.level++;
+      ups++;
+      var inkGain = 90 + state.level * 12;
+      state.ink += inkGain;
+      state.ticket += 1;
+      if (state.level % 5 === 0) state.starTicket += 1;
+      toast('等级提升 → LV.' + state.level + ' · 墨滴 +' + inkGain + ' · 开包券 +1');
+    }
+    if (ups) refreshHud();
+  }
+  function unlocked(pack) { return state.level >= (pack.unlock || 1); }
+
+  /* ---------- 卡包目录 ---------- */
+  var PACKS = TOPICS.map(function (t, i) {
+    return {
+      id: 't' + i, kind: 'topic', topic: i, no: ('0' + (i + 1)).slice(-2),
+      name: t.n, en: t.e, count: 3, cost: 48, tenCost: 420, unlock: t.unlock
+    };
+  });
+  PACKS.push({ id: 'featured', kind: 'featured', no: 'SP', tag: 'CURATED', name: '精选', en: 'Curated', count: 5, cost: 220, unlock: 1 });
+  PACKS.push({ id: 'star', kind: 'star', no: 'UR', tag: 'STARLIGHT', name: '星光', en: 'Starlight', count: 10, cost: 600, starTicket: true, unlock: 12 });
+  function packById(id) { return PACKS.filter(function (p) { return p.id === id; })[0]; }
+
+  /* ---------- 装备/稀有度 ---------- */
+  function rcolor(r) { return (RAR[r] && RAR[r].color) || '#888'; }
+  function rshort(r) { return (RAR[r] && RAR[r].short) || r; }
+  function topicOf(card) { return TOPICS[card.t]; }
+
+  /* ---------- 抽卡 ---------- */
+  function payFor(pack, mode, ten) {
+    var cost = ten ? pack.tenCost : pack.cost;
+    if (mode === 'auto' || mode === 'ticket') {
+      if (pack.starTicket && state.starTicket > 0) { state.starTicket--; return { kind: 'star' }; }
+      if (state.ticket > 0) { state.ticket--; return { kind: 'ticket' }; }
+      if (mode === 'ticket') return null;
+    }
+    if (!cost || state.ink < cost) return null;
+    state.ink -= cost;
+    return { kind: 'ink', amount: cost };
+  }
+
+  function pullOne(pack) {
+    var rarity;
+    if (pack.kind !== 'star') {
+      if (state.ssrPity >= PITY_SSR) rarity = 'SSR';
+      else if (state.pity >= PITY_SR - 1) rarity = Math.random() < 0.82 ? 'SR' : 'SSR';
+      else rarity = pickRarity(pack);
+    } else {
+      rarity = pickRarity(pack);
+    }
+    if (rarity === 'SR' || rarity === 'SSR' || rarity === 'UR') state.pity = 0; else state.pity++;
+    if (rarity === 'SSR' || rarity === 'UR') state.ssrPity = 0; else state.ssrPity++;
+    var card = pickCard(pack, rarity);
+    var fresh_ = !state.own[card.i];
+    var refund = 0;
+    if (fresh_) {
+      state.own[card.i] = { c: 1, m: 1, t: Date.now() };
+    } else {
+      var rec = state.own[card.i];
+      rec.c++; rec.m = Math.min(5, rec.m + 1);
+      refund = REFUND[card.r];
+      state.ink += refund;
+    }
+    addXp(fresh_ ? XP_GAIN[card.r] : XP_DUPE);
+    state.pulls++;
+    return { card: card, isNew: fresh_, refund: refund };
+  }
+
+  function doPull(pack, n) {
+    var results = [], totalRefund = 0, newCount = 0;
+    for (var i = 0; i < n; i++) {
+      var r = pullOne(pack);
+      results.push(r);
+      totalRefund += r.refund;
+      if (r.isNew) newCount++;
+    }
+    state.packs++;
+    checkAchievements();
+    save();
+    refreshHud();
+    return { results: results, refund: totalRefund, newCount: newCount };
+  }
+
+  /* ---------- 成就 ---------- */
+  var ACH = [
+    { id: 'first', name: '初次开卷', desc: '打开你的第一个卡包。', rew: 80, test: function () { return state.packs >= 1; } },
+    { id: 'c10', name: '十指连心', desc: '图鉴里收下 10 张卡。', rew: 60, test: function () { return ownedCount() >= 10; } },
+    { id: 'c50', name: '半架书香', desc: '收下 50 张卡。', rew: 140, test: function () { return ownedCount() >= 50; } },
+    { id: 'c200', name: '小有收藏', desc: '收下 200 张卡。', rew: 320, test: function () { return ownedCount() >= 200; } },
+    { id: 'c500', name: '半壁词山', desc: '收下 500 张卡。', rew: 700, test: function () { return ownedCount() >= 500; } },
+    { id: 'c1000', name: '千词斩', desc: '收下 1000 张卡。', rew: 1500, test: function () { return ownedCount() >= 1000; } },
+    { id: 'sr1', name: '第一缕金', desc: '抽到第一张 SR。', rew: 60, test: function () { return hasRarity('SR'); } },
+    { id: 'sr50', name: '超稀有收藏家', desc: '拥有 50 张 SR 以上。', rew: 260, test: function () { return countR('SR') >= 50; } },
+    { id: 'ssr1', name: '极稀有之瞳', desc: '抽到第一张 SSR。', rew: 200, test: function () { return hasRarity('SSR'); } },
+    { id: 'ur1', name: '至臻 · 十二峰', desc: '抽到第一张 UR「词王」。', rew: 1000, test: function () { return hasRarity('UR'); } },
+    { id: 'topic1', name: '一主题全收', desc: '把任意一个主题的卡牌收全。', rew: 600, test: function () { return TOPICS.some(function (t, i) { return byTopic[i].every(function (c) { return !!state.own[c.i]; }); }); } },
+    { id: 'ten1', name: '十连之夜', desc: '完成一次十连开包。', rew: 120, test: function () { return state.tenDone >= 1; } },
+    { id: 'lv5', name: '夜巡者', desc: '收藏等级达到 5 级。', rew: 150, test: function () { return state.level >= 5; } },
+    { id: 'lv10', name: '博物馆长', desc: '收藏等级达到 10 级。', rew: 400, test: function () { return state.level >= 10; } },
+  ];
+  function hasRarity(r) { return Object.keys(state.own).some(function (id) { return byId[id] && byId[id].r === r; }); }
+  function countR(min) {
+    var order = { N: 0, R: 1, SR: 2, SSR: 3, UR: 4 };
+    return Object.keys(state.own).filter(function (id) { return byId[id] && order[byId[id].r] >= order[min]; }).length;
+  }
+  function checkAchievements() {
+    var got = [];
+    ACH.forEach(function (a) {
+      if (state.ach[a.id]) return;
+      if (a.test()) {
+        state.ach[a.id] = Date.now();
+        state.ink += a.rew;
+        got.push(a);
+        toast('成就解锁「' + a.name + '」 · 墨滴 +' + a.rew);
+      }
+    });
+    return got;
+  }
+
+  /* ---------- 界面：HUD ---------- */
+  function refreshHud() {
+    document.getElementById('hudLevel').textContent = state.level;
+    document.getElementById('hudInk').textContent = state.ink;
+    document.getElementById('hudTicket').textContent = state.ticket;
+    document.getElementById('hudOwned').textContent = ownedCount();
+    var pct = Math.min(100, (state.xp / needXp(state.level)) * 100);
+    document.getElementById('hudXpBar').style.width = pct + '%';
+    var badge = document.getElementById('hudStar');
+    if (badge) badge.textContent = state.starTicket;
+  }
+
+  /* ---------- 界面：首页 ---------- */
+  function packTile(pack, opts) {
+    opts = opts || {};
+    var topic = pack.kind === 'topic' ? TOPICS[pack.topic] : null;
+    var art = ART.pack(pack, topic);
+    var lock = !unlocked(pack);
+    var t = document.createElement('button');
+    t.className = 'pack-tile' + (lock ? ' locked' : '') + (opts.special ? ' special' : '');
+    t.setAttribute('data-pack', pack.id);
+    t.innerHTML = art +
+      (lock ? '<span class="pack-lock"><svg width="13" height="15" viewBox="0 0 13 15" fill="none"><rect x="1" y="6" width="11" height="8" rx="1.5" stroke="currentColor"/><path d="M3.5 6V4a3 3 0 0 1 6 0v2" stroke="currentColor"/></svg>LV.' + pack.unlock + ' 解锁</span>' : '') +
+      '<div class="pack-meta"><span>' + (pack.kind === 'topic' ? pack.name : pack.name) + '</span><b>' + pack.count + ' 张 · ' + pack.cost + '</b></div>';
+    if (!lock) t.addEventListener('click', function () { openChooser(pack); });
+    else t.addEventListener('click', function () { toast('收藏等级 LV.' + pack.unlock + ' 解锁这个卡包'); });
+    return t;
+  }
+
+  function renderHome() {
+    var shelf = document.getElementById('shelf');
+    shelf.innerHTML = '';
+    PACKS.forEach(function (pack) {
+      shelf.appendChild(packTile(pack, { special: pack.kind !== 'topic' }));
+    });
+    var hero = document.getElementById('heroPacks');
+    hero.innerHTML = '';
+    ['star', 'featured', 't2'].forEach(function (id) {
+      var p = packById(id);
+      if (!p) return;
+      var d = document.createElement('div');
+      d.className = 'pack-tile';
+      d.innerHTML = ART.pack(p, p.kind === 'topic' ? TOPICS[p.topic] : null);
+      hero.appendChild(d);
+    });
+    document.getElementById('featuredCost').textContent = packById('featured').cost;
+    document.getElementById('heroMeta').innerHTML =
+      '已收录 <b class="mono">' + ownedCount() + '</b> / 3674 张' +
+      '<span>22 个主题卡包</span><span>5 档稀有度</span><span>UR 仅出星光包</span>';
+  }
+
+  /* ---------- 开包流程 ---------- */
+  var overlay = document.getElementById('packOverlay');
+  var packStage = document.getElementById('packStage');
+  var revealWrap = document.getElementById('revealWrap');
+  var revealEl = document.getElementById('reveal');
+  var actionsEl = document.getElementById('overlayActions');
+  var revealHead = document.getElementById('revealHead');
+  var currentPack = null;
+  var currentResults = null;
+  var chooserActions = [];
+
+  function syncLock() {
+    var modal = document.getElementById('cardModal');
+    var locked = !overlay.hidden || (modal && !modal.hidden);
+    document.documentElement.classList.toggle('is-locked', locked);
+  }
+
+  function openChooser(pack) {
+    currentPack = pack;
+    overlay.hidden = false;
+    syncLock();
+    packStage.hidden = false;
+    revealWrap.hidden = true;
+    revealEl.innerHTML = '';
+    actionsEl.innerHTML = '';
+    var topic = pack.kind === 'topic' ? TOPICS[pack.topic] : null;
+    packStage.innerHTML = '<div class="pack-big" id="packBig">' + ART.pack(pack, topic) + '</div>' +
+      '<p class="pack-hint">' + (pack.kind === 'topic' ? '向右轻拖 · 撕开卡包' : '轻点开包') + '</p>';
+    var budget = [];
+    var cost = pack.cost;
+    var canInk = state.ink >= cost;
+    if (pack.starTicket && state.starTicket > 0) {
+      budget.push({ label: '用星光券开包（剩 ' + state.starTicket + '）', act: function () { openNow(pack, 1, 'ticket'); } });
+    }
+    if (state.ticket > 0) {
+      budget.push({ label: '用开包券开包（剩 ' + state.ticket + '）', act: function () { openNow(pack, 1, 'ticket'); } });
+    }
+    budget.push({ label: '开包 · ' + cost + ' 墨滴', disabled: !canInk, act: function () { openNow(pack, 1, 'ink'); } });
+    if (pack.kind === 'topic') {
+      budget.push({ label: '十连 · ' + pack.tenCost + ' 墨滴', disabled: state.ink < pack.tenCost, act: function () { openNow(pack, 10, 'ink'); } });
+    }
+    chooserActions = budget;
+    var html = '';
+    budget.forEach(function (b, i) {
+      html += '<button class="btn ' + (i === 0 ? 'btn-primary' : 'btn-ghost') + '" data-i="' + i + '"' + (b.disabled ? ' disabled' : '') + '>' + b.label + '</button>';
+    });
+    html += '<button class="btn btn-ghost" data-close="1">回去看看</button>';
+    actionsEl.innerHTML = '<div class="overlay-actions">' + html + '</div>';
+    Array.prototype.forEach.call(actionsEl.querySelectorAll('button'), function (btn) {
+      btn.addEventListener('click', function () {
+        if (btn.getAttribute('data-close')) { closeOverlay(); return; }
+        var b = budget[+btn.getAttribute('data-i')];
+        if (b && !b.disabled) b.act();
+      });
+    });
+    bindTear();
+  }
+
+  function bindTear() {
+    var big = document.getElementById('packBig');
+    if (!big) return;
+    var sy = 0, sx = 0, dragging = false;
+    big.addEventListener('pointerdown', function (e) { dragging = true; sx = e.clientX; big.classList.add('dragging'); big.setPointerCapture(e.pointerId); });
+    big.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - sx;
+      big.style.transform = 'translateX(' + Math.max(0, Math.min(90, dx)) + 'px) rotate(' + (Math.max(0, dx) * 0.06) + 'deg)';
+    });
+    big.addEventListener('pointerup', function (e) {
+      if (!dragging) return;
+      dragging = false; big.classList.remove('dragging');
+      var dx = e.clientX - sx;
+      big.style.transform = '';
+      if (dx > 60) { big.dataset.opened = '1'; openNow(currentPack, 1, 'auto'); }
+    });
+    big.addEventListener('pointercancel', function () { dragging = false; big.classList.remove('dragging'); big.style.transform = ''; });
+    /* 点哪儿都算点：整个开包区（卡包本体 + 下面的提示文字）都能开，不必精确命中卡包 */
+    big.parentNode.addEventListener('click', function () {
+      if (big.dataset.opened) return;
+      var a = chooserActions.filter(function (b) { return !b.disabled; })[0];
+      if (a) { a.act(); return; }
+      var p = currentPack;
+      var need = p ? p.cost : 0;
+      toast('墨滴不够：这一包要 ' + need + '，你现在 ' + state.ink + '。去图鉴翻翻，或先开个小包攒一点');
+    });
+  }
+
+  function openNow(pack, n, mode) {
+    if (!unlocked(pack)) { toast('还没解锁这个卡包'); return; }
+    var paid = payFor(pack, mode || 'auto', n > 1);
+    if (!paid) { toast('墨滴不够了，去翻翻图鉴、开开小包攒一点'); return; }
+    if (n === 10) state.tenDone = (state.tenDone || 0) + 1;
+    var out = doPull(pack, n === 10 ? 10 : pack.count);
+    currentResults = out;
+    /* 开包动画 */
+    packStage.classList.add('pack-open');
+    var flash = document.createElement('div');
+    flash.className = 'flash';
+    document.body.appendChild(flash);
+    setTimeout(function () { flash.remove(); }, 720);
+    setTimeout(function () { showReveal(pack, out); }, 420);
+  }
+
+  /* ---------- 义项：一个词有几个意思，就是几张卡 ---------- */
+  var SENSES = window.CARD_SENSES || {};
+
+  function sensesOf(c) {
+    var arr = SENSES[String(c.w).toLowerCase()];
+    if (!arr || !arr.length) return [{ m: c.m, h: null }];
+    return arr.map(function (s) { return { m: s[0], h: s[1] }; });
+  }
+
+  /* 一张卡 = 一个义项：图对应该义项，图下只写这一张卡的义项（整词多义由多张卡展示，卡面不放） */
+  function senseCardHTML(c, sense, idx, isNew, extraCls) {
+    var topic = topicOf(c);
+    var rc = RAR[c.r] || {};
+    var total = sensesOf(c).length;
+    return '<div class="rcard ' + (extraCls || '') + (isNew ? ' new' : ' dupe') + '" data-sense="' + idx + '">' +
+      '<div class="rcard-inner">' +
+      '<div class="rcard-face rcard-front" style="--paper:' + topic.pal[3] + '">' +
+      '<div class="rcard-art">' + ART.card(c, topic, { detail: true, hex: sense.h || null, sense: idx }) + '</div>' +
+      '<div class="rcard-body">' +
+      '<div class="rcard-text">' +
+      '<div class="rcard-word">' + esc(c.w) + '</div>' +
+      '<div class="rcard-ipa">' + esc(c.uk || c.us || '') + '</div>' +
+      '<div class="rcard-sense">' +
+      (total > 1 ? '<i class="sense-no">' + (idx + 1) + '/' + total + '</i>' : '') +
+      '<span>' + esc(sense.m) + '</span></div>' +
+      '</div>' +
+      '<div class="rcard-foot"><span>' + (rc.short || c.r) + ' · ' + topic.n + '</span><span>' + (isNew ? '+' : '★') + '</span></div>' +
+      '</div></div></div>';
+  }
+
+  function faceHTML(c, isNew) {
+    return senseCardHTML(c, sensesOf(c)[0], 0, isNew, '');
+  }
+
+  /* 100bcards 式逐张开牌：一次只有一张，正面直接朝上，点击进位 */
+  var solo = { out: null, pack: null, idx: 0 };
+
+  function showReveal(pack, out) {
+    packStage.innerHTML = '';
+    packStage.hidden = true;
+    packStage.classList.remove('pack-open');
+    revealWrap.hidden = false;
+    solo.out = out;
+    solo.pack = pack;
+    solo.idx = 0;
+    revealEl.className = 'reveal solo';
+    renderSolo();
+  }
+
+  function sizeSoloCards(rail) {
+    if (!rail || !solo.out) return;
+    var body = overlay.querySelector('.overlay-body');
+    var headH = revealHead.offsetHeight || 0;
+    var actH = actionsEl.offsetHeight || 0;
+    var availW = ((body ? body.clientWidth : 0) || 260) - 12;
+    var availH = ((body ? body.clientHeight : 0) || 300) - headH - actH - 26;
+    var w = Math.min(availW, availH * 300 / 440);
+    if (w < 132) w = Math.min(132, availW);
+    rail.style.setProperty('--cardw', Math.round(w) + 'px');
+    /* 自校正：万一还有 1px 级溢出，按比例再收两轮 */
+    if (body) {
+      for (var pass = 0; pass < 3 && body.scrollHeight > body.clientHeight; pass++) {
+        var shrink = Math.max(0.9, (body.clientHeight - 4) / Math.max(1, body.scrollHeight));
+        w = Math.max(120, w * shrink);
+        rail.style.setProperty('--cardw', Math.round(w) + 'px');
+      }
+    }
+  }
+
+  function renderSolo() {
+    var out = solo.out, n = out.results.length, i = solo.idx;
+    var res = out.results[i], c = res.card, rc = RAR[c.r] || {};
+    var senses = sensesOf(c);
+    var dots = '';
+    for (var k = 0; k < n; k++) {
+      dots += '<i class="dot' + (k < i ? ' done' : (k === i ? ' now' : '')) + '"></i>';
+    }
+    var tip = senses.length > 1
+      ? '这个词有 ' + senses.length + ' 个义项 · 滚轮 / ←→ / 滑动看别的义项 · 点卡片看下一张'
+      : (i === 0 ? '本包第 1 张 · 点一下看下一张' : (i === n - 1 ? '最后一张 · 点一下看收获' : '点一下看下一张'));
+    var sdots = '';
+    for (var d = 0; d < senses.length; d++) {
+      sdots += '<i class="sdot' + (d === 0 ? ' now' : '') + '"></i>';
+    }
+    revealHead.innerHTML =
+      '<div class="solo-bar">' +
+      '<span class="solo-step">' + (i + 1) + ' / ' + n + '</span>' +
+      '<span class="solo-dots">' + dots + '</span>' +
+      '<span class="solo-rar" style="--rc:' + rc.color + '">' + (rc.short || c.r) + '</span>' +
+      '</div>' +
+      '<div class="solo-tip">' + tip +
+      (senses.length > 1 ? '<span class="solo-senses" aria-hidden="true">' + sdots + '</span>' : '') +
+      '</div>';
+    revealEl.className = 'reveal solo';
+    revealEl.innerHTML = '';
+    if (senses.length > 1) {
+      Array.prototype.forEach.call(revealHead.querySelectorAll('.sdot'), function (d, di) {
+        d.style.cursor = 'pointer';
+        d.addEventListener('click', function () {
+          if (solo.rail) railTo(solo.rail, di);
+        });
+      });
+    }
+    var rail = document.createElement('div');
+    rail.className = 'solo-rail' + (senses.length > 1 ? ' multi' : '');
+    /* 一个义项占一屏：多义词也是一张一张看，滚轮 / ←→ / 滑动切换义项 */
+    rail.style.setProperty('--n', 1);
+    if (senses.length > 1) rail.classList.add('paged');
+    senses.forEach(function (s, si) {
+      var holder = document.createElement('div');
+      holder.innerHTML = senseCardHTML(c, s, si, res.isNew, 'solo');
+      var card = holder.firstChild;
+      card.addEventListener('click', soloNext);
+      var slide = document.createElement('div');
+      slide.className = 'slide';
+      slide.appendChild(card);
+      rail.appendChild(slide);
+    });
+    revealEl.appendChild(rail);
+    solo.card = rail;
+    solo.rail = rail;
+    sizeSoloCards(rail);
+    requestAnimationFrame(function () {
+      sizeSoloCards(rail);
+      /* 图片加载完再量一次，避免首帧高度误差 */
+      setTimeout(function () { sizeSoloCards(rail); }, 320);
+    });
+    /* 义项卡横排：不显示滚动条；手机在卡面上左右滑，PC 在卡面上滚轮上下＝左右切换 */
+    if (senses.length > 1) bindRailSwitch(rail, senses.length);
+    /* 手机上左右滑动看义项，不要因为滑动触发"下一张" */
+    var downX = null;
+    rail.addEventListener('pointerdown', function (e) { downX = e.clientX; });
+    rail.addEventListener('click', function (e) {
+      if (downX !== null && Math.abs(e.clientX - downX) > 8) { e.stopPropagation(); }
+      downX = null;
+    }, true);
+    if (c.r !== 'N') setTimeout(function () { burst(rail, c.r); }, 80);
+    if (c.r === 'UR') toast('UR 至臻 · ' + c.w);
+
+    actionsEl.innerHTML = '<div class="overlay-actions">' +
+      (i > 0 ? '<button class="btn btn-ghost" id="btnPrev">上一张</button>' : '') +
+      '<button class="btn btn-primary" id="btnNext">' + (i === n - 1 ? '看收获' : '下一张') + '</button>' +
+      '<button class="btn btn-ghost" id="btnSkip">一口气全开</button>' +
+      '<button class="btn btn-ghost" id="btnDone">收进图鉴</button></div>';
+    document.getElementById('btnNext').onclick = soloNext;
+    var btnPrev = document.getElementById('btnPrev');
+    if (btnPrev) btnPrev.onclick = prevSolo;
+    document.getElementById('btnSkip').onclick = showSummary;
+    document.getElementById('btnDone').onclick = function () { closeOverlay(); renderBinder(); };
+  }
+
+  function soloNext() {
+    advanceSolo();
+  }
+
+  /* ---------- 义项横排的切换：不显示滚动条 ---------- */
+  function railOffset(rail, el) {
+    var base = rail.firstElementChild;
+    if (!base) return 0;
+    return el.offsetLeft - base.offsetLeft;
+  }
+  function railIndex(rail) {
+    var x = rail.scrollLeft, best = 0, bd = Infinity;
+    [].forEach.call(rail.children, function (el, i) {
+      var d = Math.abs(railOffset(rail, el) - x);
+      if (d < bd) { bd = d; best = i; }
+    });
+    return best;
+  }
+  function railTo(rail, idx) {
+    var el = rail.children[Math.max(0, Math.min(rail.children.length - 1, idx))];
+    if (!el) return;
+    var max = Math.max(0, rail.scrollWidth - rail.clientWidth);
+    var left = Math.max(0, Math.min(max, railOffset(rail, el)));
+    if (rail.scrollTo) rail.scrollTo({ left: left, behavior: 'smooth' });
+    else rail.scrollLeft = left;
+  }
+  function syncSenseDots(rail) {
+    var host = revealHead.querySelector('.solo-senses');
+    if (!host) return;
+    var k = railIndex(rail);
+    [].forEach.call(host.children, function (el, i) { el.className = 'sdot' + (i === k ? ' now' : ''); });
+  }
+  function bindRailSwitch(rail, total) {
+    /* 鼠标在卡面上滚轮上下 = 左右翻一张 */
+    var acc = 0;
+    rail.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      acc += e.deltaY || e.deltaX;
+      if (Math.abs(acc) < 26) return;
+      var dir = acc > 0 ? 1 : -1;
+      acc = 0;
+      railTo(rail, Math.max(0, Math.min(total - 1, railIndex(rail) + dir)));
+    }, { passive: false });
+    /* 桌面端也能按住卡面横拖；手机走原生触摸滑动 */
+    var dragX = null, startLeft = 0;
+    rail.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      dragX = e.clientX;
+      startLeft = rail.scrollLeft;
+    });
+    rail.addEventListener('pointermove', function (e) {
+      if (dragX === null) return;
+      rail.scrollLeft = startLeft - (e.clientX - dragX);
+    });
+    function endDrag() {
+      if (dragX === null) return;
+      dragX = null;
+      railTo(rail, Math.max(0, Math.min(total - 1, railIndex(rail))));
+    }
+    rail.addEventListener('pointerup', endDrag);
+    rail.addEventListener('pointercancel', endDrag);
+    rail.addEventListener('pointerleave', endDrag);
+    rail.addEventListener('scroll', function () { syncSenseDots(rail); }, { passive: true });
+  }
+
+  function advanceSolo() {
+    if (solo.idx >= solo.out.results.length - 1) { showSummary(); return; }
+    solo.idx++;
+    renderSolo();
+  }
+
+  function burst(card, r) {
+    var host = card.parentNode;
+    if (!host) return;
+    var b = document.createElement('div');
+    b.className = 'burst r-' + r;
+    var inner = '';
+    for (var i = 0; i < 14; i++) {
+      var a = (i / 14) * Math.PI * 2;
+      var dist = 52 + rngish(i) * 52;
+      inner += '<i style="--x:' + (Math.cos(a) * dist).toFixed(1) + 'px;--y:' + (Math.sin(a) * dist).toFixed(1) + 'px;--d:' + (i * 26) + 'ms"></i>';
+    }
+    b.innerHTML = inner;
+    host.appendChild(b);
+    setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 1600);
+  }
+
+  function rngish(i) { return ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1; }
+
+  function showSummary() {
+    var out = solo.out, pack = solo.pack;
+    if (!out) return;
+    revealEl.className = 'reveal summary';
+    revealEl.innerHTML = '';
+    revealHead.innerHTML = '<span class="solo-step">本包收获</span> · 新收录 <b class="mono">' + out.newCount + '</b> 张' +
+      (out.refund ? ' · 熔炼墨滴 <b class="mono">+' + out.refund + '</b>' : '');
+    var list = document.createElement('div');
+    list.className = 'sum-list';
+    var cards = [];
+    out.results.forEach(function (res) {
+      var c = res.card, rc = RAR[c.r] || {};
+      var row = document.createElement('div');
+      row.className = 'sum-row';
+      row.innerHTML = '<span class="sum-rar" style="--rc:' + rc.color + '">' + (rc.short || c.r) + '</span>' +
+        '<span class="sum-word">' + esc(c.w) + '</span>' +
+        '<span class="sum-mean">' + esc(c.m) + '</span>' +
+        '<span class="sum-tag ' + (res.isNew ? 'new' : 'dupe') + '">' + (res.isNew ? 'NEW' : '熔炼') + '</span>';
+      row.__card = c;
+      list.appendChild(row);
+    });
+    revealEl.appendChild(list);
+    Array.prototype.forEach.call(list.children, function (row) {
+      row.addEventListener('click', function () { openDetail(this.__card); });
+    });
+    var againTicket = !!(pack.starTicket && state.starTicket > 0);
+    actionsEl.innerHTML = '<div class="overlay-actions">' +
+      '<button class="btn btn-primary" id="btnAgain">' + (againTicket ? '再来一包（星光券）' : '再来一包（' + pack.cost + ' 墨滴）') + '</button>' +
+      '<button class="btn btn-ghost" id="btnDone">收进图鉴</button></div>';
+    document.getElementById('btnAgain').onclick = function () {
+      if (!againTicket && state.ink < pack.cost) { toast('墨滴不足'); return; }
+      openNow(pack, 1, againTicket ? 'ticket' : 'ink');
+    };
+    document.getElementById('btnDone').onclick = function () { closeOverlay(); renderBinder(); };
+  }
+
+  function closeOverlay() {
+    overlay.hidden = true;
+    syncLock();
+    revealWrap.hidden = true;
+    document.getElementById('reveal').innerHTML = '';
+    solo.out = null;
+    solo.card = null;
+    currentPack = null;
+    currentResults = null;
+    renderHome();
+    renderBinder();
+    refreshHud();
+  }
+
+  /* ---------- 图鉴 ---------- */
+  var binder = { topic: null, rarity: null, q: '', shown: 60 };
+
+  function renderChips() {
+    var box = document.getElementById('rarityChips');
+    box.innerHTML = '';
+    var opts = [{ k: null, l: 'ALL' }, { k: 'N', l: 'N' }, { k: 'R', l: 'R' }, { k: 'SR', l: 'SR' }, { k: 'SSR', l: 'SSR' }, { k: 'UR', l: 'UR' }];
+    opts.forEach(function (o) {
+      var b = document.createElement('button');
+      b.className = 'chip' + (binder.rarity === o.k ? ' on' : '');
+      b.textContent = o.l;
+      b.addEventListener('click', function () { binder.rarity = o.k; binder.shown = 60; renderBinder(); });
+      box.appendChild(b);
+    });
+  }
+
+  function bindTopicTabs() {
+    var bar = document.getElementById('topicBar');
+    bar.innerHTML = '';
+    var all = document.createElement('button');
+    all.className = 'tab' + (binder.topic === null && !binder.q ? ' on' : '');
+    all.innerHTML = '全部<i>' + ownedCount() + '</i>';
+    all.addEventListener('click', function () { binder.topic = null; binder.shown = 60; renderBinder(); });
+    bar.appendChild(all);
+    TOPICS.forEach(function (t, i) {
+      var b = document.createElement('button');
+      b.className = 'tab' + (binder.topic === i ? ' on' : '');
+      var owned = byTopic[i].filter(function (c) { return !!state.own[c.i]; }).length;
+      b.innerHTML = t.n + '<i>' + owned + '/' + byTopic[i].length + '</i>';
+      b.addEventListener('click', function () { binder.topic = i; binder.q = ''; document.getElementById('searchInput').value = ''; binder.shown = 60; renderBinder(); });
+      bar.appendChild(b);
+    });
+  }
+
+  function visibleCards() {
+    var list;
+    if (binder.q) {
+      var q = binder.q.toLowerCase();
+      list = ALL.filter(function (c) {
+        return c.w.toLowerCase().indexOf(q) >= 0 ||
+          (c.a && c.a.join(' ').toLowerCase().indexOf(q) >= 0) ||
+          (c.m && c.m.toLowerCase().indexOf(q) >= 0) ||
+          (c.gu && c.gu.join(' ').toLowerCase().indexOf(q) >= 0);
+      });
+    } else if (binder.topic !== null) {
+      list = byTopic[binder.topic];
+    } else {
+      list = ALL;
+    }
+    if (binder.rarity) list = list.filter(function (c) { return c.r === binder.rarity; });
+    return list;
+  }
+
+  function renderBinder() {
+    if (!document.getElementById('view-binder')) return;
+    renderChips();
+    bindTopicTabs();
+    var list = visibleCards();
+    var grid = document.getElementById('binderGrid');
+    grid.innerHTML = '';
+    var own = list.filter(function (c) { return !!state.own[c.i]; }).length;
+    document.getElementById('binderSummary').innerHTML =
+      '<span>显示 ' + Math.min(binder.shown, list.length) + ' / ' + list.length + '</span>' +
+      '<span>已收录 ' + own + '</span>' +
+      '<span>总进度 ' + ownedCount() + ' / 3674 · ' + (ownedCount() / 3674 * 100).toFixed(1) + '%</span>';
+    var slice = list.slice(0, binder.shown);
+    var frag = document.createDocumentFragment();
+    slice.forEach(function (c) {
+      frag.appendChild(gridCell(c));
+    });
+    grid.appendChild(frag);
+    document.getElementById('btnMore').hidden = binder.shown >= list.length;
+  }
+
+  function gridCell(c) {
+    var topic = topicOf(c);
+    var owned = !!state.own[c.i];
+    var senses = sensesOf(c);
+    var cell = document.createElement('div');
+    cell.className = 'cell';
+    var b = document.createElement('button');
+    b.className = 'thumb' + (owned ? '' : ' sealed');
+    b.innerHTML = (owned ? ART.card(c, topic, { hex: senses[0].h || null, sense: 0 }) : ART.back(topic)) +
+      '<div class="thumb-name"><span>' + (owned ? esc(c.w) : '未收录') + '</span><em>' + rshort(c.r) + '</em></div>' +
+      (senses.length > 1 ? '<div class="thumb-senses">' + senses.length + ' 义</div>' : '') +
+      (owned ? '' : '<div class="seal-label"><b>' + esc(c.w) + '</b></div>');
+    b.addEventListener('click', function () { openDetail(c); });
+    cell.appendChild(b);
+    return cell;
+  }
+
+  /* ---------- 详情 ---------- */
+  function senseIcon(hex, cls) {
+    if (!hex) return '';
+    return '<svg class="' + (cls || 'sense-ic') + '" viewBox="0 0 72 72" aria-hidden="true"><use href="#oi-' + hex + '"></use></svg>';
+  }
+
+  function openDetail(c, senseIdx) {
+    var topic = topicOf(c);
+    var owned = state.own[c.i];
+    var rec = state.own[c.i];
+    var modal = document.getElementById('cardModal');
+    var panel = document.getElementById('modalPanel');
+    var rar = c.r;
+    var senses = sensesOf(c);
+    var si = Math.max(0, Math.min(senses.length - 1, senseIdx || 0));
+    var cur = senses[si];
+    var extra = [];
+    if (c.rd && c.rd.syn && c.rd.syn.length) extra.push('<div class="sect"><h4>阅读同义替换</h4><div class="pills">' + c.rd.syn.map(function (s) { return '<span class="pill">' + esc(s) + '</span>'; }).join('') + '</div></div>');
+    if (c.gu && c.gu.length) extra.push('<div class="sect"><h4>同组词 · 一起记</h4><div class="pills">' + c.gu.map(function (w) { return '<span class="pill">' + esc(w) + '</span>'; }).join('') + '</div></div>');
+    if (c.c) extra.push('<div class="sect"><h4>高频标记</h4><div class="pills"><span class="pill on">' + (c.c === 2 ? '听力 179 高频词' : '阅读 538 高频词') + '</span></div></div>');
+    var senseBox = '';
+    if (senses.length > 1) {
+      senseBox = '<div class="sect"><h4>这个词有 ' + senses.length + ' 个义项 · 一义一图</h4><div class="sense-list">' +
+        senses.map(function (s, k) {
+          return '<button class="sense-pill' + (k === si ? ' on' : '') + '" data-si="' + k + '">' +
+            senseIcon(s.h) + '<b>' + (k + 1) + '</b>' + esc(s.m) + '</button>';
+        }).join('') + '</div></div>';
+    }
+    panel.innerHTML =
+      '<button class="modal-close" id="modalClose" aria-label="关闭">×</button>' +
+      '<div class="detail">' +
+      '<div class="detail-art">' + ART.card(c, topic, { detail: true, hex: cur.h || null, sense: si }) +
+      '<div class="detail-sense">' + (senses.length > 1 ? '<i>' + (si + 1) + '/' + senses.length + '</i>' : '') + esc(cur.m) + '</div>' +
+      '<div class="rar-line"><span style="color:' + rcolor(rar) + '">' + rshort(rar) + ' · ' + (RAR[rar] ? RAR[rar].label : '') + '</span><span class="dim">' + topic.n + ' / ' + (c.i) + '</span></div>' +
+      '</div>' +
+      '<div class="detail-body">' +
+      '<div class="detail-top"><div><h2>' + esc(c.w) + '</h2>' +
+      (c.a && c.a.length ? '<div class="var">变体：' + c.a.map(esc).join(' · ') + '</div>' : '') +
+      '</div></div>' +
+      '<div class="pos">' + esc(c.p || '') + ' · ' + esc(topic.e) + '</div>' +
+      '<div class="mean">' + esc(c.m) + '</div>' +
+      '<div class="ipa">' + (c.uk ? '<b>UK</b>' + esc(c.uk) : '') + (c.us ? '<br><b>US</b>' + esc(c.us) : '') + '</div>' +
+      senseBox +
+      (c.ex ? '<blockquote class="ex">' + esc(c.ex) + '</blockquote>' : '') +
+      (c.x ? '<div class="ex-cn">' + esc(c.x) + '</div>' : '') +
+      '<div class="sect"><h4>音节 · 记忆钩子</h4><div class="pills"><span class="pill">' + esc(c.sy || '—') + '</span>' +
+      '<span class="pill">' + (c.w.replace(/[^a-zA-Z]/g, '').length) + ' letters</span>' +
+      (c.d ? '<span class="pill">难度分 ' + c.d + '</span>' : '') + '</div></div>' +
+      extra.join('') +
+      '<div class="sect"><h4>熟练度</h4><div class="stars">' + (rec ? '★'.repeat(rec.m) + '☆'.repeat(5 - rec.m) : '未收录') + '</div>' +
+      '<div class="detail-note">' + (rec ? '重复抽到这张卡会提升熟练星（最多 5 颗），并获得墨滴。' : '这张卡还在别人手里。开对应主题的卡包，或去精选包里碰碰运气。') + '</div></div>' +
+      '<div class="detail-actions">' +
+      '<button class="btn btn-primary" id="btnSpeak">听发音</button>' +
+      (owned ? '<button class="btn btn-ghost" id="btnMastery">' + (rec.m >= 5 ? '已至五星' : '手动 +1 星（50 墨滴）') + '</button>' : '') +
+      '</div>' +
+      '</div></div>';
+    modal.hidden = false;
+    syncLock();
+    document.getElementById('modalClose').onclick = closeDetail;
+    document.getElementById('btnSpeak').onclick = function () { speak(c); };
+    Array.prototype.forEach.call(panel.querySelectorAll('.sense-pill'), function (btn) {
+      btn.onclick = function () { openDetail(c, parseInt(this.dataset.si, 10)); };
+    });
+    var mm = document.getElementById('btnMastery');
+    if (mm) mm.onclick = function () {
+      if (rec.m >= 5) return;
+      if (state.ink < 50) { toast('墨滴不足 50'); return; }
+      state.ink -= 50; rec.m++; save(); refreshHud(); openDetail(c, si);
+    };
+  }
+  function closeDetail() { document.getElementById('cardModal').hidden = true; syncLock(); }
+
+  /* ---------- 发音 ---------- */
+  var audioEl = null;
+  function speak(c) {
+    var src = null;
+    if (c.au) src = '../ielts/listening/179_audios/' + encodeURIComponent(c.au);
+    if (src) {
+      try {
+        if (audioEl) { audioEl.pause(); }
+        audioEl = new Audio(src);
+        audioEl.play().catch(function () { tts(c.w); });
+        return;
+      } catch (e) { /* fallthrough */ }
+    }
+    tts(c.w);
+  }
+  function tts(text) {
+    if (!('speechSynthesis' in window)) { toast('这个浏览器不支持发音'); return; }
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = 0.88;
+      speechSynthesis.speak(u);
+    } catch (e) { toast('发音失败'); }
+  }
+
+  /* ---------- 成就页 ---------- */
+  function renderTrophy() {
+    var row = document.getElementById('statRow');
+    var rarCount = { N: 0, R: 0, SR: 0, SSR: 0, UR: 0 };
+    Object.keys(state.own).forEach(function (id) { if (byId[id]) rarCount[byId[id].r]++; });
+    row.innerHTML =
+      stat(ownedCount(), '已收录 / 3674') + stat(state.packs, '开包次数') + stat(state.pulls, '抽卡总数') +
+      stat(rarCount.SR + rarCount.SSR + rarCount.UR, 'SR 以上') + stat(rarCount.UR, 'UR 词王') +
+      stat('LV.' + state.level, '收藏等级');
+    var box = document.getElementById('achList');
+    box.innerHTML = '';
+    ACH.forEach(function (a) {
+      var done = !!state.ach[a.id];
+      var el = document.createElement('div');
+      el.className = 'ach' + (done ? ' done' : '');
+      el.innerHTML = '<div class="ach-mark">' + (done ? '✓' : '·') + '</div><div><h3>' + a.name + '</h3><p>' + a.desc + '</p><div class="rew">+ ' + a.rew + ' 墨滴</div></div>';
+      box.appendChild(el);
+    });
+  }
+  function stat(v, label) { return '<div class="stat"><b>' + v + '</b><span>' + label + '</span></div>'; }
+
+  /* ---------- 导航 ---------- */
+  function showView(name) {
+    ['home', 'binder', 'trophy'].forEach(function (v) {
+      document.getElementById('view-' + v).hidden = v !== name;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.dock-btn'), function (b) {
+      b.classList.toggle('active', b.getAttribute('data-view') === name);
+    });
+    if (name === 'binder') renderBinder();
+    if (name === 'trophy') renderTrophy();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (history.replaceState) history.replaceState(null, '', '#' + name);
+  }
+
+  /* ---------- 工具 ---------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function toast(msg) {
+    var box = document.getElementById('toasts');
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(function () { el.classList.add('out'); setTimeout(function () { el.remove(); }, 360); }, 2600);
+  }
+
+  /* ---------- 显示设置（字号 / 皮肤）：网页里和 exe 里都用同一套 ---------- */
+  var UI_KEY = 'ielts-cards-ui';
+  var ui = { scale: 1, theme: 'night' };
+  var THEMES = [['night', '夜馆', '#0b0d11'], ['light', '雪白', '#f7f3e9'], ['paper', '米纸', '#efe6d2']];
+  function loadUI() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(UI_KEY) || '{}');
+      if (raw && typeof raw.scale === 'number' && isFinite(raw.scale)) ui.scale = Math.min(1.5, Math.max(.85, raw.scale));
+      else if (inShell()) ui.scale = 1.15;
+      if (raw && typeof raw.theme === 'string') ui.theme = raw.theme;
+    } catch (e) {}
+  }
+  function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) {} }
+  function applyUI() {
+    document.documentElement.style.setProperty('--ui', String(ui.scale));
+    if (ui.theme && ui.theme !== 'night') document.body.setAttribute('data-theme', ui.theme);
+    else document.body.removeAttribute('data-theme');
+    var out = document.getElementById('fontOut');
+    if (out) out.textContent = Math.round(ui.scale * 100) + '%';
+    Array.prototype.forEach.call(document.querySelectorAll('#themeGrid .theme-card'), function (b) {
+      b.classList.toggle('selected', b.getAttribute('data-theme-set') === ui.theme);
+    });
+  }
+  function stepFont(dir) {
+    ui.scale = Math.min(1.5, Math.max(.85, Math.round((ui.scale + dir * .05) * 100) / 100));
+    applyUI(); saveUI();
+  }
+  function cycleTheme() {
+    var idx = 0;
+    THEMES.forEach(function (t, i) { if (t[0] === ui.theme) idx = i; });
+    ui.theme = THEMES[(idx + 1) % THEMES.length][0];
+    applyUI(); saveUI();
+    toast('皮肤 · ' + THEMES[(idx + 1) % THEMES.length][1]);
+  }
+  function renderThemeChips() {
+    var grid = document.getElementById('themeGrid');
+    if (!grid) return;
+    grid.innerHTML = THEMES.map(function (t) {
+      return '<button class="theme-card" data-theme-set="' + t[0] + '"><i style="background:' + t[2] + '"></i>' + t[1] + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(grid.querySelectorAll('.theme-card'), function (b) {
+      b.addEventListener('click', function () { ui.theme = b.getAttribute('data-theme-set'); applyUI(); saveUI(); });
+    });
+  }
+  function openSettings() {
+    var m = document.getElementById('settingsModal');
+    if (!m) return;
+    m.hidden = false; syncLock(); applyUI();
+  }
+  function closeSettings() {
+    var m = document.getElementById('settingsModal');
+    if (!m) return;
+    m.hidden = true; syncLock();
+  }
+
+  /* ---------- 快捷键：默认键位可改 ---------- */
+  var KEY_KEY = 'ielts-cards-keys';
+  var KEY_DEFS = [
+    ['next', '下一张 / 换一张', 'Space|ArrowRight'],
+    ['prev', '上一张', 'ArrowLeft'],
+    ['senseNext', '下一个义项', 'Shift+ArrowRight'],
+    ['sensePrev', '上一个义项', 'Shift+ArrowLeft'],
+    ['draw', '去抽卡', 'd'],
+    ['binder', '图鉴', 'b'],
+    ['trophy', '成就', 't'],
+    ['home', '首页', 'h'],
+    ['skin', '换皮肤', 'k'],
+    ['font+', '字号变大', '+|='],
+    ['font-', '字号变小', '-|_'],
+    ['settings', '显示设置', ',']
+  ];
+  var KEYS = {};
+  var KEY_PRETTY = { Space: '空格', Enter: '回车', Esc: 'Esc', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' };
+  var recAction = null;
+  function loadKeys() {
+    var raw = {};
+    try { raw = JSON.parse(localStorage.getItem(KEY_KEY) || '{}') || {}; } catch (e) { raw = {}; }
+    KEY_DEFS.forEach(function (d) {
+      KEYS[d[0]] = (typeof raw[d[0]] === 'string' && raw[d[0]]) ? raw[d[0]] : d[2];
+    });
+  }
+  function saveKeys() { try { localStorage.setItem(KEY_KEY, JSON.stringify(KEYS)); } catch (e) {} }
+  function comboOf(e) {
+    var parts = [];
+    if (e.ctrlKey) parts.push('Ctrl');
+    if (e.altKey) parts.push('Alt');
+    if (e.shiftKey) parts.push('Shift');
+    var k = e.key;
+    if (k === ' ') k = 'Space';
+    else if (k === 'Escape') k = 'Esc';
+    else if (typeof k === 'string' && k.length === 1) k = k.toLowerCase();
+    parts.push(k);
+    return parts.join('+');
+  }
+  function prettyCombo(c) {
+    return String(c).split('|').map(function (one) {
+      return one.split('+').map(function (p) { return KEY_PRETTY[p] || (p.length === 1 ? p.toUpperCase() : p); }).join(' + ');
+    }).join('  /  ');
+  }
+  function actionFor(combo) {
+    for (var a in KEYS) { if (KEYS[a].split('|').indexOf(combo) >= 0) return a; }
+    return null;
+  }
+  function renderKeys() {
+    var box = document.getElementById('keyEdit');
+    if (!box) return;
+    box.innerHTML = KEY_DEFS.map(function (d) {
+      return '<div class="krow" data-act="' + d[0] + '"><span class="kname">' + d[1] + '</span>' +
+        '<span class="kbadge">' + prettyCombo(KEYS[d[0]]) + '</span>' +
+        '<button class="kset" data-act="' + d[0] + '">录制</button></div>';
+    }).join('') + '<div class="krow"><span class="kname" style="color:var(--faint)">全部恢复默认</span><button class="kset" id="keyReset">恢复</button></div>';
+    Array.prototype.forEach.call(box.querySelectorAll('button.kset[data-act]'), function (b) {
+      b.addEventListener('click', function () {
+        var act = b.getAttribute('data-act');
+        recAction = (recAction === act) ? null : act;
+        Array.prototype.forEach.call(box.querySelectorAll('.krow'), function (r) { r.classList.remove('rec'); });
+        if (recAction) { b.closest('.krow').classList.add('rec'); b.textContent = '按键…'; }
+        else { renderKeys(); }
+      });
+    });
+    var reset = document.getElementById('keyReset');
+    if (reset) reset.addEventListener('click', function () { recAction = null; localStorage.removeItem(KEY_KEY); loadKeys(); renderKeys(); toast('快捷键已恢复默认'); });
+  }
+  function bindKeyRecorder() {
+    document.addEventListener('keydown', function (e) {
+      if (!recAction) return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.key === 'Escape') { recAction = null; renderKeys(); return; }
+      if (['Control', 'Alt', 'Shift', 'Meta'].indexOf(e.key) >= 0) return;
+      KEYS[recAction] = comboOf(e);
+      recAction = null;
+      saveKeys(); renderKeys();
+      toast('已设置');
+    }, true);
+  }
+  function prevSolo() {
+    if (!solo.out || solo.idx <= 0) return;
+    solo.idx--; renderSolo();
+  }
+  function senseStep(dir) {
+    if (!solo.rail) return;
+    var total = solo.rail.children.length;
+    railTo(solo.rail, Math.max(0, Math.min(total - 1, railIndex(solo.rail) + dir)));
+  }
+
+  /* ---------- 桌面壳：页面自己画拖拽区与窗口按钮，壳只转发窗口命令 ---------- */
+  function inShell() { return !!(window.ipc && window.ipc.postMessage); }
+  function post(msg) { try { if (inShell()) window.ipc.postMessage(msg); } catch (e) {} }
+  function initShell() {
+    if (!inShell()) return;
+    document.documentElement.classList.add('is-shell');
+    var pinned = false;
+    var bar = document.querySelector('.topbar');
+    bar.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      if (e.target.closest('button') || e.target.closest('input')) return;
+      post('window:drag');
+    });
+    bar.addEventListener('dblclick', function (e) {
+      if (e.target.closest('button') || e.target.closest('input')) return;
+      post('window:maximize-toggle');
+    });
+    var pinBtn = document.getElementById('btnPin');
+    if (maxBtn) window.__maximized(!!document.documentElement.classList.contains('is-max'));
+    if (pinBtn) pinBtn.addEventListener('click', function () {
+      pinned = !pinned;
+      post(pinned ? 'window:pin-on' : 'window:pin-off');
+      pinBtn.classList.toggle('on', pinned);
+      toast(pinned ? '已置顶' : '已取消置顶');
+    });
+    var maxBtn = document.getElementById('btnMax');
+    var minBtn = document.getElementById('btnMin');
+    if (maxBtn) {
+      maxBtn.addEventListener('click', function () { post('window:maximize-toggle'); });
+      maxBtn.addEventListener('dblclick', function (e) { e.stopPropagation(); });
+    }
+    if (minBtn) minBtn.addEventListener('click', function () { post('window:minimize'); });
+    var closeBtn = document.getElementById('btnClose');
+    if (closeBtn) closeBtn.addEventListener('click', function () { post('window:close'); });
+    window.__maximized = function (on) {
+      if (!maxBtn) return;
+      maxBtn.classList.toggle('is-max', !!on);
+      var label = on ? '还原' : '最大化';
+      maxBtn.title = label;
+      maxBtn.setAttribute('aria-label', label);
+    };
+    window.__pinned = function (on) { pinned = !!on; if (pinBtn) pinBtn.classList.toggle('on', !!on); };
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'F11' || (e.altKey && e.key === 'Enter')) { e.preventDefault(); post('window:maximize-toggle'); }
+    });
+  }
+  function hot(action) {
+    if (action === 'draw') { openChooser(packById('featured')); return; }
+    if (action === 'binder') { showView('binder'); return; }
+    if (action === 'trophy') { showView('trophy'); return; }
+    if (action === 'home') { showView('home'); return; }
+    if (action === 'settings') { openSettings(); return; }
+    if (action === 'font+') { stepFont(1); return; }
+    if (action === 'font-') { stepFont(-1); return; }
+    if (action === 'theme') { cycleTheme(); return; }
+  }
+
+  /* ---------- 启动 ---------- */
+  function boot() {
+    renderHome();
+    refreshHud();
+    renderChips();
+    document.getElementById('searchInput').addEventListener('input', function (e) {
+      binder.q = e.target.value.trim();
+      binder.shown = 60;
+      if (binder.q) binder.topic = null;
+      renderBinder();
+    });
+    document.getElementById('btnMore').addEventListener('click', function () {
+      binder.shown += 60;
+      renderBinder();
+    });
+    document.getElementById('btnFeatured').addEventListener('click', function () { openChooser(packById('featured')); });
+    document.getElementById('heroPacks').addEventListener('click', function () { openChooser(packById('featured')); });
+    document.getElementById('btnGoBinder').addEventListener('click', function () { showView('binder'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.dock-btn'), function (b) {
+      b.addEventListener('click', function () { showView(b.getAttribute('data-view')); });
+    });
+    document.getElementById('overlayClose').addEventListener('click', closeOverlay);
+    document.querySelector('#cardModal .modal-scrim').addEventListener('click', closeDetail);
+    document.getElementById('btnReset').addEventListener('click', function () {
+      if (!confirm('清空所有收藏、等级与墨滴？此操作不可撤销。')) return;
+      state = fresh(); save(); refreshHud(); renderHome(); renderBinder(); renderTrophy();
+      toast('存档已清空');
+    });
+    document.addEventListener('keydown', function (e) {
+      if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+        if (e.key === 'Escape') document.activeElement.blur();
+        return;
+      }
+      if (e.key === 'Escape') {
+        closeDetail();
+        if (!overlay.hidden) closeOverlay();
+        else if (!document.getElementById('settingsModal').hidden) closeSettings();
+        return;
+      }
+      var act = actionFor(comboOf(e));
+      if (!act) return;
+      var inReveal = !overlay.hidden && !revealWrap.hidden && !!solo.out;
+      var railTotal = solo.rail ? solo.rail.children.length : 1;
+      var railNow = solo.rail ? railIndex(solo.rail) : 0;
+      if (act === 'next' || act === 'prev') {
+        e.preventDefault();
+        if (!inReveal) return;
+        if (act === 'next' && railTotal > 1 && railNow < railTotal - 1) { senseStep(1); return; }
+        if (act === 'prev' && railTotal > 1 && railNow > 0) { senseStep(-1); return; }
+        if (act === 'next') soloNext(); else prevSolo();
+        return;
+      }
+      if (act === 'senseNext') { e.preventDefault(); senseStep(1); return; }
+      if (act === 'sensePrev') { e.preventDefault(); senseStep(-1); return; }
+      e.preventDefault();
+      hot(act);
+    });
+    renderThemeChips();
+    loadUI(); applyUI();
+    loadKeys(); bindKeyRecorder();
+    document.getElementById('btnSettings').addEventListener('click', openSettings);
+    document.getElementById('settingsClose').addEventListener('click', closeSettings);
+    renderKeys();
+    document.querySelector('#settingsModal .modal-scrim').addEventListener('click', closeSettings);
+    Array.prototype.forEach.call(document.querySelectorAll('#settingsModal [data-font]'), function (b) {
+      b.addEventListener('click', function () { stepFont(Number(b.getAttribute('data-font'))); });
+    });
+    /* 键位表已在上面统一处理，这里只保留壳内的 F11 / Alt+Enter */
+    window.__hot = hot;
+    initShell();
+    window.addEventListener('resize', function () { if (solo.rail) sizeSoloCards(solo.rail); });
+    var hash = (location.hash || '#home').replace('#', '');
+    showView(['home', 'binder', 'trophy'].indexOf(hash) >= 0 ? hash : 'home');
+    if (!state.ach.first && state.packs === 0) toast('欢迎来到词灵图鉴 · 先开一包试试');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
