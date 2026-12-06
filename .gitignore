@@ -49,3 +49,14 @@ tools/cache/openmoji/
 
 # Exception: ship the transparent shell binary
 !词灵小窗.exe
+
+# 老学习端保留在本地与旧仓库，不进这个游戏仓库
+/index.html
+/app.js
+/styles.css
+/VocabLearn
+/tests/
+/ielts/grammar/
+/ielts/materials.json
+/ielts/src/
+!/ielts/src/pages/vocabulary/vocabulary.js
