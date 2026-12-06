@@ -77,6 +77,10 @@ cargo build --release --offline      # 产物 float-card.exe
 ![小窗](docs/screenshots/shell-home.png)
 ![设置](docs/screenshots/shell-settings.png)
 
+![最大化](docs/screenshots/shell-maximized.png)
+
+![验证](docs/screenshots/shell-reveal.png)
+
 ## 目录
 
 ```
