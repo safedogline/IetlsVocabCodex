@@ -4,7 +4,7 @@ version = "1.0.0"
 edition = "2021"
 
 [dependencies]
-wry = { path = "../desktop-rs/vendor/wry-753e11129c1781498e6a7f01a14628db5a3550a1" }
+wry = { path = "vendor/wry-753e11129c1781498e6a7f01a14628db5a3550a1" }
 tao = "0.35"
 tiny_http = "0.12"
 
