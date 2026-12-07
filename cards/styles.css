@@ -768,3 +768,33 @@ html.is-shell .overlay-scrim,
 html.is-shell .modal-scrim{background:rgba(var(--shell-rgb),var(--glass-scrim,var(--glass-alpha)));backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
 html.is-shell .overlay-close,
 html.is-shell .modal-close{background:rgba(var(--shell-rgb),calc(var(--glass-scrim,var(--glass-alpha)) * .9))}
+
+.solo-cum{font-style:normal;opacity:.62;margin-left:6px;font-size:.92em}
+
+/* ---------- shell 布局：body 不滚动，main 滚动 ----------
+   注意：html.is-shell body 上有 backdrop-filter，会让 body 成为 position:fixed 后代的包含块，
+   于是 .dock / .overlay 会跟着内容一起滚。所以改为 body 固定高度 flex 列，滚动交给 main。 */
+html.is-shell body{
+  display:flex;flex-direction:column;
+  height:100%;overflow:hidden;padding-bottom:0;
+}
+html.is-shell .topbar{position:static;flex:0 0 auto}
+html.is-shell main{
+  flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;
+  overflow-y:auto;overflow-x:hidden;
+  padding-bottom:22px;scrollbar-gutter:stable;
+}
+html.is-shell main .view{max-width:1240px;margin:0 auto}
+html.is-shell .dock{
+  position:static;left:auto;right:auto;bottom:auto;transform:none;
+  width:auto;flex:0 0 auto;border-radius:0;
+  border-left:0;border-right:0;border-bottom:0;
+  justify-content:space-around;
+  padding:4px 6px calc(4px + env(safe-area-inset-bottom));
+  box-shadow:0 -10px 26px -18px rgba(0,0,0,.85);
+}
+html.is-shell.is-locked main{overflow:hidden}
+html.is-shell main::-webkit-scrollbar{width:var(--sb-size)}
+html.is-shell main::-webkit-scrollbar-track{background:transparent}
+html.is-shell main::-webkit-scrollbar-thumb{background:var(--sb-thumb);border:3px solid transparent;border-radius:99px;background-clip:padding-box}
+html.is-shell main::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);background-clip:padding-box}

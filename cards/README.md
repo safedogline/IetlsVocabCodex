@@ -55,6 +55,13 @@ node tools/serve-cards.js
 有券先用券，没券扣墨滴；**什么都付不起时会明确告诉你差多少**，不会出现"点了没反应"。
 ## 无尽模式
 
+### 小窗（桌面壳）里的滚动条与固定栏
+
+- 状态栏（顶栏）固定在最上面，不参与滚动；滚动条只出现在内容区（`main`），起点在状态栏下方。
+- 「首页 / 图鉴 / 成就」底部 dock 是布局里的静态一行，不随内容滚动。
+- 开包、卡片详情、设置打开时内容区被锁住（`is-locked` → `main{overflow:hidden}`），滚轮/滑动不会再带动首页。
+- 实现要点：壳模式下 `body` 是 `display:flex;flex-direction:column;overflow:hidden`，只有 `main` 可滚；**不要**在 `body` 上留 `backdrop-filter` —— 它会把 `position:fixed` 的后代变成相对 body 定位，固定栏就会跟着内容滚。
+
 首页第一格是「无尽」，`renderEndless()` 渲染一个 24 格的卡包选择面板（22 主题 + 精选 + 星光，
 `PACKS.filter(kind !== 'endless')`），点哪格就走 `endlessStart(pack)`。
 

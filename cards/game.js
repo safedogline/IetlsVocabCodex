@@ -253,6 +253,8 @@
   /* ---------- 无尽模式 ---------- */
   var endlessMode = false;
   var endlessSrc = null;
+  var endlessRound = 0;
+  var endlessTotal = 0;
   function renderEndless() {
     var pool = PACKS.filter(function (p) { return p.kind !== 'endless'; });
     currentPack = null;
@@ -278,8 +280,25 @@
     if (!src) return;
     endlessMode = true;
     endlessSrc = src;
+    endlessRound = 1;
+    endlessTotal = 0;
     currentPack = src;
     openNow(src, src.count, 'ink', true);
+  }
+
+  /* 无尽模式没有"收获页"，最后一张之后自动接下一轮 */
+  function endlessContinue() {
+    if (!endlessMode || !endlessSrc) return;
+    if (solo.out && solo.out.results) endlessTotal += solo.out.results.length;
+    endlessRound += 1;
+    var src = endlessSrc;
+    var out = doPull(src, src.count, { endless: true });
+    currentResults = out;
+    solo.out = out;
+    solo.pack = src;
+    solo.idx = 0;
+    renderSolo();
+    toast('无尽 · 第 ' + endlessRound + ' 轮');
   }
 
   /* ---------- 开包流程 ---------- */
@@ -542,7 +561,7 @@
     var tip = senses.length > 1
       ? '这个词有 ' + senses.length + ' 个义项 · 滚轮 / ←→ / 滑动看别的义项 · 点卡片看下一张'
       : (endlessMode
-        ? (i === n - 1 ? '无尽 · 最后一张 · 点一下看收获' : '无尽 · 第 ' + (i + 1) + ' 张 · 点一下看下一张')
+        ? (i === n - 1 ? '无尽 · 点一下接着来下一轮' : '无尽 · 点一下看下一张')
         : (i === 0 ? '本包第 1 张 · 点一下看下一张' : (i === n - 1 ? '最后一张 · 点一下看收获' : '点一下看下一张')));
     var sdots = '';
     for (var d = 0; d < senses.length; d++) {
@@ -550,7 +569,8 @@
     }
     revealHead.innerHTML =
       '<div class="solo-bar">' +
-      '<span class="solo-step">' + (i + 1) + ' / ' + n + '</span>' +
+      '<span class="solo-step">' + (endlessMode ? '第 ' + endlessRound + ' 轮 · ' : '') + (i + 1) + ' / ' + n +
+        (endlessMode ? '<i class="solo-cum">· 已抽 ' + (endlessTotal + i + 1) + '</i>' : '') + '</span>' +
       '<span class="solo-dots">' + dots + '</span>' +
       '<span class="solo-rar" style="--rc:' + rc.color + '">' + (rc.short || c.r) + '</span>' +
       '</div>' +
@@ -607,16 +627,29 @@
     if (c.r !== 'N') setTimeout(function () { burst(rail, c.r); }, 80);
     if (c.r === 'UR') toast('UR 至臻 · ' + c.w);
 
-    actionsEl.innerHTML = '<div class="overlay-actions">' +
-      (i > 0 ? '<button class="btn btn-ghost" id="btnPrev">上一张</button>' : '') +
-      '<button class="btn btn-primary" id="btnNext">' + (i === n - 1 ? '看收获' : '下一张') + '</button>' +
-      '<button class="btn btn-ghost" id="btnSkip">一口气全开</button>' +
-      '<button class="btn btn-ghost" id="btnDone">收进图鉴</button></div>';
-    document.getElementById('btnNext').onclick = soloNext;
-    var btnPrev = document.getElementById('btnPrev');
-    if (btnPrev) btnPrev.onclick = prevSolo;
-    document.getElementById('btnSkip').onclick = showSummary;
-    document.getElementById('btnDone').onclick = function () { closeOverlay(); renderBinder(); };
+    if (endlessMode) {
+      actionsEl.innerHTML = '<div class="overlay-actions">' +
+        (i > 0 ? '<button class="btn btn-ghost" id="btnPrev">上一张</button>' : '') +
+        '<button class="btn btn-primary" id="btnNext">' + (i === n - 1 ? '继续下一轮' : '下一张') + '</button>' +
+        '<button class="btn btn-ghost" id="btnSkip">跳过本轮</button>' +
+        '<button class="btn btn-ghost" id="btnDone">结束无尽</button></div>';
+      document.getElementById('btnNext').onclick = soloNext;
+      var btnPrevE = document.getElementById('btnPrev');
+      if (btnPrevE) btnPrevE.onclick = prevSolo;
+      document.getElementById('btnSkip').onclick = endlessContinue;
+      document.getElementById('btnDone').onclick = function () { closeOverlay(); renderBinder(); };
+    } else {
+      actionsEl.innerHTML = '<div class="overlay-actions">' +
+        (i > 0 ? '<button class="btn btn-ghost" id="btnPrev">上一张</button>' : '') +
+        '<button class="btn btn-primary" id="btnNext">' + (i === n - 1 ? '看收获' : '下一张') + '</button>' +
+        '<button class="btn btn-ghost" id="btnSkip">一口气全开</button>' +
+        '<button class="btn btn-ghost" id="btnDone">收进图鉴</button></div>';
+      document.getElementById('btnNext').onclick = soloNext;
+      var btnPrev = document.getElementById('btnPrev');
+      if (btnPrev) btnPrev.onclick = prevSolo;
+      document.getElementById('btnSkip').onclick = showSummary;
+      document.getElementById('btnDone').onclick = function () { closeOverlay(); renderBinder(); };
+    }
   }
 
   function soloNext() {
@@ -685,7 +718,11 @@
   }
 
   function advanceSolo() {
-    if (solo.idx >= solo.out.results.length - 1) { showSummary(); return; }
+    if (solo.idx >= solo.out.results.length - 1) {
+      if (endlessMode) { endlessContinue(); return; }
+      showSummary();
+      return;
+    }
     solo.idx++;
     renderSolo();
   }
@@ -711,6 +748,8 @@
   function showSummary() {
     var out = solo.out, pack = solo.pack;
     if (!out) return;
+    /* 无尽模式没有收获页：直接接下一轮 */
+    if (endlessMode) { endlessContinue(); return; }
     revealEl.className = 'reveal summary';
     revealEl.innerHTML = '';
     revealHead.innerHTML = endlessMode
@@ -766,6 +805,8 @@
     currentResults = null;
     endlessMode = false;
     endlessSrc = null;
+    endlessRound = 0;
+    endlessTotal = 0;
     renderHome();
     renderBinder();
     refreshHud();
