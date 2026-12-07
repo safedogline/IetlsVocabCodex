@@ -812,3 +812,27 @@ html.is-shell .ach.done{background:#1d1b13}
 html.is-shell .sum-row{background:var(--panel-bg)}
 html.is-shell .dock{background:var(--panel-bg)}
 html.is-shell .topbar{background:#0b0e13}
+
+/* ---------- 壳模式：顶栏/底栏跟随皮肤与透明度、开包层穿透 ---------- */
+/* 顶栏与底栏跟着皮肤与玻璃透明度走（撤掉之前的硬编码深色） */
+html.is-shell .topbar{background:rgba(var(--shell-rgb),var(--glass-alpha));backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
+html.is-shell .dock{background:rgba(var(--shell-rgb),var(--glass-alpha));backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
+/* 开包/详情打开时：主页整体隐藏，遮罩完全透明 —— 直接透到桌面 */
+html.is-shell.is-locked main{visibility:hidden}
+html.is-shell.is-locked .dock{visibility:hidden}
+html.is-shell .overlay .overlay-scrim{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.is-shell .modal .modal-scrim{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* 开包层的按钮：只留轮廓 */
+html.is-shell .overlay-actions .btn{background:transparent;border:1px solid rgba(var(--shell-rgb),.55);color:var(--text);text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 8px rgba(0,0,0,.35);box-shadow:none;backdrop-filter:blur(2px)}
+html.is-shell .overlay-actions .btn:hover{background:rgba(var(--shell-rgb),.18);border-color:rgba(var(--shell-rgb),.8)}
+html.is-shell .overlay-actions .btn-primary{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:transparent;color:#241c07;text-shadow:none}
+html.is-shell .overlay-close{background:transparent;border:1px solid rgba(var(--shell-rgb),.5);color:var(--text);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+html.is-shell .solo-bar,html.is-shell .solo-tip,html.is-shell .solo-head,html.is-shell .pack-hint,html.is-shell .sum-head{text-shadow:0 1px 3px rgba(0,0,0,.65),0 0 10px rgba(0,0,0,.4)}
+body[data-theme="light"] .overlay-actions .btn,body[data-theme="paper"] .overlay-actions .btn{text-shadow:0 1px 2px rgba(255,255,255,.7),0 0 8px rgba(255,255,255,.5)}
+
+/* 开包层按钮：统一透明描边（压过旧的 panel-bg 规则） */
+html.is-shell .overlay-actions .btn:not(.btn-primary){background:transparent;border:1px solid rgba(var(--shell-rgb),.55);color:var(--text);box-shadow:none}
+html.is-shell .overlay-actions .btn:not(.btn-primary):hover{background:rgba(var(--shell-rgb),.18);border-color:rgba(var(--shell-rgb),.8)}
+html.is-shell .overlay-actions .btn-primary{background:transparent;background-image:none;border:1px solid rgba(211,173,95,.85);color:var(--gold2);box-shadow:none;font-weight:600}
+html.is-shell .overlay-actions .btn-primary:hover{background:rgba(211,173,95,.16);border-color:var(--gold2)}
+body[data-theme="light"] .overlay-actions .btn-primary,body[data-theme="paper"] .overlay-actions .btn-primary{color:#8a6413;border-color:rgba(150,115,31,.75)}

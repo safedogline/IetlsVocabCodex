@@ -67,7 +67,7 @@ node tools/serve-cards.js
 
 - `openNow(pack, n, mode, endless)`：`endless` 为真时跳过 `unlocked()` 与 `payFor()`。
 - `doPull(pack, n, opts)` → `pullOne(pack, opts)`：`opts.endless` 时不 `addXp`、不返墨滴、不结算成就、不涨 `packs`。
-- `showSummary()` 在无尽下换成「无尽收获 · 卡包名」，按钮是「再来一包（免费）」/「换一个卡包」/「收进图鉴」。
+- 无尽模式只有一串：`advanceSolo()` 到末尾时调 `endlessExtend()`（再 `doPull(src, count, {endless:true})` 并把结果 **concat** 到 `solo.out.results` 后面），所以「上一张」能一直回退；`renderSolo()` 头部只显示「无尽 · i / n」，按钮只有「上一张 / 下一张 / 结束」，不出现轮次、收获页或「再来一包」。
 - 快捷键 `E`；`closeOverlay()` 里复位 `endlessMode/endlessSrc`。
 
 ## 一义一卡

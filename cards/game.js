@@ -288,18 +288,17 @@
   }
 
   /* 无尽模式没有"收获页"，最后一张之后自动接下一轮 */
-  function endlessContinue() {
+  /* 无尽模式：只有一串，抽到底就再拉一批接着往后排，不换轮、不弹收获页 */
+  function endlessExtend() {
     if (!endlessMode || !endlessSrc) return;
-    if (solo.out && solo.out.results) endlessTotal += solo.out.results.length;
-    endlessRound += 1;
     var src = endlessSrc;
-    var out = doPull(src, src.count, { endless: true });
-    currentResults = out;
-    solo.out = out;
-    solo.pack = src;
-    solo.idx = 0;
+    var extra = doPull(src, src.count, { endless: true });
+    if (extra && extra.results) {
+      solo.out.results = solo.out.results.concat(extra.results);
+      currentResults = solo.out;
+    }
+    solo.idx++;
     renderSolo();
-    toast('无尽 · 第 ' + endlessRound + ' 轮');
   }
 
   /* ---------- 开包流程 ---------- */
@@ -563,8 +562,7 @@
     }
     var tip = senses.length > 1
       ? '这个词有 ' + senses.length + ' 个义项 · 滚轮 / ←→ / 滑动看别的义项 · 点卡片看下一张'
-      : (endlessMode
-        ? (i === n - 1 ? '无尽 · 点一下接着来下一轮' : '无尽 · 点一下看下一张')
+      : (endlessMode ? '无尽 · 点一下看下一张'
         : (i === 0 ? '本包第 1 张 · 点一下看下一张' : (i === n - 1 ? '最后一张 · 点一下看收获' : '点一下看下一张')));
     var sdots = '';
     for (var d = 0; d < senses.length; d++) {
@@ -572,8 +570,7 @@
     }
     revealHead.innerHTML =
       '<div class="solo-bar">' +
-      '<span class="solo-step">' + (endlessMode ? '第 ' + endlessRound + ' 轮 · ' : '') + (i + 1) + ' / ' + n +
-        (endlessMode ? '<i class="solo-cum">· 已抽 ' + (endlessTotal + i + 1) + '</i>' : '') + '</span>' +
+      '<span class="solo-step">' + (endlessMode ? '无尽 · ' : '') + (i + 1) + ' / ' + n + '</span>' +
       '<span class="solo-dots">' + dots + '</span>' +
       '<span class="solo-rar" style="--rc:' + rc.color + '">' + (rc.short || c.r) + '</span>' +
       '</div>' +
@@ -633,13 +630,11 @@
     if (endlessMode) {
       actionsEl.innerHTML = '<div class="overlay-actions">' +
         (i > 0 ? '<button class="btn btn-ghost" id="btnPrev">上一张</button>' : '') +
-        '<button class="btn btn-primary" id="btnNext">' + (i === n - 1 ? '继续下一轮' : '下一张') + '</button>' +
-        '<button class="btn btn-ghost" id="btnSkip">跳过本轮</button>' +
-        '<button class="btn btn-ghost" id="btnDone">结束无尽</button></div>';
+        '<button class="btn btn-primary" id="btnNext">下一张</button>' +
+        '<button class="btn btn-ghost" id="btnDone">结束</button></div>';
       document.getElementById('btnNext').onclick = soloNext;
       var btnPrevE = document.getElementById('btnPrev');
       if (btnPrevE) btnPrevE.onclick = prevSolo;
-      document.getElementById('btnSkip').onclick = endlessContinue;
       document.getElementById('btnDone').onclick = function () { closeOverlay(); renderBinder(); };
     } else {
       actionsEl.innerHTML = '<div class="overlay-actions">' +
@@ -722,7 +717,7 @@
 
   function advanceSolo() {
     if (solo.idx >= solo.out.results.length - 1) {
-      if (endlessMode) { endlessContinue(); return; }
+      if (endlessMode) { endlessExtend(); return; }
       showSummary();
       return;
     }
@@ -752,7 +747,7 @@
     var out = solo.out, pack = solo.pack;
     if (!out) return;
     /* 无尽模式没有收获页：直接接下一轮 */
-    if (endlessMode) { endlessContinue(); return; }
+    if (endlessMode) { endlessExtend(); return; }
     revealEl.className = 'reveal summary';
     revealEl.innerHTML = '';
     revealHead.innerHTML = endlessMode
