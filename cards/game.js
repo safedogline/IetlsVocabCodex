@@ -940,6 +940,26 @@
     ui.glass = Math.min(1, Math.max(.35, Math.round(value * 100) / 100));
     applyUI(); saveUI();
   }
+  function clampInk(value) {
+    var n = Number(value);
+    if (!isFinite(n)) return null;
+    return Math.max(0, Math.min(99999, Math.floor(n)));
+  }
+  function syncInk() {
+    var input = document.getElementById('inkInput');
+    var out = document.getElementById('inkOut');
+    if (out) out.textContent = String(state.ink);
+    if (input && document.activeElement !== input) input.value = String(state.ink);
+  }
+  function setInk(value, quiet) {
+    var next = clampInk(value);
+    if (next === null) { syncInk(); return; }
+    state.ink = next;
+    save();
+    refreshHud();
+    syncInk();
+    if (!quiet) toast('墨滴 · ' + state.ink);
+  }
   function cycleTheme() {
     var idx = 0;
     THEMES.forEach(function (t, i) { if (t[0] === ui.theme) idx = i; });
@@ -960,7 +980,7 @@
   function openSettings() {
     var m = document.getElementById('settingsModal');
     if (!m) return;
-    m.hidden = false; syncLock(); applyUI();
+    m.hidden = false; syncLock(); applyUI(); syncInk();
   }
   function closeSettings() {
     var m = document.getElementById('settingsModal');
@@ -1225,6 +1245,19 @@ function initShell() {
     renderThemeChips();
     var glassRange = document.getElementById('glassRange');
     if (glassRange) glassRange.addEventListener('input', function () { setGlass(Number(glassRange.value) / 100); });
+    var inkInput = document.getElementById('inkInput');
+    if (inkInput) {
+      inkInput.addEventListener('change', function () { setInk(inkInput.value); });
+      inkInput.addEventListener('keydown', function (event) { if (event.key === 'Enter') { setInk(inkInput.value); inkInput.blur(); } });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ink]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var kind = btn.getAttribute('data-ink');
+        if (kind === 'reset') setInk(0);
+        else setInk(state.ink + Number(kind));
+      });
+    });
+    syncInk();
     loadUI(); applyUI();
     loadKeys(); bindKeyRecorder();
     document.getElementById('btnSettings').addEventListener('click', openSettings);

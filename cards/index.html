@@ -159,6 +159,16 @@
         <p class="set-note">只调窗口底色有多透（透过去能看见桌面），<b>卡片、按钮、弹窗面板始终保持不透明</b>。网页版里这一项不生效。</p>
       </div>
       <div class="set-row set-row-col">
+        <span class="set-label">墨滴数量<small id="inkOut">300</small></span>
+        <div class="ink-edit">
+          <input class="num" id="inkInput" type="number" min="0" max="99999" step="10" value="300" aria-label="墨滴数量">
+          <button class="btn btn-ghost mini" data-ink="100">+100</button>
+          <button class="btn btn-ghost mini" data-ink="1000">+1000</button>
+          <button class="btn btn-ghost mini" data-ink="reset">归零</button>
+        </div>
+        <p class="set-note">直接改抽卡用的墨滴数，改完立刻写进存档。<b>只改货币</b>，不会替你解锁没抽到过的卡。</p>
+      </div>
+      <div class="set-row set-row-col">
         <span class="set-label">快捷键</span>
         <div class="keys-edit" id="keyEdit"></div>
         <p class="set-note">点「录制」再按一个键或组合（Ctrl / Alt / Shift + 字母、数字、方向键都行）。这里改的是<b>窗口内</b>的按键；窗口没被选中时用的全局热键仍是 Ctrl+Alt + 字母。</p>
