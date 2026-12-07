@@ -23,7 +23,7 @@
 **网页版**：需要 Node.js。
 
 ```bash
-node tools/serve-cards.js        # 默认 http://127.0.0.1:8765/cards/
+node tools/serve-cards.js        # 默认 http://127.0.0.1:38888/
 ```
 
 ## 抽卡

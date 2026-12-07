@@ -12,7 +12,7 @@
 ```bash
 # 在仓库根目录
 node tools/serve-cards.js
-# → http://127.0.0.1:8765/cards/
+# → http://127.0.0.1:38888/
 ```
 
 也可以直接双击 `cards/index.html`：脚本都是普通 `<script>`，不依赖 fetch / ES module，
@@ -270,7 +270,7 @@ CSS 里 `html.is-shell .overlay,html.is-shell .modal{top:var(--bar-h)}`，于是
 - 页面通过 `window.ipc.postMessage` 发 `window:drag` / `window:close` / `window:minimize` /
   `window:pin-on` / `window:pin-off` / `window:maximize-toggle`，Rust 侧也认老的短命令（`drag`/`close`/`pin:on`）。
   浏览器里 `window.ipc` 不存在，这些按钮不显示，卡片、抽卡、图鉴照样能玩（存档写浏览器自己的 localStorage）。
-- 小窗有独立的 WebView2 配置目录（`词灵图鉴.exe.WebView2`）、端口 47900+，跟 `127.0.0.1:8765` 不同源，
+- 小窗有独立的 WebView2 配置目录（`词灵图鉴.exe.WebView2`）、端口 47900+，跟 `127.0.0.1:38888` 不同源，
   所以它和浏览器里的进度**各算各的**，互不覆盖。
 - 调试：`FLOAT_DEBUG_PORT=9222` 启动，Rust 会给 WebView2 追加 `--remote-debugging-port`，
   然后用 CDP 查这个窗口的 DOM / 截图；不设就不开。
