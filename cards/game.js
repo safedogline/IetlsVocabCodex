@@ -256,6 +256,7 @@
   var endlessRound = 0;
   var endlessTotal = 0;
   function renderEndless() {
+    if (window.__syncBarH) window.__syncBarH();
     var pool = PACKS.filter(function (p) { return p.kind !== 'endless'; });
     currentPack = null;
     overlay.hidden = false;
@@ -314,11 +315,13 @@
 
   function syncLock() {
     var modal = document.getElementById('cardModal');
-    var locked = !overlay.hidden || (modal && !modal.hidden);
+    var settings = document.getElementById('settingsModal');
+    var locked = !overlay.hidden || (modal && !modal.hidden) || (settings && !settings.hidden);
     document.documentElement.classList.toggle('is-locked', locked);
   }
 
   function openChooser(pack) {
+    if (window.__syncBarH) window.__syncBarH();
     if (pack && pack.kind === 'endless') { renderEndless(); return; }
     currentPack = pack;
     overlay.hidden = false;
@@ -1130,6 +1133,7 @@
     });
   }
   function openSettings() {
+    if (window.__syncBarH) window.__syncBarH();
     var m = document.getElementById('settingsModal');
     if (!m) return;
     m.hidden = false; syncLock(); applyUI(); syncInk();
@@ -1296,7 +1300,9 @@ function initShell() {
       document.documentElement.style.setProperty('--bar-h', barEl.offsetHeight + 'px');
     }
     syncBarH();
+    window.__syncBarH = syncBarH;
     window.addEventListener('resize', syncBarH);
+    if (window.ResizeObserver) { new ResizeObserver(syncBarH).observe(barEl); }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncBarH);
 
     document.addEventListener('pointerdown', function (e) {
