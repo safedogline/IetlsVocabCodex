@@ -58,4 +58,4 @@ tools/cache/openmoji/
 !/ielts/src/pages/vocabulary/vocabulary.js
 
 # 老学习端桌面壳（构建源仍留在本地）
-/desktop-rs/
+/desktop-rs/debug.log
