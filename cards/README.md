@@ -191,6 +191,8 @@ cards/preview/sheet.html     卡面样张（UR/SSR/SR 大卡 + 图标抽样）
 cards/preview/cardface.html  排版压力测试（最长单词/最长释义/多义词在 168/230/300px 三种卡宽下）
 ```
 
+
+- 设置里的「窗口背景」滑杆（35%–100%，默认 86%）只改 `html.is-shell body` 的 `background:rgba(var(--shell-rgb),var(--glass-alpha))` 与 `backdrop-filter:blur(18px)`；卡片、按钮、弹窗面板用 `--panel-bg` 保持不透明。
 ## 桌面壳：词灵图鉴.exe 装的也是这个页面
 
 - 顶栏自适应：宽度不够时依次收起标题文字、墨滴/开券、LV 标识（三个 class 由 fitBrand() 按子元素实际需要宽度判定），保证不裁字。

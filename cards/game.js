@@ -904,7 +904,7 @@
 
   /* ---------- 显示设置（字号 / 皮肤）：网页里和 exe 里都用同一套 ---------- */
   var UI_KEY = 'ielts-cards-ui';
-  var ui = { scale: 1, theme: 'night' };
+  var ui = { scale: 1, theme: 'night', glass: 0.86 };
   var THEMES = [['night', '夜馆', '#0b0d11'], ['light', '雪白', '#f7f3e9'], ['paper', '米纸', '#efe6d2']];
   function loadUI() {
     try {
@@ -912,6 +912,7 @@
       if (raw && typeof raw.scale === 'number' && isFinite(raw.scale)) ui.scale = Math.min(1.5, Math.max(.85, raw.scale));
       else if (inShell()) ui.scale = 1.15;
       if (raw && typeof raw.theme === 'string') ui.theme = raw.theme;
+      if (raw && typeof raw.glass === 'number' && isFinite(raw.glass)) ui.glass = Math.min(1, Math.max(.35, raw.glass));
     } catch (e) {}
   }
   function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) {} }
@@ -919,6 +920,12 @@
     document.documentElement.style.setProperty('--ui', String(ui.scale));
     if (ui.theme && ui.theme !== 'night') document.body.setAttribute('data-theme', ui.theme);
     else document.body.removeAttribute('data-theme');
+    var alpha = Math.round(ui.glass * 100);
+    document.documentElement.style.setProperty('--glass-alpha', String(ui.glass));
+    var glassOut = document.getElementById('glassOut');
+    if (glassOut) glassOut.textContent = alpha + '%';
+    var glassRange = document.getElementById('glassRange');
+    if (glassRange) { glassRange.value = String(alpha); glassRange.style.setProperty('--fill', alpha + '%'); }
     var out = document.getElementById('fontOut');
     if (out) out.textContent = Math.round(ui.scale * 100) + '%';
     Array.prototype.forEach.call(document.querySelectorAll('#themeGrid .theme-card'), function (b) {
@@ -927,6 +934,10 @@
   }
   function stepFont(dir) {
     ui.scale = Math.min(1.5, Math.max(.85, Math.round((ui.scale + dir * .05) * 100) / 100));
+    applyUI(); saveUI();
+  }
+  function setGlass(value) {
+    ui.glass = Math.min(1, Math.max(.35, Math.round(value * 100) / 100));
     applyUI(); saveUI();
   }
   function cycleTheme() {
@@ -1212,6 +1223,8 @@ function initShell() {
       hot(act);
     });
     renderThemeChips();
+    var glassRange = document.getElementById('glassRange');
+    if (glassRange) glassRange.addEventListener('input', function () { setGlass(Number(glassRange.value) / 100); });
     loadUI(); applyUI();
     loadKeys(); bindKeyRecorder();
     document.getElementById('btnSettings').addEventListener('click', openSettings);

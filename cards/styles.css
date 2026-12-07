@@ -21,6 +21,9 @@
   --glow1:rgba(211,173,95,.10);
   --glow2:rgba(84,124,140,.13);
   --bg-grad:linear-gradient(180deg,#0b0d11 0%,#0d1015 40%,#0a0c10 100%);
+  --shell-rgb:11,13,17;
+  --glass-alpha:.86;
+  --glass-blur:18px;
   --bar-bg:linear-gradient(180deg,rgba(11,13,17,.94),rgba(11,13,17,.72));
   --dock-bg:rgba(16,19,25,.86);
   --panel-bg:#12151a;
@@ -559,6 +562,7 @@ body[data-theme="light"]{
   --shadow:0 24px 60px -24px rgba(70,55,25,.35);
   --glow1:rgba(176,138,42,.14);--glow2:rgba(84,124,140,.12);
   --bg-grad:linear-gradient(180deg,#fbf8f0 0%,#f5f0e4 45%,#efe9db 100%);
+  --shell-rgb:247,243,233;
   --bar-bg:linear-gradient(180deg,rgba(251,248,240,.95),rgba(245,240,228,.82));
   --dock-bg:rgba(255,253,247,.92);
   --panel-bg:#fffdf7;
@@ -594,6 +598,7 @@ body[data-theme="paper"]{
   --shadow:0 24px 60px -24px rgba(70,55,25,.4);
   --glow1:rgba(168,127,44,.16);--glow2:rgba(96,118,110,.1);
   --bg-grad:linear-gradient(180deg,#f5eddb 0%,#efe6d2 45%,#e7dcc4 100%);
+  --shell-rgb:239,230,210;
   --bar-bg:linear-gradient(180deg,rgba(245,237,219,.95),rgba(239,230,210,.84));
   --dock-bg:rgba(248,240,220,.92);
   --panel-bg:#f8f0dc;
@@ -626,7 +631,7 @@ body[data-theme="paper"] .toast{color:#f5eddb}
 .winbtn.is-max .ic-res{display:block}
 .winbtn.close:hover{background:rgba(194,90,74,.9);color:#fff}
 html.is-shell{height:100%;overflow:hidden;background:transparent}
-html.is-shell body{height:100%;overflow:auto;border-radius:12px;border:1px solid rgba(239,231,214,.10)}
+html.is-shell body{height:100%;overflow:auto;border-radius:12px;border:1px solid rgba(239,231,214,.10);background:rgba(var(--shell-rgb),var(--glass-alpha));backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
 html.is-shell .winbtns{display:flex}
 html.is-shell .topbar{cursor:default}
 html.is-shell .brand,html.is-shell .hud-lv,html.is-shell .hud-item{cursor:grab}
@@ -704,3 +709,17 @@ html.brand-cramped .hud{flex:1 1 auto;min-width:0;overflow:hidden}
 html.hud-tight .hud-item{display:none}
 html.hud-mini .hud-lv .hud-k{display:none}
 html.hud-mini .hud-lv .xp{display:none}
+
+/* 窗口背景透明度：只改窗口底色，卡片与按钮保持不透明 */
+/* 玻璃窗口里，控件用不透明的面板色，只有窗口底色透 */
+html.is-shell .btn:not(.btn-primary){background:var(--panel-bg)}
+html.is-shell .btn-ghost:hover{background:rgba(239,231,214,.06)}
+html.is-shell .dock-btn{background:var(--panel-bg)}
+html.is-shell .overlay-actions .btn:not(.btn-primary){background:var(--panel-bg)}
+html.is-shell .modal-panel{background-color:var(--panel-bg)}
+.set-label small{font-family:var(--mono);font-size:.72rem;color:var(--gold2);margin-left:6px;letter-spacing:.02em}
+.slider{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;cursor:pointer;margin:2px 0 0}
+.slider:focus{outline:none}
+.slider::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold) 0%,var(--gold) var(--fill,86%),rgba(239,231,214,.16) var(--fill,86%),rgba(239,231,214,.16) 100%)}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--gold2);box-shadow:0 0 0 1px rgba(0,0,0,.32),0 2px 6px rgba(0,0,0,.42)}
+body[data-theme="light"] .slider::-webkit-slider-runnable-track,body[data-theme="paper"] .slider::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--gold) 0%,var(--gold) var(--fill,86%),rgba(33,27,18,.14) var(--fill,86%),rgba(33,27,18,.14) 100%)}
