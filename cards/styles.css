@@ -616,11 +616,16 @@ body[data-theme="paper"] .toast{color:#f5eddb}
 
 /* ---------- 桌面壳集成（在 exe 里才出现） ---------- */
 .icon-btn{
-  width:28px;height:28px;flex:0 0 auto;display:grid;place-items:center;
+  width:24px;height:24px;flex:0 0 auto;display:grid;place-items:center;padding:0;
   border:1px solid var(--line);border-radius:50%;background:rgba(239,231,214,.04);
-  color:var(--dim);font-size:.85rem;line-height:1;cursor:pointer;transition:.18s;
+  color:var(--dim);line-height:1;cursor:pointer;transition:.18s;
 }
+.icon-btn svg{display:block;width:15px;height:15px;transition:transform .45s cubic-bezier(.22,.61,.36,1)}
 .icon-btn:hover{color:var(--text);border-color:var(--line2)}
+.icon-btn:hover svg{transform:rotate(60deg)}
+.icon-btn:active svg{transform:rotate(120deg)}
+html.is-shell .icon-btn{width:22px;height:22px}
+html.is-shell .icon-btn svg{width:14px;height:14px}
 .winbtns{display:none;gap:2px;align-items:center;margin-left:2px}
 .winbtn{
   width:26px;height:24px;display:grid;place-items:center;border-radius:4px;
