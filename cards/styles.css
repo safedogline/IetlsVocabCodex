@@ -343,14 +343,15 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
 }
 .rcard-text{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .rcard-word{
-  font-family:var(--serif);font-size:calc(clamp(0.8125rem, 9.4cqw, 1.625rem) * var(--fit,1));line-height:1.16;font-weight:700;
+  font-family:var(--serif);font-size:calc(clamp(0.8125rem, 9.4cqw, 1.625rem) * var(--fit,1));line-height:1.46;font-weight:700;
   letter-spacing:.005em;
   overflow:hidden;overflow-wrap:anywhere;hyphens:auto;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  padding-bottom:.24em;
 }
 .rcard-ipa{
   font-family:var(--mono);font-size:calc(clamp(0.5625rem, 4.6cqw, 0.75rem) * var(--fit,1));opacity:.82;margin-top:1cqw;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.7;padding-bottom:.08em;
 }
 /* 这张卡的义项：图就是画它，字就写它；整词的多条释义不在卡面上（多义已由多张卡展示） */
 /* 文字块里的每一行按自然高度排，不要被 flex 压扁 —— 压扁会让长释义只剩一条线 */
@@ -358,13 +359,13 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
 .rcard-sense{
   margin-top:1.6cqw;padding-top:1.4cqw;border-top:1px solid rgba(23,18,7,.16);
   display:flex;align-items:baseline;gap:.5em;min-height:0;
-  font-size:calc(clamp(0.6875rem, 6.9cqw, 1.125rem) * var(--fit,1));line-height:1.3;font-weight:600;color:#0d0a03;
-  overflow:hidden;
+  font-size:calc(clamp(0.6875rem, 6.9cqw, 1.125rem) * var(--fit,1));line-height:1.58;font-weight:600;color:#0d0a03;
+  overflow:hidden;padding-bottom:.2em;
 }
 /* 义项字数不定：默认完整换行，由 fitCardText() 逐步缩字号塞进卡面；
    实在塞不下（极窄卡 + 超长释义）才退回 3 行截断并带省略号。 */
 .rcard-sense span{
-  min-width:0;overflow:hidden;overflow-wrap:anywhere;display:block;
+  min-width:0;overflow:hidden;overflow-wrap:anywhere;display:block;line-height:1.58;padding-bottom:.14em;
 }
 .rcard-front.is-clip .rcard-sense span{
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;text-overflow:ellipsis;

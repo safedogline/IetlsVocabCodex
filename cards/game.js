@@ -1054,7 +1054,7 @@
       if (raw && typeof raw.scale === 'number' && isFinite(raw.scale)) ui.scale = Math.min(1.5, Math.max(.85, raw.scale));
       else if (inShell()) ui.scale = 1.15;
       if (raw && typeof raw.theme === 'string') ui.theme = raw.theme;
-      if (raw && typeof raw.glass === 'number' && isFinite(raw.glass)) ui.glass = Math.min(1, Math.max(.05, raw.glass));
+      if (raw && typeof raw.glass === 'number' && isFinite(raw.glass)) ui.glass = Math.min(1, Math.max(0, raw.glass));
     } catch (e) {}
   }
   function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) {} }
@@ -1087,7 +1087,7 @@
     applyUI(); saveUI();
   }
   function setGlass(value) {
-    ui.glass = Math.min(1, Math.max(.05, Math.round(value * 100) / 100));
+    ui.glass = Math.min(1, Math.max(0, Math.round(value * 100) / 100));
     applyUI(); saveUI();
   }
   function clampInk(value) {
