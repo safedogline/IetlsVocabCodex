@@ -98,6 +98,7 @@
   });
   PACKS.push({ id: 'featured', kind: 'featured', no: 'SP', tag: 'CURATED', name: '精选', en: 'Curated', count: 5, cost: 220, unlock: 1 });
   PACKS.push({ id: 'star', kind: 'star', no: 'UR', tag: 'STARLIGHT', name: '星光', en: 'Starlight', count: 10, cost: 600, starTicket: true, unlock: 12 });
+  PACKS.push({ id: 'endless', kind: 'endless', no: '∞', tag: 'ENDLESS', name: '无尽', en: 'Endless', count: 5, cost: 0, unlock: 1 });
   function packById(id) { return PACKS.filter(function (p) { return p.id === id; })[0]; }
 
   /* ---------- 装备/稀有度 ---------- */
@@ -118,7 +119,8 @@
     return { kind: 'ink', amount: cost };
   }
 
-  function pullOne(pack) {
+  function pullOne(pack, opts) {
+    var endless = !!(opts && opts.endless);
     var rarity;
     if (pack.kind !== 'star') {
       if (state.ssrPity >= PITY_SSR) rarity = 'SSR';
@@ -137,24 +139,23 @@
     } else {
       var rec = state.own[card.i];
       rec.c++; rec.m = Math.min(5, rec.m + 1);
-      refund = REFUND[card.r];
-      state.ink += refund;
+      if (!endless) { refund = REFUND[card.r]; state.ink += refund; }
     }
-    addXp(fresh_ ? XP_GAIN[card.r] : XP_DUPE);
+    if (!endless) addXp(fresh_ ? XP_GAIN[card.r] : XP_DUPE);
     state.pulls++;
     return { card: card, isNew: fresh_, refund: refund };
   }
 
-  function doPull(pack, n) {
+  function doPull(pack, n, opts) {
+    var endless = !!(opts && opts.endless);
     var results = [], totalRefund = 0, newCount = 0;
     for (var i = 0; i < n; i++) {
-      var r = pullOne(pack);
+      var r = pullOne(pack, opts);
       results.push(r);
       totalRefund += r.refund;
       if (r.isNew) newCount++;
     }
-    state.packs++;
-    checkAchievements();
+    if (!endless) { state.packs++; checkAchievements(); }
     save();
     refreshHud();
     return { results: results, refund: totalRefund, newCount: newCount };
@@ -219,7 +220,7 @@
     t.setAttribute('data-pack', pack.id);
     t.innerHTML = art +
       (lock ? '<span class="pack-lock"><svg width="13" height="15" viewBox="0 0 13 15" fill="none"><rect x="1" y="6" width="11" height="8" rx="1.5" stroke="currentColor"/><path d="M3.5 6V4a3 3 0 0 1 6 0v2" stroke="currentColor"/></svg>LV.' + pack.unlock + ' 解锁</span>' : '') +
-      '<div class="pack-meta"><span>' + (pack.kind === 'topic' ? pack.name : pack.name) + '</span><b>' + pack.count + ' 张 · ' + pack.cost + '</b></div>';
+      '<div class="pack-meta"><span>' + (pack.kind === 'topic' ? pack.name : pack.name) + '</span><b>' + (pack.kind === 'endless' ? '自选 · 免费' : pack.count + ' 张 · ' + pack.cost) + '</b></div>';
     if (!lock) t.addEventListener('click', function () { openChooser(pack); });
     else t.addEventListener('click', function () { toast('收藏等级 LV.' + pack.unlock + ' 解锁这个卡包'); });
     return t;
@@ -228,7 +229,9 @@
   function renderHome() {
     var shelf = document.getElementById('shelf');
     shelf.innerHTML = '';
+    shelf.appendChild(packTile(packById('endless'), { special: true }));
     PACKS.forEach(function (pack) {
+      if (pack.kind === 'endless') return;
       shelf.appendChild(packTile(pack, { special: pack.kind !== 'topic' }));
     });
     var hero = document.getElementById('heroPacks');
@@ -245,6 +248,38 @@
     document.getElementById('heroMeta').innerHTML =
       '已收录 <b class="mono">' + ownedCount() + '</b> / 3674 张' +
       '<span>22 个主题卡包</span><span>5 档稀有度</span><span>UR 仅出星光包</span>';
+  }
+
+  /* ---------- 无尽模式 ---------- */
+  var endlessMode = false;
+  var endlessSrc = null;
+  function renderEndless() {
+    var pool = PACKS.filter(function (p) { return p.kind !== 'endless'; });
+    currentPack = null;
+    overlay.hidden = false;
+    syncLock();
+    packStage.hidden = false;
+    revealWrap.hidden = true;
+    packStage.innerHTML = '<p class="endless-title">挑一个卡包，开始无尽寻卡</p>' +
+      '<div class="endless-grid">' + pool.map(function (p) {
+        var topic = p.kind === 'topic' ? TOPICS[p.topic] : TOPICS[0];
+        return '<button class="endless-card" data-endless="' + p.id + '" title="' + esc(p.name) + '">' +
+          ART.pack(p, topic) + '<span class="endless-name">' + esc(p.name) + '</span>' +
+          '<span class="endless-meta">' + p.count + ' 张 · 免费</span></button>';
+      }).join('') + '</div>' +
+      '<p class="pack-hint">无尽模式不花墨滴与开包券，不计经验与成就，只为收集。</p>';
+    actionsEl.innerHTML = '<div class="overlay-actions"><button class="btn btn-ghost" data-close="1">回去看看</button></div>';
+    actionsEl.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', closeOverlay); });
+    packStage.querySelectorAll('[data-endless]').forEach(function (b) {
+      b.addEventListener('click', function () { endlessStart(packById(b.dataset.endless)); });
+    });
+  }
+  function endlessStart(src) {
+    if (!src) return;
+    endlessMode = true;
+    endlessSrc = src;
+    currentPack = src;
+    openNow(src, src.count, 'ink', true);
   }
 
   /* ---------- 开包流程 ---------- */
@@ -265,6 +300,7 @@
   }
 
   function openChooser(pack) {
+    if (pack && pack.kind === 'endless') { renderEndless(); return; }
     currentPack = pack;
     overlay.hidden = false;
     syncLock();
@@ -334,12 +370,16 @@
     });
   }
 
-  function openNow(pack, n, mode) {
-    if (!unlocked(pack)) { toast('还没解锁这个卡包'); return; }
-    var paid = payFor(pack, mode || 'auto', n > 1);
-    if (!paid) { toast('墨滴不够了，去翻翻图鉴、开开小包攒一点'); return; }
+  function openNow(pack, n, mode, endless) {
+    if (!endless && !unlocked(pack)) { toast('还没解锁这个卡包'); return; }
+    if (!endless) {
+      var paid = payFor(pack, mode || 'auto', n > 1);
+      if (!paid) { toast('墨滴不够了，去翻翻图鉴、开开小包攒一点'); return; }
+    }
+    endlessMode = !!endless;
+    endlessSrc = endless ? pack : null;
     if (n === 10) state.tenDone = (state.tenDone || 0) + 1;
-    var out = doPull(pack, n === 10 ? 10 : pack.count);
+    var out = doPull(pack, n === 10 ? 10 : pack.count, endless ? { endless: true } : null);
     currentResults = out;
     /* 开包动画 */
     packStage.classList.add('pack-open');
@@ -501,7 +541,9 @@
     }
     var tip = senses.length > 1
       ? '这个词有 ' + senses.length + ' 个义项 · 滚轮 / ←→ / 滑动看别的义项 · 点卡片看下一张'
-      : (i === 0 ? '本包第 1 张 · 点一下看下一张' : (i === n - 1 ? '最后一张 · 点一下看收获' : '点一下看下一张'));
+      : (endlessMode
+        ? (i === n - 1 ? '无尽 · 最后一张 · 点一下看收获' : '无尽 · 第 ' + (i + 1) + ' 张 · 点一下看下一张')
+        : (i === 0 ? '本包第 1 张 · 点一下看下一张' : (i === n - 1 ? '最后一张 · 点一下看收获' : '点一下看下一张')));
     var sdots = '';
     for (var d = 0; d < senses.length; d++) {
       sdots += '<i class="sdot' + (d === 0 ? ' now' : '') + '"></i>';
@@ -671,8 +713,10 @@
     if (!out) return;
     revealEl.className = 'reveal summary';
     revealEl.innerHTML = '';
-    revealHead.innerHTML = '<span class="solo-step">本包收获</span> · 新收录 <b class="mono">' + out.newCount + '</b> 张' +
-      (out.refund ? ' · 熔炼墨滴 <b class="mono">+' + out.refund + '</b>' : '');
+    revealHead.innerHTML = endlessMode
+      ? '<span class="solo-step">无尽收获</span> · <b>' + esc(endlessSrc ? endlessSrc.name : '') + '</b> · 新收录 <b class="mono">' + out.newCount + '</b> 张'
+      : '<span class="solo-step">本包收获</span> · 新收录 <b class="mono">' + out.newCount + '</b> 张' +
+        (out.refund ? ' · 熔炼墨滴 <b class="mono">+' + out.refund + '</b>' : '');
     var list = document.createElement('div');
     list.className = 'sum-list';
     var cards = [];
@@ -691,14 +735,23 @@
     Array.prototype.forEach.call(list.children, function (row) {
       row.addEventListener('click', function () { openDetail(this.__card); });
     });
-    var againTicket = !!(pack.starTicket && state.starTicket > 0);
-    actionsEl.innerHTML = '<div class="overlay-actions">' +
-      '<button class="btn btn-primary" id="btnAgain">' + (againTicket ? '再来一包（星光券）' : '再来一包（' + pack.cost + ' 墨滴）') + '</button>' +
-      '<button class="btn btn-ghost" id="btnDone">收进图鉴</button></div>';
-    document.getElementById('btnAgain').onclick = function () {
-      if (!againTicket && state.ink < pack.cost) { toast('墨滴不足'); return; }
-      openNow(pack, 1, againTicket ? 'ticket' : 'ink');
-    };
+    if (endlessMode) {
+      actionsEl.innerHTML = '<div class="overlay-actions">' +
+        '<button class="btn btn-primary" id="btnAgain">再来一包（免费）</button>' +
+        '<button class="btn btn-ghost" id="btnSwap">换一个卡包</button>' +
+        '<button class="btn btn-ghost" id="btnDone">收进图鉴</button></div>';
+      document.getElementById('btnAgain').onclick = function () { endlessStart(endlessSrc); };
+      document.getElementById('btnSwap').onclick = function () { renderEndless(); };
+    } else {
+      var againTicket = !!(pack.starTicket && state.starTicket > 0);
+      actionsEl.innerHTML = '<div class="overlay-actions">' +
+        '<button class="btn btn-primary" id="btnAgain">' + (againTicket ? '再来一包（星光券）' : '再来一包（' + pack.cost + ' 墨滴）') + '</button>' +
+        '<button class="btn btn-ghost" id="btnDone">收进图鉴</button></div>';
+      document.getElementById('btnAgain').onclick = function () {
+        if (!againTicket && state.ink < pack.cost) { toast('墨滴不足'); return; }
+        openNow(pack, 1, againTicket ? 'ticket' : 'ink');
+      };
+    }
     document.getElementById('btnDone').onclick = function () { closeOverlay(); renderBinder(); };
   }
 
@@ -711,6 +764,8 @@
     solo.card = null;
     currentPack = null;
     currentResults = null;
+    endlessMode = false;
+    endlessSrc = null;
     renderHome();
     renderBinder();
     refreshHud();
@@ -1050,6 +1105,7 @@
     ['skin', '换皮肤', 'k'],
     ['font+', '字号变大', '+|='],
     ['font-', '字号变小', '-|_'],
+    ['endless', '无尽模式', 'e'],
     ['settings', '显示设置', ',']
   ];
   var KEYS = {};
@@ -1228,6 +1284,7 @@ function initShell() {
     if (action === 'trophy') { showView('trophy'); return; }
     if (action === 'home') { showView('home'); return; }
     if (action === 'settings') { openSettings(); return; }
+  if (action === 'endless') { openChooser(packById('endless')); return; }
     if (action === 'font+') { stepFont(1); return; }
     if (action === 'font-') { stepFont(-1); return; }
     if (action === 'theme') { cycleTheme(); return; }

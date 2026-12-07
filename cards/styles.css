@@ -736,3 +736,14 @@ body[data-theme="light"] .slider::-webkit-slider-runnable-track,body[data-theme=
 .rcard-front.probe-natural .rcard-word,
 .rcard-front.probe-natural .rcard-sense span{display:block;-webkit-line-clamp:none;-webkit-box-orient:initial;overflow:visible}
 .rcard-front.is-clip .rcard-ipa{display:none}
+
+/* ---------- 无尽模式：自选卡包 ---------- */
+.endless-title{margin:0 0 4px;text-align:center;font-family:var(--serif);font-size:clamp(.92rem,2.5vw,1.14rem);color:var(--gold2);letter-spacing:.1em}
+.pack-stage .endless-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(56px,14vmin,84px),1fr));gap:clamp(6px,1.5vmin,11px);width:100%;max-width:min(660px,94vw);margin:0 auto;padding:2px 2px 4px;max-height:min(54vh,400px);overflow-y:auto}
+.endless-card{position:relative;display:flex;flex-direction:column;gap:3px;padding:0;border:1px solid transparent;border-radius:10px;background:transparent;cursor:pointer;color:var(--text);transition:transform .16s ease,border-color .16s ease}
+.endless-card:hover{transform:translateY(-2px);border-color:rgba(211,173,95,.55)}
+.endless-card:active{transform:translateY(0)}
+.endless-card svg{display:block;width:100%;height:auto;border-radius:8px}
+.endless-name{font-size:clamp(.62rem,1.7vmin,.8rem);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.endless-meta{font-size:clamp(.56rem,1.5vmin,.7rem);color:var(--dim)}
+.pack-tile[data-pack="endless"] .pack-meta b{color:var(--gold2)}

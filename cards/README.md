@@ -53,6 +53,16 @@ node tools/serve-cards.js
 开包的动作：卡包本体、卡包下面那行提示、以及整个开包区都能点（不必精确戳中卡包），
 首页 hero 里那叠卡包也是入口（点了直接开精选包）。点下去按顺序挑第一个付得起的选项——
 有券先用券，没券扣墨滴；**什么都付不起时会明确告诉你差多少**，不会出现"点了没反应"。
+## 无尽模式
+
+首页第一格是「无尽」，`renderEndless()` 渲染一个 24 格的卡包选择面板（22 主题 + 精选 + 星光，
+`PACKS.filter(kind !== 'endless')`），点哪格就走 `endlessStart(pack)`。
+
+- `openNow(pack, n, mode, endless)`：`endless` 为真时跳过 `unlocked()` 与 `payFor()`。
+- `doPull(pack, n, opts)` → `pullOne(pack, opts)`：`opts.endless` 时不 `addXp`、不返墨滴、不结算成就、不涨 `packs`。
+- `showSummary()` 在无尽下换成「无尽收获 · 卡包名」，按钮是「再来一包（免费）」/「换一个卡包」/「收进图鉴」。
+- 快捷键 `E`；`closeOverlay()` 里复位 `endlessMode/endlessSrc`。
+
 ## 一义一卡
 
 一个英文词往往有好几个中文意思，一张图是画不完的（`mantle` = 地幔 / 斗篷 / 披风 / 覆盖，
