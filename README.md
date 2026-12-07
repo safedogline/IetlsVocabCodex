@@ -145,3 +145,43 @@ node tools/build-icons.js        # 图标词表 → cards/icons.js（会从 unpk
 - 图标来自 [OpenMoji](https://openmoji.org/)（CC BY-SA 4.0），黑白线描版。
 - 词库、例句、听力音频仅用于个人学习，请勿再分发。
 - 桌面壳和网页版各存各的进度（不同 origin 的 localStorage 不共享）。
+
+## 分发：用户下载后怎么不被 SmartScreen 拦
+
+打包好的压缩包在 `release/wordcodex-<版本>-win64.zip`（内含 exe、`使用说明.txt`、`SHA256.txt`），重新打包：
+
+```powershell
+powershell -NoProfile -File tools/make-release.ps1 -Version 2026.12.07
+```
+
+**根因**：exe 没有代码签名证书，从网上下载后会带上「来自 Internet」标记（MOTW），Windows Defender SmartScreen 就弹「Windows 已保护你的电脑」。这不是误报病毒，是「未知发布者」策略。
+
+**给用户的解法（不用证书）**：右键 zip → 属性 → 勾选「解除锁定」→ 再解压运行；已经解压的话单独对 exe 右键属性解除锁定，或
+
+```powershell
+Unblock-File '.\词灵图鉴.exe'
+```
+
+解出来的文件不带 MOTW，就不会再弹提示。
+
+**彻底解法（需要证书）**：
+
+| 方案 | 费用 | 效果 |
+| --- | --- | --- |
+| OV 代码签名证书 | 约 200–400 美元/年 | 签名后仍可能提示，下载量攒够信誉才逐渐消失 |
+| EV 代码签名证书 | 约 300–600 美元/年（硬件令牌 / 云 HSM） | 签名即被信任，提示立即消失 |
+| Azure Trusted Signing | 约 10 美元/月（需 3 年企业历史） | EV 级，云签名 |
+| SignPath.io 开源计划 | 免费（开源项目） | 真实证书签名，信誉逐步积累 |
+
+拿到证书后：
+
+```powershell
+# pfx 文件
+powershell -NoProfile -File tools/sign-exe.ps1 -Pfx C:\path\codesign.pfx -Password 你的密码
+# 或证书已装进证书存储（EV 令牌常见）
+powershell -NoProfile -File tools/sign-exe.ps1 -Subject "CN=你的公司名"
+```
+
+签名脚本用 SHA256 + RFC3161 时间戳，签完自动校验 `Get-AuthenticodeSignature` 必须为 `Valid`。
+
+另外：如果 Defender 是把它当病毒误杀（不是 SmartScreen 提示框），可以去 <https://www.microsoft.com/en-us/wdsi/filesubmission> 提交误报，通常 1–3 天解除。
