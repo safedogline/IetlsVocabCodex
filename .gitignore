@@ -59,3 +59,4 @@ tools/cache/openmoji/
 
 # 老学习端桌面壳（构建源仍留在本地）
 /desktop-rs/debug.log
+*.log

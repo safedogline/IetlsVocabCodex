@@ -850,3 +850,20 @@ html.is-shell .dock-btn.active,html.is-shell .dock-btn.active:hover{background:v
 body[data-theme="light"] .dock-btn.active,body[data-theme="paper"] .dock-btn.active,
 html.is-shell body[data-theme="light"] .dock-btn.active,
 html.is-shell body[data-theme="paper"] .dock-btn.active{background:var(--gold2);color:#241c07}
+
+/* ---------- 设置 · 存档区 ---------- */
+.save-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.save-row .btn{flex:0 0 auto}
+.save-code{width:100%;min-height:66px;margin:2px 0;padding:8px 10px;border-radius:10px;
+  border:1px solid var(--line2);background:rgba(0,0,0,.22);color:var(--text);
+  font-family:var(--mono);font-size:11px;line-height:1.45;resize:vertical;word-break:break-all}
+.save-code:focus{outline:none;border-color:var(--gold2)}
+.save-file{display:none}
+html.is-shell .save-code{background:rgba(255,255,255,.06)}
+body[data-theme="light"] .save-code,body[data-theme="paper"] .save-code{background:rgba(255,255,255,.6)}
+
+/* 存档区整行铺开：标签在上、码框占满 */
+.set-row.set-row-block{display:block}
+.set-row.set-row-block .set-label{display:flex;align-items:baseline;gap:8px;margin-bottom:7px}
+.set-row.set-row-block .save-row{margin:0 0 6px}
+.set-row.set-row-block .save-code{width:100%}

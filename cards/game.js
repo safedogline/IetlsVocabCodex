@@ -50,7 +50,44 @@
     return list[Math.floor(Math.random() * list.length)];
   }
 
-  /* ---------- 存档 ---------- */
+  /* ---------- 存档：只写本机浏览器，不经过任何服务器 ---------- */
+  var SAVE_PREFIX = 'WLV1.';
+  var memStore = {};
+  var storageWarned = false;
+
+  function lsGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function lsSet(key, val) {
+    try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
+  }
+  function lsOK() {
+    try {
+      var probe = '__wl_test__';
+      localStorage.setItem(probe, '1');
+      localStorage.removeItem(probe);
+      return true;
+    } catch (e) { return false; }
+  }
+  var storageOK = lsOK();
+
+  function readRaw(key) {
+    var v = lsGet(key);
+    if (v !== null) return v;
+    return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null;
+  }
+  function writeRaw(key, val) {
+    memStore[key] = val;
+    if (lsSet(key, val)) return true;
+    if (!storageWarned) {
+      storageWarned = true;
+      setTimeout(function () {
+        toast('本机浏览器禁用了本地存储：存档只在当前页面有效，关掉就丢。建议用设置里的「导出存档码」备份。');
+      }, 800);
+    }
+    return false;
+  }
+
   function fresh() {
     return {
       v: 1, level: 1, xp: 0, ink: 300, ticket: 2, starTicket: 0,
@@ -60,13 +97,121 @@
   }
   var state;
   try {
-    var raw = localStorage.getItem(KEY);
+    var raw = readRaw(KEY);
     state = raw ? JSON.parse(raw) : fresh();
   } catch (e) { state = fresh(); }
-  ['own', 'ach'].forEach(function (k) { if (!state[k]) state[k] = {}; });
+  if (!state || typeof state !== 'object') state = fresh();
+  ['own', 'ach'].forEach(function (k) { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
 
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* 忽略配额问题 */ }
+    var ok = writeRaw(KEY, JSON.stringify(state));
+    var meta = document.getElementById('saveMeta');
+    if (meta) meta.textContent = (ok ? '本机 · ' : '仅本页 · ') + new Date().toLocaleTimeString();
+  }
+
+  /* ---------- 存档码：用户自己带走，跨设备靠它 ---------- */
+  function toB64(text) {
+    return btoa(unescape(encodeURIComponent(text))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function fromB64(text) {
+    var t = String(text).replace(/-/g, '+').replace(/_/g, '/');
+    while (t.length % 4) t += '=';
+    return decodeURIComponent(escape(atob(t)));
+  }
+  function normalizeSave(obj) {
+    var st = obj && obj.state ? obj.state : obj;
+    if (!st || typeof st !== 'object') throw new Error('存档内容为空');
+    var out = fresh();
+    ['level', 'xp', 'ink', 'ticket', 'starTicket', 'pity', 'ssrPity', 'pulls', 'packs', 'tenDone', 'born'].forEach(function (k) {
+      if (typeof st[k] === 'number' && isFinite(st[k])) out[k] = Math.max(0, Math.floor(st[k]));
+    });
+    if (out.level < 1) out.level = 1;
+    var own = st.own || {};
+    Object.keys(own).forEach(function (id) {
+      var v = own[id];
+      if (!byId[id]) return;
+      if (typeof v === 'number') {
+        if (isFinite(v) && v >= 1) out.own[id] = { c: Math.min(99, Math.floor(v)), m: 1, t: Date.now() };
+        return;
+      }
+      if (!v || typeof v !== 'object') return;
+      var c = Math.floor(Number(v.c) || 0);
+      if (c < 1) return;
+      out.own[id] = {
+        c: Math.min(99, c),
+        m: Math.min(5, Math.max(1, Math.floor(Number(v.m) || 1))),
+        t: Math.floor(Number(v.t) || Date.now()),
+      };
+    });
+    var ach = st.ach || {};
+    Object.keys(ach).forEach(function (k) { if (ach[k]) out.ach[k] = 1; });
+    return out;
+  }
+  function encodeSave() {
+    var payload = { app: '词灵图鉴', v: 1, at: Date.now(), state: state };
+    return SAVE_PREFIX + toB64(JSON.stringify(payload));
+  }
+  function decodeSave(text) {
+    var pretty = String(text == null ? '' : text).trim();
+    if (!pretty) throw new Error('存档码为空');
+    // 也接受直接粘贴的 JSON 存档文件（{app, state} 或裸 state）
+    if (pretty.charAt(0) === '{') return normalizeSave(JSON.parse(pretty));
+    var t = pretty.replace(/\s+/g, '');
+    if (t.slice(0, SAVE_PREFIX.length) === SAVE_PREFIX) t = t.slice(SAVE_PREFIX.length);
+    return normalizeSave(JSON.parse(fromB64(t)));
+  }
+  function exportSave() {
+    var code = encodeSave();
+    var box = document.getElementById('saveCode');
+    if (box) {
+      box.value = code;
+      try { box.focus(); box.select(); } catch (e) {}
+    }
+    return code;
+  }
+  function refreshAll() {
+    refreshHud();
+    renderHome();
+    renderBinder();
+    renderTrophy();
+  }
+  function importSave(text, merge) {
+    var next = decodeSave(text);
+    if (merge) {
+      Object.keys(next.own).forEach(function (id) {
+        var a = state.own[id], b = next.own[id];
+        if (!a) { state.own[id] = b; return; }
+        state.own[id] = { c: Math.max(a.c || 0, b.c || 0), m: Math.max(a.m || 1, b.m || 1), t: Math.min(a.t || b.t || Date.now(), b.t || a.t || Date.now()) };
+      });
+      Object.keys(next.ach).forEach(function (k) { state.ach[k] = 1; });
+      state.ink = Math.max(state.ink, next.ink);
+      state.ticket = Math.max(state.ticket, next.ticket);
+      state.starTicket = Math.max(state.starTicket, next.starTicket);
+      state.xp = Math.max(state.xp, next.xp);
+      state.level = Math.max(state.level, next.level);
+      state.pity = Math.max(state.pity || 0, next.pity || 0);
+      state.ssrPity = Math.max(state.ssrPity || 0, next.ssrPity || 0);
+      state.pulls += next.pulls;
+      state.packs += next.packs;
+    } else {
+      state = next;
+    }
+    save();
+    refreshAll();
+    return state;
+  }
+  function clearSave() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    delete memStore[KEY];
+    state = fresh();
+    save();
+    refreshAll();
+    return state;
+  }
+
+  if (location.protocol === 'file:') {
+    /* 直接双击 html 打开时 localStorage 也按文件域走，这里只提醒存档位置 */
+    storageOK = storageOK && true;
   }
   function needXp(level) { return 100 + (level - 1) * 60; }
   function ownedCount() { return Object.keys(state.own).length; }
@@ -1127,6 +1272,80 @@
       b.addEventListener('click', function () { ui.theme = b.getAttribute('data-theme-set'); applyUI(); saveUI(); });
     });
   }
+  /* ---------- 设置面板：存档导出 / 导入 / 清空 ---------- */
+  function bindSaveUI() {
+    var ex = document.getElementById('saveExport');
+    if (ex) ex.addEventListener('click', function () { exportSave(); toast('存档码已生成 · 全选复制带走'); });
+    var cp = document.getElementById('saveCopy');
+    if (cp) cp.addEventListener('click', function () {
+      var code = exportSave();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function () { toast('存档码已复制'); }, function () { toast('复制失败，请手动全选复制'); });
+      } else { toast('请手动全选复制'); }
+    });
+    var dl = document.getElementById('saveDownload');
+    if (dl) dl.addEventListener('click', function () {
+      var payload = JSON.stringify({ app: '词灵图鉴', v: 1, at: Date.now(), state: state }, null, 2);
+      var blob = new Blob([payload], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = '词灵图鉴-存档-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 500);
+      toast('存档文件已下载');
+    });
+    function doImport(merge) {
+      var box = document.getElementById('saveCode');
+      try {
+        var st = importSave(box ? box.value : '', merge);
+        toast((merge ? '已合并存档' : '已导入存档') + ' · 收录 ' + Object.keys(st.own).length + ' 种');
+      } catch (e) {
+        toast('存档读不出来：' + (e && e.message ? e.message : '格式不对'));
+      }
+    }
+    var im = document.getElementById('saveImport');
+    if (im) im.addEventListener('click', function () {
+      if (confirm('导入会覆盖本机现有存档（等级、墨滴、收录全部替换），继续？')) doImport(false);
+    });
+    var mg = document.getElementById('saveImportMerge');
+    if (mg) mg.addEventListener('click', function () { doImport(true); });
+    var rs = document.getElementById('saveReset');
+    if (rs) rs.addEventListener('click', function () {
+      if (confirm('清空本机存档：等级、墨滴、开包券、已收录的卡全部回到初始，继续？')) {
+        clearSave();
+        toast('本机存档已清空');
+      }
+    });
+    var file = document.getElementById('saveFile');
+    var fb = document.getElementById('saveFileBtn');
+    if (fb) fb.addEventListener('click', function () { if (file) file.click(); });
+    if (file) file.addEventListener('change', function () {
+      var f = file.files && file.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var st = importSave(String(reader.result || ''), false);
+          toast('已从文件导入 · 收录 ' + Object.keys(st.own).length + ' 种');
+        } catch (e) { toast('文件读不出来：' + (e && e.message ? e.message : '格式不对')); }
+      };
+      reader.onerror = function () { toast('文件读取失败'); };
+      reader.readAsText(f, 'utf-8');
+      file.value = '';
+    });
+    window.__saveAPI = {
+      export: encodeSave,
+      decode: decodeSave,
+      import: importSave,
+      clear: clearSave,
+      snapshot: function () { return JSON.parse(JSON.stringify(state)); },
+      storageOK: storageOK,
+      key: KEY,
+    };
+  }
+
   function openSettings() {
     if (window.__syncBarH) window.__syncBarH();
     var m = document.getElementById('settingsModal');
@@ -1431,6 +1650,7 @@ function initShell() {
       });
     });
     syncInk();
+    bindSaveUI();
     loadUI(); applyUI();
     loadKeys(); bindKeyRecorder();
     document.getElementById('btnSettings').addEventListener('click', openSettings);

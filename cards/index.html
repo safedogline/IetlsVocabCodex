@@ -168,6 +168,23 @@
         </div>
         <p class="set-note">直接改抽卡用的墨滴数，改完立刻写进存档。<b>只改货币</b>，不会替你解锁没抽到过的卡。</p>
       </div>
+      <div class="set-row set-row-block">
+        <span class="set-label">存档<small id="saveMeta">本机</small></span>
+        <div class="save-row">
+          <button class="btn btn-ghost mini" type="button" id="saveExport">导出存档码</button>
+          <button class="btn btn-ghost mini" type="button" id="saveCopy">复制</button>
+          <button class="btn btn-ghost mini" type="button" id="saveDownload">下载文件</button>
+          <button class="btn btn-ghost mini" type="button" id="saveFileBtn">从文件导入</button>
+          <input class="save-file" id="saveFile" type="file" accept=".json,.txt,.wlv">
+        </div>
+        <textarea class="save-code" id="saveCode" rows="3" spellcheck="false" placeholder="把存档码粘贴到这里，再点下面的「导入」"></textarea>
+        <div class="save-row">
+          <button class="btn btn-primary mini" type="button" id="saveImport">导入（替换本机）</button>
+          <button class="btn btn-ghost mini" type="button" id="saveImportMerge">导入并合并</button>
+          <button class="btn btn-ghost mini" type="button" id="saveReset">清空本机存档</button>
+        </div>
+        <p class="set-note">存档只写在<b>你自己的浏览器</b>（本机 localStorage），不上传服务器；换手机、换浏览器、清缓存都不会自动带过去，所以请定期「导出存档码」或下载文件保存。</p>
+      </div>
       <div class="set-row set-row-col">
         <span class="set-label">快捷键</span>
         <div class="keys-edit" id="keyEdit"></div>
