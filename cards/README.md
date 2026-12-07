@@ -15,6 +15,38 @@ node tools/serve-cards.js
 # → http://127.0.0.1:38888/
 ```
 
+服务默认监听 `0.0.0.0:38888`，同一局域网的手机/平板直接访问 `http://<这台机器的内网IP>:38888/`。
+
+## 放到公网
+
+```bash
+PORT=8080 node tools/serve-cards.js
+HOST=127.0.0.1 node tools/serve-cards.js
+```
+
+对外只放行游戏本体：`/`、`/cards/`、`/ielts/listening/`（发音 mp3）；
+`/.git`、`/tools`、`/float-rs`、`/docs` 全部 404。
+
+外网真的连上还要过三关：
+
+1. **本机防火墙**：`netsh advfirewall firewall add rule name="词灵图鉴 38888" dir=in action=allow protocol=TCP localport=38888`
+2. **云主机安全组 / 路由器端口映射**：把 TCP 38888 通到这台机器；
+3. **确认 IP 是公网 IP**：家宽若是运营商 NAT（没有独立公网 IPv4），端口映射也救不了，需要公网服务器或内网穿透。
+
+> 外部节点验证：`https://check-host.net/check-tcp?host=<公网IP>:38888`。
+
+## 存档在哪
+
+存档只写在**用户自己的浏览器**里（`localStorage`），服务器不保存任何进度：
+
+- `ielts-cards-v1`：抽卡进度、墨滴、图鉴；
+- `ielts-cards-ui`：字号、皮肤、透明度；
+- `ielts-cards-keys`：自定义快捷键。
+
+换设备 / 换浏览器 / 清缓存都不会自动带过去，所以设置里给「存档码」：
+**导出存档码 / 复制 / 下载 .json**，在另一台设备上 **导入（替换）** 或 **导入并合并**。
+浏览器禁用本地存储时自动退到内存存档，并提示尽快导出存档码。
+
 也可以直接双击 `cards/index.html`：脚本都是普通 `<script>`，不依赖 fetch / ES module，
 `file://` 打开同样能玩（发音走 `../ielts/listening/179_audios/`，相对路径在本地也有效）。
 

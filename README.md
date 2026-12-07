@@ -78,6 +78,11 @@ node tools/serve-cards.js        # 默认 http://127.0.0.1:38888/
 ![图鉴](docs/screenshots/game-binder.png)
 ![成就](docs/screenshots/game-trophy.png)
 
+## 放到公网 / 存档
+
+- `node tools/serve-cards.js` 默认监听 `0.0.0.0:38888`，局域网可直接访问；公网需放行防火墙 + 安全组/端口映射，详见 `cards/README.md`。
+- 存档只在用户浏览器 `localStorage`，服务器不存进度；跨设备用设置里的「存档码」导入导出。
+
 ## 桌面壳
 
 `float-rs/` 是一个 Rust + wry（WebView2）小窗，只负责壳，界面就是网页版：
