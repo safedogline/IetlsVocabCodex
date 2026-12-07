@@ -217,9 +217,11 @@ cards/preview/cardface.html  排版压力测试（最长单词/最长释义/多�
 - 设置里的「墨滴数量」：数字输入框 + `+100` / `+1000` / `归零`，改完 `save()` 并 `refreshHud()`，只动 `state.ink`。
 ## 全屏层里也能拖窗
 
-`#packOverlay`（抽卡 / 开包）、`#cardModal`（卡片详情）、`#settingsModal` 打开时会盖住顶栏，
-`initShell()` 给这三层各插一条 `.shell-drag`（顶部居中 20px 高、三点抓手，`pointerdown` → `post('window:drag')`），
-另外在 document 捕获阶段监听 `Alt + 左键`，按住即可从任意位置拖窗。
+`#packOverlay`（抽卡 / 开包）、`#cardModal`（卡片详情）、`#settingsModal` 打开时原本会盖住顶栏。
+`initShell()` 用 `syncBarH()` 把 `.topbar` 的实际高度写进 `--bar-h`（`resize` 与 `fonts.ready` 时重算），
+CSS 里 `html.is-shell .overlay,html.is-shell .modal{top:var(--bar-h)}`，于是弹层从状态栏下沿开始，
+状态栏那一截始终留在外面 —— 可以继续拖窗、点齿轮或 `– □ ×`。
+另外仍在 document 捕获阶段监听 `Alt + 左键`，按住即可从任意位置拖窗。
 
 ## 桌面壳：词灵图鉴.exe 装的也是这个页面
 

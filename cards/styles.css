@@ -730,14 +730,12 @@ html.is-shell .dock-btn{background:var(--panel-bg)}
 html.is-shell .overlay-actions .btn:not(.btn-primary){background:var(--panel-bg)}
 html.is-shell .modal-panel{background-color:var(--panel-bg)}
 
-/* 悬浮壳：弹层打开时顶栏被盖住，用这条小柄拖窗 */
-.shell-drag{display:none}
-html.is-shell .shell-drag{display:block;position:absolute;left:50%;top:5px;transform:translateX(-50%);width:min(190px,38%);height:20px;border-radius:10px;background:rgba(239,231,214,.08);border:1px solid rgba(239,231,214,.14);cursor:grab;z-index:6;touch-action:none}
-html.is-shell .shell-drag::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:4px;transform:translate(-50%,-50%);border-radius:2px;background-image:radial-gradient(circle,rgba(239,231,214,.55) 1px,transparent 1px);background-size:6px 4px;opacity:.75}
-html.is-shell .shell-drag:hover{background:rgba(211,173,95,.16);border-color:rgba(211,173,95,.4)}
-html.is-shell .shell-drag:active{cursor:grabbing;background:rgba(211,173,95,.24)}
-body[data-theme="light"] .shell-drag{background:rgba(33,27,18,.07);border-color:rgba(33,27,18,.16)}
-body[data-theme="paper"] .shell-drag{background:rgba(58,44,22,.07);border-color:rgba(58,44,22,.16)}
+/* 悬浮壳：弹层从顶栏下沿开始，状态栏那一截始终留在外面可拖可点 */
+html.is-shell .overlay,html.is-shell .modal{top:var(--bar-h,46px);padding-top:10px}
+html.is-shell .overlay-body{max-height:calc(100vh - var(--bar-h,46px) - 30px)}
+html.is-shell .modal-panel{max-height:calc(100vh - var(--bar-h,46px) - 24px)}
+html.is-shell.is-locked .topbar{box-shadow:0 1px 0 rgba(239,231,214,.10)}
+
 html.is-shell .overlay-close{z-index:7}
 html.is-shell .modal-close{z-index:7}
 .set-label small{font-family:var(--mono);font-size:.72rem;color:var(--gold2);margin-left:6px;letter-spacing:.02em}

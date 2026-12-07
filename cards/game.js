@@ -1246,24 +1246,16 @@ function initShell() {
     if (!inShell()) return;
     document.documentElement.classList.add('is-shell');
 
-    // 悬浮壳：开包/图鉴详情时顶栏被遮住，给这两个层各配一条可抓的拖拽柄；
-    // 另外 Alt+左键可以在任何位置拖窗（不打断卡片点击/横滑）。
-    function addDragStrip(host) {
-      if (!host) return;
-      var strip = document.createElement('div');
-      strip.className = 'shell-drag';
-      strip.setAttribute('aria-hidden', 'true');
-      strip.title = '按住拖动窗口';
-      strip.addEventListener('pointerdown', function (e) {
-        if (e.button !== 0) return;
-        e.preventDefault();
-        post('window:drag');
-      });
-      host.appendChild(strip);
+    // 悬浮壳：开包/详情/设置打开时把顶栏那一截让出来（--bar-h），
+    // 状态栏继续可见可拖；弹层本身从顶栏下沿开始。
+    var barEl = document.querySelector('.topbar');
+    function syncBarH() {
+      if (!barEl) return;
+      document.documentElement.style.setProperty('--bar-h', barEl.offsetHeight + 'px');
     }
-    addDragStrip(document.getElementById('packOverlay'));
-    addDragStrip(document.getElementById('cardModal'));
-    addDragStrip(document.getElementById('settingsModal'));
+    syncBarH();
+    window.addEventListener('resize', syncBarH);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncBarH);
 
     document.addEventListener('pointerdown', function (e) {
       if (e.button !== 0 || !e.altKey) return;
