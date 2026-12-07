@@ -423,6 +423,8 @@
      判定用 .rcard-text 的自然高度与可视高度，而不是行数 clamp —— clamp 会把 scrollHeight 一起裁掉，量不出来。 */
   window.__fitCardText = fitCardText;
 
+  // 卡面自适应：先让插画让位（缩图比缩字更好读），再缩字号，再隐藏音标，最后才截断。
+  // 测量时临时解除行数限制并直接量每个子块的自然高度 —— -webkit-line-clamp 会把 scrollHeight 一起裁掉。
   function fitCardText(cardEl) {
     var front = cardEl.classList && cardEl.classList.contains('rcard-front')
       ? cardEl
@@ -430,19 +432,65 @@
     if (!front) return;
     var text = front.querySelector('.rcard-text');
     if (!text) return;
+    var art = front.querySelector('.rcard-art');
+    var svg = art ? art.querySelector('svg') : null;
+
+    function setFit(value) { text.style.setProperty('--fit', String(Math.round(value * 100) / 100)); }
+    function setZoom(value) {
+      if (!art) return;
+      art.style.maxHeight = value >= 0.999 ? '' : (Math.round(value * 100)) + '%';
+    }
+    function neededOverflow() {
+      front.classList.add('probe-natural');
+      void front.offsetWidth;
+      var style = window.getComputedStyle(text);
+      var gap = parseFloat(style.rowGap) || 0;
+      var sum = 0;
+      var count = 0;
+      for (var i = 0; i < text.children.length; i += 1) {
+        var child = text.children[i];
+        if (window.getComputedStyle(child).display === 'none') continue;
+        sum += child.getBoundingClientRect().height;
+        count += 1;
+      }
+      sum += gap * Math.max(0, count - 1);
+      var natural = Math.max(sum, text.scrollHeight);
+      var have = text.clientHeight;
+      front.classList.remove('probe-natural');
+      void front.offsetWidth;
+      return natural > have + 1;
+    }
+
     front.classList.remove('is-clip');
     front.classList.remove('is-tight');
-    var scale = 1;
-    text.style.setProperty('--fit', '1');
-    for (var pass = 0; pass < 10; pass += 1) {
-      if (text.scrollHeight <= text.clientHeight + 1) break;
-      scale = Math.max(0.6, scale - 0.05);
-      text.style.setProperty('--fit', String(scale));
-      if (scale <= 0.6) break;
+    setFit(1);
+    setZoom(1);
+
+    if (neededOverflow()) {
+      var zoom = 1;
+      for (var shrink = 0; shrink < 9 && neededOverflow(); shrink += 1) {
+        zoom = Math.max(0.55, zoom - 0.05);
+        setZoom(zoom);
+      }
     }
-    if (scale < 0.78) front.classList.add('is-tight');
-    if (text.scrollHeight > text.clientHeight + 1) front.classList.add('is-clip');
+
+    var scale = 1;
+    for (var pass = 0; pass < 12 && neededOverflow(); pass += 1) {
+      scale = Math.max(0.5, scale - 0.05);
+      setFit(scale);
+    }
+
+    if (neededOverflow()) {
+      front.classList.add('is-tight');
+      for (var more = 0; more < 6 && neededOverflow(); more += 1) {
+        scale = Math.max(0.4, scale - 0.05);
+        setFit(scale);
+      }
+    }
+
+    if (neededOverflow()) front.classList.add('is-clip');
   }
+
   function renderSolo() {
     var out = solo.out, n = out.results.length, i = solo.idx;
     var res = out.results[i], c = res.card, rc = RAR[c.r] || {};

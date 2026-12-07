@@ -335,7 +335,7 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
 .rcard-inner{position:relative;width:100%;height:100%}
 .rcard-face{position:absolute;inset:0;border-radius:8px;overflow:hidden;box-shadow:0 22px 46px -20px rgba(0,0,0,.9)}
 .rcard-front{background:var(--paper);display:flex;flex-direction:column}
-.rcard-front .art-svg{display:block;width:100%;height:auto}
+.rcard-front .art-svg{display:block;width:100%;height:100%}
 .rcard-body{
   padding:4.4cqw 5cqw 4cqw;color:#141005;flex:1;min-height:0;overflow:hidden;
   display:flex;flex-direction:column;justify-content:space-between;gap:1.2cqw;
@@ -349,10 +349,12 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
 }
 .rcard-ipa{
-  font-family:var(--mono);font-size:clamp(0.5625rem, 4.6cqw, 0.75rem);opacity:.82;margin-top:1cqw;
+  font-family:var(--mono);font-size:calc(clamp(0.5625rem, 4.6cqw, 0.75rem) * var(--fit,1));opacity:.82;margin-top:1cqw;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 /* 这张卡的义项：图就是画它，字就写它；整词的多条释义不在卡面上（多义已由多张卡展示） */
+/* 文字块里的每一行按自然高度排，不要被 flex 压扁 —— 压扁会让长释义只剩一条线 */
+.rcard-text > *{flex:0 0 auto}
 .rcard-sense{
   margin-top:1.6cqw;padding-top:1.4cqw;border-top:1px solid rgba(23,18,7,.16);
   display:flex;align-items:baseline;gap:.5em;min-height:0;
@@ -369,13 +371,13 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
 }
 .rcard-front.is-tight .rcard-ipa{display:none}
 .sense-no{
-  flex:0 0 auto;font-family:var(--mono);font-style:normal;font-size:clamp(0.5938rem, 4.2cqw, 0.7188rem);
+  flex:0 0 auto;font-family:var(--mono);font-style:normal;font-size:calc(clamp(0.5938rem, 4.2cqw, 0.7188rem) * var(--fit,1));
   letter-spacing:.06em;color:#6a5a34;background:rgba(23,18,7,.08);
   border-radius:2px;padding:1px 4px;align-self:center;
 }
 .rcard-foot{
   display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:1.2cqw;flex:0 0 auto;
-  font-family:var(--mono);font-size:clamp(0.5938rem, 4.5cqw, 0.7188rem);letter-spacing:.04em;opacity:.74;
+  font-family:var(--mono);font-size:calc(clamp(0.5938rem, 4.5cqw, 0.7188rem) * var(--fit,1));letter-spacing:.04em;opacity:.74;
   white-space:nowrap;overflow:hidden;
 }
 .rcard-foot span:first-child{overflow:hidden;text-overflow:ellipsis}
@@ -728,3 +730,9 @@ html.is-shell .modal-panel{background-color:var(--panel-bg)}
 .slider::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold) 0%,var(--gold) var(--fill,86%),rgba(239,231,214,.16) var(--fill,86%),rgba(239,231,214,.16) 100%)}
 .slider::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--gold2);box-shadow:0 0 0 1px rgba(0,0,0,.32),0 2px 6px rgba(0,0,0,.42)}
 body[data-theme="light"] .slider::-webkit-slider-runnable-track,body[data-theme="paper"] .slider::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--gold) 0%,var(--gold) var(--fill,86%),rgba(33,27,18,.14) var(--fill,86%),rgba(33,27,18,.14) 100%)}
+/* 卡面文字自适应：先缩字号（--fit），再让插画让位（--artzoom），最后才截断 */
+.rcard-art{overflow:hidden;flex:1 1 0;min-height:0}
+.rcard-front .rcard-art .art-svg{width:calc(100% * var(--artzoom,1));display:block;margin:0 auto;transition:width .16s ease}
+.rcard-front.probe-natural .rcard-word,
+.rcard-front.probe-natural .rcard-sense span{display:block;-webkit-line-clamp:none;-webkit-box-orient:initial;overflow:visible}
+.rcard-front.is-clip .rcard-ipa{display:none}

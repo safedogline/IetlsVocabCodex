@@ -71,6 +71,17 @@ node tools/serve-cards.js
 （先保护括号里的内容，再按 `；/，、` 切，去重，超长片段丢弃）。同一个词内的义项不会共用同一张图
 （全库只剩 7 个例外，都是"预期/预料"这类真正的同义词）。
 
+## 卡面自适应
+
+`fitCardText(cardEl)`（`cards/game.js`）按这个顺序退让，保证字先完整：
+
+1. 压插画：`.rcard-art` 的 `max-height` 从 100% 逐档压到 55%，`svg` 用 `height:100%` 等比缩
+2. 缩字号：写 `.rcard-text` 的 `--fit`，卡面字号是 `calc(clamp(...) * var(--fit,1))`，从 1 按 0.05 步进到 0.5
+3. 藏音标：`.is-tight` 加在 `.rcard-front` 上，`.rcard-ipa` 让位
+4. 最后才截断：`.is-clip` 让义项三行 + 省略号
+
+判定用 `.probe-natural` 临时解除 `-webkit-line-clamp` 后量自然高度（clamp 会连 `scrollHeight` 一起裁，量不出溢出）。
+
 ## 卡面画法：一张图就是一个义项
 
 卡面中央的主图**不是装饰**，是这个单词当前义项的象形解释——一眼看图就该猜到意思：
