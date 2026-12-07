@@ -215,6 +215,12 @@ cards/preview/cardface.html  排版压力测试（最长单词/最长释义/多�
 
 - 设置里的「窗口背景」滑杆（35%–100%，默认 86%）只改 `html.is-shell body` 的 `background:rgba(var(--shell-rgb),var(--glass-alpha))` 与 `backdrop-filter:blur(18px)`；卡片、按钮、弹窗面板用 `--panel-bg` 保持不透明。
 - 设置里的「墨滴数量」：数字输入框 + `+100` / `+1000` / `归零`，改完 `save()` 并 `refreshHud()`，只动 `state.ink`。
+## 全屏层里也能拖窗
+
+`#packOverlay`（抽卡 / 开包）、`#cardModal`（卡片详情）、`#settingsModal` 打开时会盖住顶栏，
+`initShell()` 给这三层各插一条 `.shell-drag`（顶部居中 20px 高、三点抓手，`pointerdown` → `post('window:drag')`），
+另外在 document 捕获阶段监听 `Alt + 左键`，按住即可从任意位置拖窗。
+
 ## 桌面壳：词灵图鉴.exe 装的也是这个页面
 
 - 顶栏自适应：宽度不够时依次收起标题文字、墨滴/开券、LV 标识（三个 class 由 fitBrand() 按子元素实际需要宽度判定），保证不裁字。

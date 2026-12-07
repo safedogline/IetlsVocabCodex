@@ -251,8 +251,12 @@ fn load_bounds() -> Option<SavedBounds> {
         Some("normal") => saved.mini = false,
         Some(value) => {
             if let Ok(width) = value.parse::<u32>() {
-                saved.width = width;
-                saved.height = parts.get(3).and_then(|h| h.parse::<u32>().ok()).unwrap_or(0);
+                let height = parts.get(3).and_then(|h| h.parse::<u32>().ok()).unwrap_or(0);
+                // 历史版本曾把最小化时的 94x28 存进来，这种直接丢弃
+                if width >= MIN_SIZE.0 as u32 && height >= MIN_SIZE.1 as u32 {
+                    saved.width = width;
+                    saved.height = height;
+                }
             }
         }
         None => {}
@@ -261,7 +265,14 @@ fn load_bounds() -> Option<SavedBounds> {
 }
 
 fn save_bounds(window: &tao::window::Window) {
+    // 最小化/拖到屏幕外时几何是 -32000 或 94x28，存下来会污染下次启动
+    if window.is_minimized() {
+        return;
+    }
     let Ok(position) = window.outer_position() else { return };
+    if position.x <= -30000 || position.y <= -30000 {
+        return;
+    }
     let Some(path) = bounds_path() else { return };
     if let Some(parent) = path.parent() {
         let _ = fs::create_dir_all(parent);
@@ -271,6 +282,9 @@ fn save_bounds(window: &tao::window::Window) {
     let logical = window.inner_size().to_logical::<f64>(scale);
     let width = logical.width.round().max(1.0) as u32;
     let height = logical.height.round().max(1.0) as u32;
+    if width < MIN_SIZE.0 as u32 || height < MIN_SIZE.1 as u32 {
+        return;
+    }
     let _ = fs::write(path, format!("{},{},{},{}", position.x, position.y, width, height));
 }
 

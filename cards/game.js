@@ -1238,6 +1238,32 @@ function scheduleFitBrand() {
 function initShell() {
     if (!inShell()) return;
     document.documentElement.classList.add('is-shell');
+
+    // 悬浮壳：开包/图鉴详情时顶栏被遮住，给这两个层各配一条可抓的拖拽柄；
+    // 另外 Alt+左键可以在任何位置拖窗（不打断卡片点击/横滑）。
+    function addDragStrip(host) {
+      if (!host) return;
+      var strip = document.createElement('div');
+      strip.className = 'shell-drag';
+      strip.setAttribute('aria-hidden', 'true');
+      strip.title = '按住拖动窗口';
+      strip.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        post('window:drag');
+      });
+      host.appendChild(strip);
+    }
+    addDragStrip(document.getElementById('packOverlay'));
+    addDragStrip(document.getElementById('cardModal'));
+    addDragStrip(document.getElementById('settingsModal'));
+
+    document.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || !e.altKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      post('window:drag');
+    }, true);
     var pinned = false;
     var bar = document.querySelector('.topbar');
     bar.addEventListener('pointerdown', function (e) {
