@@ -6,7 +6,7 @@
 
 ![首页](docs/screenshots/game-home.png)
 
-金色古典卡牌徽标（同一份 `cards/mark.svg` 栅格化成 exe 图标、窗口图标与 favicon）：
+金色古典卡牌徽标，卡面里嵌一只**金色眼睛** —— 同一份 `cards/mark.svg` 栅格化成 exe 图标、窗口图标与 favicon：
 
 ![图标](docs/screenshots/logo-sheet.png)
 
@@ -18,7 +18,7 @@
 
 窗口透明、无边框，拖顶栏移动，拖边框改大小，内容跟着窗口连续缩放；
 双击顶栏 / `F11` / `Alt+Enter` 最大化；`Aa` 里可调字号（85–150%）与三套皮肤。
-任务栏与窗口图标是「金色古典卡牌」徽标（`cards/mark.svg` 同步栅格化成 7 档 ICO）。
+任务栏与窗口图标是「金色古典卡牌 + 金色眼睛」徽标（`cards/mark.svg` 与 `tools/raster-icon.ps1` 同一套坐标，后者栅格化 7 档 PNG，`tools/build-ico.js` 打成 ICO，`tools/logo-sheet.ps1` 出对比样张）。
 
 **网页版**：需要 Node.js。
 
