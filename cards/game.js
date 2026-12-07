@@ -1,4 +1,4 @@
-/* 词灵图鉴 · 抽卡与图鉴逻辑 */
+﻿/* 词灵图鉴 · 抽卡与图鉴逻辑 */
 (function () {
   'use strict';
 
@@ -581,10 +581,34 @@
       '<div class="rcard-sense">' +
       (total > 1 ? '<i class="sense-no">' + (idx + 1) + '/' + total + '</i>' : '') +
       '<span>' + esc(sense.m) + '</span></div>' +
+      (ui.example && c.ex ? '<div class="rcard-ex">' + markWord(c.ex, c.w) + '</div>' : '') +
       '</div>' +
       '<div class="rcard-foot"><span>' + (rc.short || c.r) + ' · ' + topic.n + '</span><span>' + (isNew ? '+' : '★') + '</span></div>' +
       '</div></div></div>';
   }
+
+  /* 例句：把词连同它的变形（-s / -ed / -ing / -ly / -er / -est）标粗，其余转义 */
+  function markWord(sentence, word) {
+    var w = String(word || '').trim();
+    var out = esc(sentence);
+    if (!w || w.length < 2) return out;
+    var forms = [w];
+    var endE = /e$/i.test(w);
+    var stem = endE ? w.slice(0, -1) : w;
+    var yStem = /[^aeiou]y$/i.test(w) ? w.slice(0, -1) : null;
+    var suffixes = ['s', 'es', 'ed', 'd', 'ing', 'ly', 'er', 'est', 'ies', 'ied'];
+    suffixes.forEach(function (suffix) {
+      forms.push(stem + suffix);
+      if (yStem && suffix.charAt(0) === 'i') forms.push(yStem + suffix);
+    });
+    if (endE) forms.push(stem + 'e');
+    forms.sort(function (x, y) { return y.length - x.length; });
+    var re;
+    try { re = new RegExp('\\b(' + forms.map(escRe).join('|') + ')\\b', 'gi'); } catch (e) { return out; }
+    return out.replace(re, '<b>$1</b>');
+  }
+
+  function escRe(str) { return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
   function faceHTML(c, isNew) {
     return senseCardHTML(c, sensesOf(c)[0], 0, isNew, '');
@@ -608,21 +632,34 @@
   function sizeSoloCards(rail) {
     if (!rail || !solo.out) return;
     var body = overlay.querySelector('.overlay-body');
-    var headH = revealHead.offsetHeight || 0;
-    var actH = actionsEl.offsetHeight || 0;
-    var availW = ((body ? body.clientWidth : 0) || 260) - 12;
-    var availH = ((body ? body.clientHeight : 0) || 300) - headH - actH - 26;
-    var w = Math.min(availW, availH * 300 / 440);
-    if (w < 132) w = Math.min(132, availW);
+    // 最小化/隐藏期间量到的高度会偏小（实测 780 高的窗口只剩 457），
+    // 这时宁可不改尺寸，等回到前台由 refitSolo() 重算，避免把卡缩成 135px 定格。
+    if (!body || document.hidden || body.clientHeight < 120 || body.clientWidth < 120) return;
+    /* 预算：body 可用高 - 卡面之外的一切（标题/提示/圆点/底栏/内边距）= 卡面能占的高，
+       卡宽 = 高 × 300/440。body 不滚动，漏算一项就会把底栏顶出浮层。 */
+    var availW = (body.clientWidth || 260) - 12;
+    var railH = rail.getBoundingClientRect().height || 0;
+    /* 首帧 rail 可能还没量出高度，这时按 0 算，宁可先用满高度再让下一轮收敛 */
+    var extraH = railH > 10 ? Math.max(0, body.scrollHeight - railH) : 0;
+    var budget = (body.clientHeight || 420) - extraH;
+    var w = Math.min(availW, budget * 300 / 440);
+    if (w < 140) w = Math.min(140, availW);
     rail.style.setProperty('--cardw', Math.round(w) + 'px');
-    /* 自校正：万一还有 1px 级溢出，按比例再收两轮 */
-    if (body) {
-      for (var pass = 0; pass < 3 && body.scrollHeight > body.clientHeight; pass++) {
-        var shrink = Math.max(0.9, (body.clientHeight - 4) / Math.max(1, body.scrollHeight));
-        w = Math.max(120, w * shrink);
-        rail.style.setProperty('--cardw', Math.round(w) + 'px');
-      }
+    /* 二分找最大可行宽：卡宽只受高度约束，直接搜「能塞进 body 的最大宽」。
+       不先猜再缩，避免首帧把尺寸猜小后一路偏小。 */
+    var hiW = Math.min(availW, Math.round(body.clientHeight * 300 / 440) + 60);
+    var loW = 120;
+    var bestW = Math.min(120, hiW);
+    for (var it = 0; it < 7; it += 1) {
+      var midW = Math.round((loW + hiW) / 2);
+      rail.style.setProperty('--cardw', midW + 'px');
+      if (body.scrollHeight <= body.clientHeight + 1) { bestW = midW; loW = midW + 1; }
+      else { hiW = midW - 1; }
+      if (hiW < loW) break;
     }
+    if (bestW < 120) bestW = 120;
+    w = bestW;
+    rail.style.setProperty('--cardw', Math.round(w) + 'px');
   }
 
   /* 让这一张卡的义项文字完整落在卡面里：先缩字号，缩到下限仍放不下才截断。
@@ -699,6 +736,12 @@
 
   function renderSolo() {
     var out = solo.out, n = out.results.length, i = solo.idx;
+    if (document.hidden) {
+      // 窗口最小化/隐藏时开包：先不动 DOM，免得量出隐藏期间的窄尺寸，回到前台再排
+      solo.pending = { idx: i };
+      return;
+    }
+    solo.pending = null;
     var res = out.results[i], c = res.card, rc = RAR[c.r] || {};
     var senses = sensesOf(c);
     var dots = '';
@@ -773,25 +816,25 @@
     if (c.r === 'UR') toast('UR 至臻 · ' + c.w);
 
     if (endlessMode) {
+      /* 无尽：结束 → 上一张 → 下一张（三个都是普通按钮，不突出任何一个） */
       actionsEl.innerHTML = '<div class="overlay-actions">' +
+        '<button class="btn btn-ghost" id="btnDone">结束</button>' +
         (i > 0 ? '<button class="btn btn-ghost" id="btnPrev">上一张</button>' : '') +
-        '<button class="btn btn-primary" id="btnNext">下一张</button>' +
-        '<button class="btn btn-ghost" id="btnDone">结束</button></div>';
+        '<button class="btn btn-ghost" id="btnNext">下一张</button></div>';
       document.getElementById('btnNext').onclick = soloNext;
       var btnPrevE = document.getElementById('btnPrev');
       if (btnPrevE) btnPrevE.onclick = prevSolo;
       document.getElementById('btnDone').onclick = function () { closeOverlay(); renderBinder(); };
     } else {
+      /* 普通卡包：上一张 → 下一张 → 全开（全开＝一口气看完，进收获页） */
       actionsEl.innerHTML = '<div class="overlay-actions">' +
         (i > 0 ? '<button class="btn btn-ghost" id="btnPrev">上一张</button>' : '') +
-        '<button class="btn btn-primary" id="btnNext">' + (i === n - 1 ? '看收获' : '下一张') + '</button>' +
-        '<button class="btn btn-ghost" id="btnSkip">一口气全开</button>' +
-        '<button class="btn btn-ghost" id="btnDone">收进图鉴</button></div>';
+        '<button class="btn btn-ghost" id="btnSkip">全开</button>' +
+        '<button class="btn btn-ghost" id="btnNext">' + (i === n - 1 ? '看收获' : '下一张') + '</button></div>';
       document.getElementById('btnNext').onclick = soloNext;
       var btnPrev = document.getElementById('btnPrev');
       if (btnPrev) btnPrev.onclick = prevSolo;
       document.getElementById('btnSkip').onclick = showSummary;
-      document.getElementById('btnDone').onclick = function () { closeOverlay(); renderBinder(); };
     }
   }
 
@@ -1191,7 +1234,7 @@
 
   /* ---------- 显示设置（字号 / 皮肤）：网页里和 exe 里都用同一套 ---------- */
   var UI_KEY = 'ielts-cards-ui';
-  var ui = { scale: 1, theme: 'night', glass: 0.86 };
+  var ui = { scale: 1, theme: 'night', glass: 0.86, example: false };
   var THEMES = [['night', '夜馆', '#0b0d11'], ['light', '雪白', '#f7f3e9'], ['paper', '米纸', '#efe6d2']];
   function loadUI() {
     try {
@@ -1200,6 +1243,7 @@
       else if (inShell()) ui.scale = 1.15;
       if (raw && typeof raw.theme === 'string') ui.theme = raw.theme;
       if (raw && typeof raw.glass === 'number' && isFinite(raw.glass)) ui.glass = Math.min(1, Math.max(0, raw.glass));
+      if (raw && typeof raw.example === 'boolean') ui.example = raw.example;
     } catch (e) {}
   }
   function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) {} }
@@ -1634,6 +1678,22 @@ function initShell() {
       e.preventDefault();
       hot(act);
     });
+    var exampleChip = document.getElementById('exampleChip');
+    if (exampleChip) {
+      exampleChip.checked = !!ui.example;
+      exampleChip.addEventListener('change', function () {
+        ui.example = !!exampleChip.checked;
+        saveUI();
+        applyUI();
+        if (!overlay.hidden && !revealWrap.hidden) renderSolo();
+        if (!document.getElementById('cardModal').hidden) openDetail(solo.idx);
+      });
+    }
+    if (!inShell()) {
+      /* 网页版：透明度靠浏览器做不到，快捷键自定义有注入风险 —— 这两项只留给桌面版 */
+      var grow = document.getElementById('glassRow'); if (grow) grow.style.display = 'none';
+      var krow = document.getElementById('keysRow'); if (krow) krow.style.display = 'none';
+    }
     renderThemeChips();
     var glassRange = document.getElementById('glassRange');
     if (glassRange) glassRange.addEventListener('input', function () { setGlass(Number(glassRange.value) / 100); });
@@ -1664,10 +1724,40 @@ function initShell() {
     window.__hot = hot;
     initShell();
     window.addEventListener('resize', function () {
-      if (!solo.rail) return;
+      refitSolo();
+    });
+    // 窗口最小化期间页面会被冻结，回到前台时不一定补发 resize：
+    // 这里在"重新变成可见 / 拿到焦点 / 页面恢复"时都重算一次卡面尺寸，
+    // 否则 --cardw 会停在隐藏期间测到的偏小值（表现为回来后布局整体缩水）。
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) resumeSolo();
+    });
+    window.addEventListener('focus', resumeSolo);
+    window.addEventListener('pageshow', resumeSolo);
+    window.__resumeSolo = resumeSolo;
+    function resumeSolo() {
+      if (document.hidden) return;
+      if (solo.pending && solo.out) {
+        solo.pending = null;
+        renderSolo();
+        scheduleFitBrand();
+        return;
+      }
+      refitSolo();
+      scheduleFitBrand();
+    }
+    function refitSolo() {
+      if (!solo.rail || !solo.out) return;
+      if (document.hidden || window.innerWidth < 2 || window.innerHeight < 2) return;
       sizeSoloCards(solo.rail);
       for (var ri = 0; ri < solo.rail.children.length; ri += 1) fitCardText(solo.rail.children[ri]);
-    });
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { refitSolo(); });
+    }
+    setTimeout(refitSolo, 700);
+    setTimeout(refitSolo, 1400);
+    window.__refitSolo = refitSolo;
     var hash = (location.hash || '#home').replace('#', '');
     showView(['home', 'binder', 'trophy'].indexOf(hash) >= 0 ? hash : 'home');
     if (!state.ach.first && state.packs === 0) toast('欢迎来到词灵图鉴 · 先开一包试试');

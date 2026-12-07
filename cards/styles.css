@@ -1,4 +1,4 @@
-/* 词灵图鉴 · 夜间博物馆 */
+﻿/* 词灵图鉴 · 夜间博物馆 */
 :root{
   --ui:1;
   --bg:#0b0d11;
@@ -358,7 +358,7 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
 .rcard-text > *{flex:0 0 auto}
 .rcard-sense{
   margin-top:1.6cqw;padding-top:1.4cqw;border-top:1px solid rgba(23,18,7,.16);
-  display:flex;align-items:baseline;gap:.5em;min-height:0;
+  display:flex;align-items:baseline;justify-content:center;text-align:center;gap:.5em;min-height:0;
   font-size:calc(clamp(0.6875rem, 6.9cqw, 1.125rem) * var(--fit,1));line-height:1.58;font-weight:600;color:#0d0a03;
   overflow:hidden;padding-bottom:.2em;
 }
@@ -371,6 +371,15 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;text-overflow:ellipsis;
 }
 .rcard-front.is-tight .rcard-ipa{display:none}
+.rcard-ex{
+  margin-top:1.2cqw;padding-top:1.1cqw;border-top:1px dashed rgba(23,18,7,.2);
+  font-family:var(--serif);font-size:calc(clamp(0.625rem, 3.9cqw, 0.75rem) * var(--fit,1));line-height:1.5;
+  color:#4a3a12;opacity:.9;text-align:center;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.rcard-ex b{font-weight:800;color:#0d0a03}
+.rcard-front.is-clip .rcard-ex{-webkit-line-clamp:2}
+.set-toggle{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:var(--fs-sm);cursor:pointer}
 .sense-no{
   flex:0 0 auto;font-family:var(--mono);font-style:normal;font-size:calc(clamp(0.5938rem, 4.2cqw, 0.7188rem) * var(--fit,1));
   letter-spacing:.06em;color:#6a5a34;background:rgba(23,18,7,.08);
@@ -711,6 +720,14 @@ body.is-locked{overflow:hidden}
 .topbar-tools{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:2px}
 .winbtn.on{color:var(--gold2);background:rgba(211,173,95,.16)}
 
+/* 切到后台（最小化）时屏宽会被报成 0，媒体查询瞬时翻到手机竖屏档、文字被压成一行，
+   再切回来尺寸就被定格在小字号上。隐藏期间冻结整页的排版，回来后按真实窗口重排。 */
+html.page-hidden .reveal.solo .rcard,
+html.page-hidden .reveal.solo .rcard-text{
+  transition:none !important;
+  animation:none !important;
+}
+
 /* --- solo 卡尺寸：由 JS 按可用空间实测 --- */
 .reveal.solo .rcard{width:var(--cardw,260px);max-width:none;margin:0 auto}
 .solo-rail > .slide{align-items:center}
@@ -867,3 +884,12 @@ body[data-theme="light"] .save-code,body[data-theme="paper"] .save-code{backgrou
 .set-row.set-row-block .set-label{display:flex;align-items:baseline;gap:8px;margin-bottom:7px}
 .set-row.set-row-block .save-row{margin:0 0 6px}
 .set-row.set-row-block .save-code{width:100%}
+
+/* 极矮窗口（320×420 之类的手机竖窗）：标题让位给卡面，底栏收紧，卡能宽一圈 */
+@media (max-height:480px){
+  .reveal-head{display:none}
+  .overlay{padding:6px}
+  .overlay-actions{gap:6px;margin-top:8px}
+  .overlay-actions .btn{padding:7px 10px;font-size:.6563rem}
+  .solo-bar{min-height:14px;font-size:.625rem}
+}

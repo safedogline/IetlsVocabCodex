@@ -62,3 +62,7 @@ tools/cache/openmoji/
 *.log
 
 debug.log
+float-rs/*.exe
+/tools/_*
+!/tools/_push.js
+!/tools/_api2.js

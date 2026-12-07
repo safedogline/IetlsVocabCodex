@@ -153,10 +153,14 @@
         <span class="set-label">皮肤</span>
         <div class="theme-grid" id="themeGrid"></div>
       </div>
-      <div class="set-row set-row-col">
+      <div class="set-row">
+        <span class="set-label">卡牌例句</span>
+        <label class="set-toggle"><input type="checkbox" id="exampleChip"> 在卡面显示例句</label>
+      </div>
+      <div class="set-row set-row-col" id="glassRow">
         <span class="set-label">窗口背景<small id="glassOut">86%</small></span>
         <input class="slider" id="glassRange" type="range" min="0" max="100" step="1" value="86" aria-label="窗口背景不透明度">
-        <p class="set-note">只调窗口底色有多透（透过去能看见桌面），<b>卡片、按钮、弹窗面板始终保持不透明</b>。网页版里这一项不生效。</p>
+        <p class="set-note">只调窗口底色有多透（透过去能看见桌面），<b>卡片、按钮、弹窗面板始终保持不透明</b>。仅桌面版有效。</p>
       </div>
       <div class="set-row set-row-col">
         <span class="set-label">墨滴数量<small id="inkOut">300</small></span>
@@ -185,7 +189,7 @@
         </div>
         <p class="set-note">存档只写在<b>你自己的浏览器</b>（本机 localStorage），不上传服务器；换手机、换浏览器、清缓存都不会自动带过去，所以请定期「导出存档码」或下载文件保存。</p>
       </div>
-      <div class="set-row set-row-col">
+      <div class="set-row set-row-col" id="keysRow">
         <span class="set-label">快捷键</span>
         <div class="keys-edit" id="keyEdit"></div>
         <p class="set-note">点「录制」再按一个键或组合（Ctrl / Alt / Shift + 字母、数字、方向键都行）。这里改的是<b>窗口内</b>的按键；窗口没被选中时用的全局热键仍是 Ctrl+Alt + 字母。</p>
