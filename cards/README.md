@@ -189,11 +189,17 @@ cards/preview/sheet.html     卡面样张（UR/SSR/SR 大卡 + 图标抽样）
 cards/preview/cardface.html  排版压力测试（最长单词/最长释义/多义词在 168/230/300px 三种卡宽下）
 ```
 
-## 桌面壳：词灵小窗.exe 装的也是这个页面
+## 桌面壳：词灵图鉴.exe 装的也是这个页面
 
-根目录的 `词灵小窗.exe` 没有自己的界面：它只提供无边框透明窗、拖动、置顶/最小化/关闭、
+根目录的 `词灵图鉴.exe` 没有自己的界面：它只提供无边框透明窗、拖动、置顶/最小化/关闭、
 8 个全局热键、窗口尺寸记忆，然后把**这个网页**（`cards/index.html`）装进去。
 所以抽卡、开包、图鉴、成就、设置全都在同一份代码里，不会出现"小窗一个版本、浏览器另一个版本"。
+
+它就是**单文件绿色版**：`float-rs/src/assets.rs` 由 `tools/embed-assets.js` 生成，
+把 `cards/*.{html,css,js,svg}`、`cards/icons/*` 和 `ielts/listening/179_audios/*.mp3`
+（195 个文件、约 6.87 MB）用 `include_bytes!` 编进 exe；Rust 的静态服务**先查磁盘、再查内联**，
+所以旁边有 `cards/` 时用磁盘（改页面不用重编译），没有时用内联（拷到任何电脑双击就能玩）。
+图标资源由 `tools/build-ico.js` 打出的 7 档 ICO 经 `build.rs` + `app.rc` 链进 exe。
 
 - 默认 420 × 720，最小 320 × 420，**拖边框改大小**。断点 1120 / 900 / 760 / 430：
   760 以下切手机版（底部整宽标签栏、首页收起大标题插画、卡包货架 3 列），430 以下更紧凑。
@@ -215,7 +221,7 @@ cards/preview/cardface.html  排版压力测试（最长单词/最长释义/多�
 - 页面通过 `window.ipc.postMessage` 发 `window:drag` / `window:close` / `window:minimize` /
   `window:pin-on` / `window:pin-off` / `window:maximize-toggle`，Rust 侧也认老的短命令（`drag`/`close`/`pin:on`）。
   浏览器里 `window.ipc` 不存在，这些按钮不显示，卡片、抽卡、图鉴照样能玩（存档写浏览器自己的 localStorage）。
-- 小窗有独立的 WebView2 配置目录（`词灵小窗.exe.WebView2`）、端口 47900+，跟 `127.0.0.1:8765` 不同源，
+- 小窗有独立的 WebView2 配置目录（`词灵图鉴.exe.WebView2`）、端口 47900+，跟 `127.0.0.1:8765` 不同源，
   所以它和浏览器里的进度**各算各的**，互不覆盖。
 - 调试：`FLOAT_DEBUG_PORT=9222` 启动，Rust 会给 WebView2 追加 `--remote-debugging-port`，
   然后用 CDP 查这个窗口的 DOM / 截图；不设就不开。

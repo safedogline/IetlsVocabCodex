@@ -15,6 +15,8 @@ use std::time::Duration;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
+mod assets;
+
 use tao::dpi::{LogicalSize, PhysicalPosition};
 use tao::event::{Event, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy};
@@ -299,16 +301,18 @@ fn ensure_on_screen(window: &tao::window::Window) {
 }
 
 fn find_root() -> Option<PathBuf> {
+    // 开发时：exe 旁边（或上层）有 cards/index.html 就用磁盘上的页面，改完刷新即可生效。
+    // 发布时：找不到也没关系，页面已经全量内联进 exe（见 assets.rs）。
     let exe = std::env::current_exe().ok()?;
     let mut dir = exe.parent()?.to_path_buf();
     for _ in 0..5 {
-        if dir.join("index.html").is_file() && dir.join("cards").join("index.html").is_file() {
+        if dir.join("cards").join("index.html").is_file() {
             return Some(dir);
         }
         dir = dir.parent()?.to_path_buf();
     }
     let cwd = std::env::current_dir().ok()?;
-    if cwd.join("index.html").is_file() && cwd.join("cards").join("index.html").is_file() {
+    if cwd.join("cards").join("index.html").is_file() {
         return Some(cwd);
     }
     None
@@ -364,7 +368,7 @@ fn headers() -> Vec<Header> {
     ]
 }
 
-fn start_server(root: PathBuf) -> std::io::Result<u16> {
+fn start_server(root: Option<PathBuf>) -> std::io::Result<u16> {
     let mut last = String::from("no free local port");
     for port in 47900u16..47920 {
         match Server::http(("127.0.0.1", port)) {
@@ -378,8 +382,8 @@ fn start_server(root: PathBuf) -> std::io::Result<u16> {
     Err(std::io::Error::new(std::io::ErrorKind::AddrInUse, last))
 }
 
-fn serve(server: Server, root: PathBuf) {
-    let canonical_root = root.canonicalize().unwrap_or_else(|_| root.clone());
+fn serve(server: Server, root: Option<PathBuf>) {
+    let canonical_root = root.as_ref().map(|path| path.canonicalize().unwrap_or_else(|_| path.clone()));
     thread::spawn(move || {
         for request in server.incoming_requests() {
             let raw = request.url().split('?').next().unwrap_or("/");
@@ -389,25 +393,36 @@ fn serve(server: Server, root: PathBuf) {
                 let _ = request.respond(Response::from_data(b"ielts-float-health".to_vec()));
                 continue;
             }
-            let candidate = canonical_root.join(relative.trim_start_matches('/'));
-            match candidate.canonicalize() {
-                Ok(path) if path.starts_with(&canonical_root) && path.is_file() => {
-                    let Ok(file) = fs::File::open(&path) else {
-                        let _ = request.respond(Response::from_string("not found").with_status_code(404));
-                        continue;
-                    };
-                    let mut response = Response::from_file(file);
-                    response.add_header(header("Content-Type", mime_for(&path)));
-                    response.add_header(header("Cache-Control", "no-cache"));
-                    for item in headers() {
-                        response.add_header(item);
+            // 1) 磁盘优先：开发时改了页面，刷新就能看到
+            if let Some(canonical_root) = canonical_root.as_ref() {
+                let candidate = canonical_root.join(relative.trim_start_matches('/'));
+                if let Ok(path) = candidate.canonicalize() {
+                    if path.starts_with(canonical_root) && path.is_file() {
+                        if let Ok(file) = fs::File::open(&path) {
+                            let mut response = Response::from_file(file);
+                            response.add_header(header("Content-Type", mime_for(&path)));
+                            response.add_header(header("Cache-Control", "no-cache"));
+                            for item in headers() {
+                                response.add_header(item);
+                            }
+                            let _ = request.respond(response);
+                            continue;
+                        }
                     }
-                    let _ = request.respond(response);
-                }
-                _ => {
-                    let _ = request.respond(Response::from_string("not found").with_status_code(404));
                 }
             }
+            // 2) 内联资源：双击 exe 就能跑，不需要卡片目录
+            if let Some(bytes) = assets::find(&relative) {
+                let mut response = Response::from_data(bytes.to_vec());
+                response.add_header(header("Content-Type", mime_for(Path::new(&relative))));
+                response.add_header(header("Cache-Control", "no-cache"));
+                for item in headers() {
+                    response.add_header(item);
+                }
+                let _ = request.respond(response);
+                continue;
+            }
+            let _ = request.respond(Response::from_string("not found").with_status_code(404));
         }
     });
 }
@@ -574,16 +589,22 @@ fn main() -> wry::Result<()> {
     #[cfg(windows)]
     let composition = create_composition_host(window.hwnd()).expect("failed to create DirectComposition host");
 
-    let webview = match find_root() {
-        Some(root) => match start_server(root.clone()) {
-            Ok(port) => {
+    let root = find_root();
+    let open_root_opt = root
+        .as_ref()
+        .map(|path| path.canonicalize().unwrap_or_else(|_| path.clone()));
+    let webview = match start_server(root.clone()) {
+        Ok(port) => {
                 let origin = format!("http://127.0.0.1:{port}");
                 let url = format!("{origin}/cards/index.html");
-                note(&format!("root={} port={port}", root.display()));
+                let root_label = root
+                    .as_ref()
+                    .map(|path| path.display().to_string())
+                    .unwrap_or_else(|| "embedded".to_string());
+                note(&format!("root={root_label} port={port}"));
                 let origin_for_nav = origin.clone();
                 let ipc = proxy.clone();
-                let open_root = root.canonicalize().unwrap_or_else(|_| root.clone());
-                let open_root_ipc = open_root.clone();
+                let open_root_ipc = open_root_opt.clone();
                 let origin_for_open = origin.clone();
                 // 导出备份的文件名由页面通过 IPC 传过来（blob: 下载拿不到 download 属性里的名字）
                 let pending_name = std::sync::Arc::new(std::sync::Mutex::new(None::<String>));
@@ -641,14 +662,20 @@ fn main() -> wry::Result<()> {
                                     // 再用本地 http 地址交给系统浏览器打开 —— 避免中文路径在
                                     // cmd / explorer 里的代码页问题。
                                     let decoded = percent_decode(relative);
-                                    let candidate = open_root_ipc.join(decoded.trim_start_matches('/'));
-                                    match candidate.canonicalize() {
-                                        Ok(path) if path.starts_with(&open_root_ipc) && path.is_file() => {
-                                            let target = format!("{}/{}", origin_for_open, relative.trim_start_matches('/'));
-                                            note(&format!("open -> {target}"));
-                                            open_external(&target);
+                                    // 内联模式下没有磁盘资料可开；单文件 exe 里只放行内置资源
+                                    match open_root_ipc.as_ref() {
+                                        Some(open_root) => {
+                                            let candidate = open_root.join(decoded.trim_start_matches('/'));
+                                            match candidate.canonicalize() {
+                                                Ok(path) if path.starts_with(open_root) && path.is_file() => {
+                                                    let target = format!("{}/{}", origin_for_open, relative.trim_start_matches('/'));
+                                                    note(&format!("open -> {target}"));
+                                                    open_external(&target);
+                                                }
+                                                _ => note(&format!("open denied: {decoded}")),
+                                            }
                                         }
-                                        _ => note(&format!("open denied: {decoded}")),
+                                        None => note(&format!("open denied (embedded): {decoded}")),
                                     }
                                 } else if other.starts_with("log:") {
                                     note(&other[4..]);
@@ -694,17 +721,6 @@ fn main() -> wry::Result<()> {
                 let web = web.with_composition_visual_target(composition.visual.cast()?);
                 web.build(&window)?
             }
-        },
-        None => {
-            note("web root not found");
-            let web = WebViewBuilder::new()
-                .with_html("<body style=\"margin:0;background:transparent;color:#f4ead6;font:14px sans-serif\">把小窗放在包含 cards 文件夹的目录里再打开。</body>")
-                .with_transparent(true)
-                .with_background_color((0, 0, 0, 0));
-            #[cfg(windows)]
-            let web = web.with_composition_visual_target(composition.visual.cast()?);
-            web.build(&window)?
-        }
     };
 
     #[cfg(windows)]

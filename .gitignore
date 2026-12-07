@@ -1,14 +1,14 @@
 # Windows WebView2 runtime cache — generated at runtime, never commit
 IELTS词汇.exe.WebView2/
+词灵图鉴.exe.WebView2/
 词灵小窗.exe.WebView2/
 
-# Pronunciation audio (472MB, 3718 files) 鈥?local personal study material,
+# Pronunciation audio (472MB, 3718 files) — local personal study material,
 # not licensed for redistribution. See SOURCES.md. Supply your own locally.
 ielts/public/vocabulary/audio/
 
 # Compiled binaries / build output
-# Binaries are never committed. Build the desktop app from desktop-rs/
-# with Cargo, or just serve the static app with ./VocabLearn --start.
+# Binaries are never committed, except the shipped 词灵图鉴.exe below.
 *.exe
 *.msi
 *.dmg
@@ -34,10 +34,6 @@ vocablearn-*.png
 # Nested duplicate copy of the project (contains its own .git)
 IETLS-VocabLearn/
 
-# Exception: ship the prebuilt glass-transparency exe for convenience
-!IELTS词汇.exe
-!词灵小窗.exe
-
 # MemSearch agent memory store (local session notes)
 .memsearch/
 
@@ -47,8 +43,8 @@ cards/preview/
 # Regenerable icon cache (fetched from unpkg at build time)
 tools/cache/openmoji/
 
-# Exception: ship the transparent shell binary
-!词灵小窗.exe
+# Exception: ship the single-file game shell (cards + audio are embedded)
+!词灵图鉴.exe
 
 # 老学习端保留在本地与旧仓库，不进这个游戏仓库
 /index.html

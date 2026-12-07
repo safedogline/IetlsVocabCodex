@@ -2,6 +2,7 @@
 name = "float-card"
 version = "1.0.0"
 edition = "2021"
+build = "build.rs"
 
 [dependencies]
 wry = { path = "vendor/wry-753e11129c1781498e6a7f01a14628db5a3550a1" }

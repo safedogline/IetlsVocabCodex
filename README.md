@@ -6,10 +6,19 @@
 
 ![首页](docs/screenshots/game-home.png)
 
+金色古典卡牌徽标（同一份 `cards/mark.svg` 栅格化成 exe 图标、窗口图标与 favicon）：
+
+![图标](docs/screenshots/logo-sheet.png)
+
 ## 怎么玩
 
-**桌面小窗（推荐）**：双击 `词灵小窗.exe`。窗口透明、无边框，拖顶栏移动，
-拖边框改大小，内容跟着窗口连续缩放；双击顶栏 / `F11` / `Alt+Enter` 最大化。
+**桌面小窗（推荐）**：双击 `词灵图鉴.exe` —— **单文件、绿色版**，卡面、图标、听力音频
+全部内联在这个 exe 里，放到任何目录（桌面、U 盘）双击就能玩，不需要旁边的 `cards/` 文件夹，
+也不需要装 Node.js 或 WebView2 SDK（Windows 10/11 自带的 WebView2 Runtime 即可）。
+
+窗口透明、无边框，拖顶栏移动，拖边框改大小，内容跟着窗口连续缩放；
+双击顶栏 / `F11` / `Alt+Enter` 最大化；`Aa` 里可调字号（85–150%）与三套皮肤。
+任务栏与窗口图标是「金色古典卡牌」徽标（`cards/mark.svg` 同步栅格化成 7 档 ICO）。
 
 **网页版**：需要 Node.js。
 
@@ -71,7 +80,10 @@ node tools/serve-cards.js        # 默认 http://127.0.0.1:8765/cards/
 
 ```bash
 cd float-rs
-cargo build --release --offline      # 产物 float-card.exe
+cargo build --release --offline      # 产物 target/release/float-card.exe（已含图标资源）
+
+node ../tools/embed-assets.js         # 刷新内联资源清单 src/assets.rs（cards + 音频）
+node ../tools/build-ico.js            # 由 cards/icons/mark-*.png 重打 ICO
 ```
 
 ![小窗](docs/screenshots/shell-home.png)
@@ -81,16 +93,25 @@ cargo build --release --offline      # 产物 float-card.exe
 
 ![验证](docs/screenshots/shell-reveal.png)
 
+### 单文件运行验证
+
+从空目录（旁边没有 `cards/`）双击 `词灵图鉴.exe`，页面、图标、音频全部从 exe 内部读：
+
+![独立运行](docs/screenshots/shell-standalone.png)
+
 ## 目录
 
 ```
-cards/       游戏本体（index.html / game.js / art.js / data.js / senses.js / icons.js）
-float-rs/    透明桌面壳（Rust + wry + DirectComposition）
-tools/       数据管线：词库→卡片、义项拆分、图标映射与审计、静态服务器
-ielts/       词库与听力音频（数据源）
-docs/        截图
-词灵小窗.exe 预编译的桌面壳
+cards/        游戏本体（index.html / game.js / art.js / data.js / senses.js / icons.js / mark.svg）
+float-rs/     透明桌面壳（Rust + wry + DirectComposition；src/assets.rs 是内联资源清单）
+tools/        数据管线：词库→卡片、义项拆分、图标映射与审计、内联打包、图标栅格化、静态服务器
+ielts/        词库与听力音频（数据源；运行时不需要，已内联进 exe）
+docs/         截图
+词灵图鉴.exe  预编译的游戏壳 —— 单文件，双击即玩
 ```
+
+> `cards/` 与 `ielts/` 只有在用网页版或重新构建 exe 时才需要；
+> 单独把 `词灵图鉴.exe` 拷到别的电脑也能完整运行（3674 张卡 + 1083 个图标 + 179 段听力音频都在里面）。
 
 ## 重新生成数据
 
