@@ -25,6 +25,9 @@
   --dock-bg:rgba(16,19,25,.86);
   --panel-bg:#12151a;
   --toast-bg:rgba(20,24,30,.94);
+  --sb-thumb:rgba(211,173,95,.26);
+  --sb-thumb-hover:rgba(211,173,95,.52);
+  --sb-size:10px;
 }
 html{font-size:calc(16px * var(--ui,1))}
 *{box-sizing:border-box}
@@ -162,9 +165,10 @@ main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,38px) clamp(16px,4vw,
   padding:4px 10px;border-radius:100px;cursor:pointer;font-family:var(--mono);letter-spacing:.08em;
 }
 .chip.on{color:#151004;background:var(--gold2);border-color:var(--gold2)}
-.topicbar{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin;border-bottom:1px solid var(--line);margin-bottom:16px}
-.topicbar::-webkit-scrollbar{height:4px}
-.topicbar::-webkit-scrollbar-thumb{background:rgba(239,231,214,.2)}
+.topicbar{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:16px}
+body .topicbar::-webkit-scrollbar{height:6px}
+body .topicbar::-webkit-scrollbar-thumb{background:var(--sb-thumb);border-radius:99px;border:1px solid transparent;background-clip:padding-box}
+body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);background-clip:padding-box}
 .tab{
   flex:0 0 auto;border:1px solid transparent;background:rgba(239,231,214,.04);color:var(--dim);
   font-size:0.75rem;padding:7px 13px;border-radius:3px;cursor:pointer;white-space:nowrap;transition:.2s;
@@ -563,6 +567,18 @@ body[data-theme="light"] .modal-scrim{background:rgba(30,26,18,.5)}
 body[data-theme="light"] .toast{color:#f7f3e9}
 body[data-theme="light"] .rcard-face{box-shadow:0 22px 46px -22px rgba(70,55,25,.5)}
 
+body[data-theme="light"]{--sb-thumb:rgba(58,74,96,.26);--sb-thumb-hover:rgba(58,74,96,.5)}
+/* 主题化滚动条：细、无轨道底、金色滑块，hover 变亮
+   注意：Chrome / Edge（WebView2）一旦写了标准的 scrollbar-width / scrollbar-color，
+   就会忽略 ::-webkit-scrollbar 的宽度与圆角，所以这里只用 webkit 伪元素。 */
+*::-webkit-scrollbar{width:var(--sb-size);height:var(--sb-size);background:transparent}
+*::-webkit-scrollbar-track{background:transparent;border:0}
+*::-webkit-scrollbar-thumb{background:var(--sb-thumb);border:2px solid transparent;border-radius:99px;background-clip:padding-box;min-height:38px;min-width:38px}
+*::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);background-clip:padding-box}
+*::-webkit-scrollbar-thumb:active{background:var(--sb-thumb-hover);background-clip:padding-box}
+*::-webkit-scrollbar-corner{background:transparent}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}
+body[data-theme="paper"]{--sb-thumb:rgba(138,98,32,.3);--sb-thumb-hover:rgba(138,98,32,.55)}
 body[data-theme="paper"]{
   --bg:#efe6d2;--bg2:#e8ddc6;--panel:#f8f0dc;--panel2:#f2e8d2;
   --text:#2a2116;--dim:#6f6047;--faint:rgba(42,33,22,.5);
@@ -607,9 +623,10 @@ html.is-shell body{height:100%;overflow:auto;border-radius:12px;border:1px solid
 html.is-shell .winbtns{display:flex}
 html.is-shell .topbar{cursor:default}
 html.is-shell .brand,html.is-shell .hud-lv,html.is-shell .hud-item{cursor:grab}
-html.is-shell ::-webkit-scrollbar{width:8px;height:8px}
-html.is-shell ::-webkit-scrollbar-thumb{background:rgba(239,231,214,.18);border-radius:4px}
-html.is-shell ::-webkit-scrollbar-track{background:transparent}
+html.is-shell{--sb-size:11px}
+html.is-shell body::-webkit-scrollbar{width:var(--sb-size)}
+html.is-shell body::-webkit-scrollbar-thumb{background:var(--sb-thumb);border:3px solid transparent;border-radius:99px;background-clip:padding-box}
+html.is-shell body::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);background-clip:padding-box}
 body[data-theme="light"].is-shell,html.is-shell body[data-theme="light"]{border-color:rgba(33,27,18,.14)}
 
 /* ---------- 设置面板 ---------- */
