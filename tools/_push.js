@@ -3,7 +3,7 @@ const fs = require('fs');
 
 const GIT = 'C:\\Users\\Administrator\\AppData\\Local\\GitHubDesktop\\app-3.6.10\\resources\\app\\git\\cmd\\git.exe';
 const OWNER = 'safedogline';
-const REPO = 'VocabCodex';
+const REPO = 'IetlsVocabCodex';
 const TOKEN = process.env.GH_TOKEN;
 const DBASE = process.argv[2];
 const LBASE = process.argv[3];
@@ -45,7 +45,13 @@ async function api(method, path, body) {
     if (change.status === 'R') {
       entries.push({ path: change.from, mode: '100644', type: 'blob', sha: null });
     }
-    const content = fs.readFileSync(change.path).toString('base64');
+    // 文本文件统一按 LF 发送：本地 CRLF 的行尾会让远端 blob 与 git 索引里的 blob 不一致
+    const TEXT_EXT = /\.(md|css|js|html|json|tsv|svg|rs|toml|txt|ps1)$/i;
+    const rawBuffer = fs.readFileSync(change.path);
+    const buffer = TEXT_EXT.test(change.path)
+      ? Buffer.from(rawBuffer.toString('utf8').replace(/\r\n/g, '\n'), 'utf8')
+      : rawBuffer;
+    const content = buffer.toString('base64');
     const blob = await api('POST', '/repos/' + OWNER + '/' + REPO + '/git/blobs', { content, encoding: 'base64' });
     entries.push({ path: change.path, mode: '100644', type: 'blob', sha: blob.sha });
   }
