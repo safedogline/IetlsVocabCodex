@@ -45,17 +45,41 @@ $hair = New-Object System.Drawing.Drawing2D.GraphicsPath
 Add-RoundRect $hair 19.4 13.9 25.2 36.2 1.8
 $g.DrawPath((New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(160, 226, 191, 125), 0.9)), $hair)
 
-$arch = New-Object System.Drawing.Drawing2D.GraphicsPath
-$arch.AddArc(24.6, 24.4, 14.8, 14.8, 180, 180)
-$arch.AddLine([float]24.6, [float]31.8, [float]24.6, [float]42.4)
-$arch.AddLine([float]39.4, [float]42.4, [float]39.4, [float]31.8)
-$g.DrawPath((New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 226, 191, 125), 2.7)), $arch)
+# Inside the card: a golden eye (almond lid, gold iris, dark pupil, glint, three lashes)
+$eye = New-Object System.Drawing.Drawing2D.GraphicsPath
+$eye.StartFigure()
+$eye.AddLine([float]23.2, [float]32.3, [float]23.21, [float]32.31)
+$eye.AddBezier([float]23.21, [float]32.31, [float]26.4, [float]27.6, [float]29.4, [float]26.1, [float]32, [float]26.1)
+$eye.AddBezier([float]32, [float]26.1, [float]34.6, [float]26.1, [float]37.6, [float]27.6, [float]40.8, [float]32.3)
+$eye.AddBezier([float]40.8, [float]32.3, [float]37.6, [float]37, [float]34.6, [float]38.5, [float]32, [float]38.5)
+$eye.AddBezier([float]32, [float]38.5, [float]29.4, [float]38.5, [float]26.4, [float]37, [float]23.2, [float]32.3)
+$eye.CloseFigure()
+$eyeFill = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(150, 18, 18, 18))
+$g.FillPath($eyeFill, $eye)
+$eyePen = New-Object System.Drawing.Pen($gold, 1.7)
+$eyePen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
+$g.DrawPath($eyePen, $eye)
 
-$sun = New-Object System.Drawing.Drawing2D.GraphicsPath
-$sun.AddEllipse(27.9, 32.1, 8.2, 8.2)
-$g.FillPath((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 255, 244, 212))), $sun)
+$iris = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
+  (New-Object System.Drawing.PointF(28.4, 28.4)), (New-Object System.Drawing.PointF(36.4, 36.4)),
+  [System.Drawing.Color]::FromArgb(255, 255, 243, 207), [System.Drawing.Color]::FromArgb(255, 169, 122, 47))
+$g.FillEllipse($iris, [float]28, [float]28.3, [float]8, [float]8)
 
-$g.DrawLine((New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(230, 226, 191, 125), 1.7)), [float]24.6, [float]43.9, [float]39.4, [float]43.9)
+$irisRing = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(140, 255, 242, 207), 0.6)
+$g.DrawEllipse($irisRing, [float]28, [float]28.3, [float]8, [float]8)
+
+$pupil = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 5, 7, 10))
+$g.FillEllipse($pupil, [float]30.6, [float]30.3, [float]2.8, [float]4)
+
+$glint = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(230, 255, 248, 226))
+$g.FillEllipse($glint, [float]32.4, [float]29.9, [float]1.9, [float]1.9)
+
+$lash = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(230, 226, 191, 125), 1.4)
+$lash.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+$lash.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+$g.DrawLine($lash, [float]27.2, [float]26.4, [float]26.6, [float]24.8)
+$g.DrawLine($lash, [float]32, [float]25.2, [float]32, [float]23.6)
+$g.DrawLine($lash, [float]36.8, [float]26.4, [float]37.4, [float]24.8)
 
 $diaBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 226, 191, 125))
 foreach ($c in @(@(21.9, 16.4), @(42.1, 16.4), @(21.9, 47.5), @(42.1, 47.5))) {
