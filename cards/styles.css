@@ -340,7 +340,7 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
 }
 .rcard-text{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .rcard-word{
-  font-family:var(--serif);font-size:clamp(0.8125rem, 9.4cqw, 1.625rem);line-height:1.16;font-weight:700;
+  font-family:var(--serif);font-size:calc(clamp(0.8125rem, 9.4cqw, 1.625rem) * var(--fit,1));line-height:1.16;font-weight:700;
   letter-spacing:.005em;
   overflow:hidden;overflow-wrap:anywhere;hyphens:auto;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
@@ -353,13 +353,18 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
 .rcard-sense{
   margin-top:1.6cqw;padding-top:1.4cqw;border-top:1px solid rgba(23,18,7,.16);
   display:flex;align-items:baseline;gap:.5em;min-height:0;
-  font-size:clamp(0.6875rem, 6.9cqw, 1.125rem);line-height:1.3;font-weight:600;color:#0d0a03;
+  font-size:calc(clamp(0.6875rem, 6.9cqw, 1.125rem) * var(--fit,1));line-height:1.3;font-weight:600;color:#0d0a03;
   overflow:hidden;
 }
+/* 义项字数不定：默认完整换行，由 fitCardText() 逐步缩字号塞进卡面；
+   实在塞不下（极窄卡 + 超长释义）才退回 3 行截断并带省略号。 */
 .rcard-sense span{
-  min-width:0;overflow:hidden;overflow-wrap:anywhere;
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
+  min-width:0;overflow:hidden;overflow-wrap:anywhere;display:block;
 }
+.rcard-front.is-clip .rcard-sense span{
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;text-overflow:ellipsis;
+}
+.rcard-front.is-tight .rcard-ipa{display:none}
 .sense-no{
   flex:0 0 auto;font-family:var(--mono);font-style:normal;font-size:clamp(0.5938rem, 4.2cqw, 0.7188rem);
   letter-spacing:.06em;color:#6a5a34;background:rgba(23,18,7,.08);

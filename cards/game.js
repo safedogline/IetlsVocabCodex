@@ -419,6 +419,30 @@
     }
   }
 
+  /* 让这一张卡的义项文字完整落在卡面里：先缩字号，缩到下限仍放不下才截断。
+     判定用 .rcard-text 的自然高度与可视高度，而不是行数 clamp —— clamp 会把 scrollHeight 一起裁掉，量不出来。 */
+  window.__fitCardText = fitCardText;
+
+  function fitCardText(cardEl) {
+    var front = cardEl.classList && cardEl.classList.contains('rcard-front')
+      ? cardEl
+      : cardEl.querySelector('.rcard-front');
+    if (!front) return;
+    var text = front.querySelector('.rcard-text');
+    if (!text) return;
+    front.classList.remove('is-clip');
+    front.classList.remove('is-tight');
+    var scale = 1;
+    text.style.setProperty('--fit', '1');
+    for (var pass = 0; pass < 10; pass += 1) {
+      if (text.scrollHeight <= text.clientHeight + 1) break;
+      scale = Math.max(0.6, scale - 0.05);
+      text.style.setProperty('--fit', String(scale));
+      if (scale <= 0.6) break;
+    }
+    if (scale < 0.78) front.classList.add('is-tight');
+    if (text.scrollHeight > text.clientHeight + 1) front.classList.add('is-clip');
+  }
   function renderSolo() {
     var out = solo.out, n = out.results.length, i = solo.idx;
     var res = out.results[i], c = res.card, rc = RAR[c.r] || {};
@@ -467,6 +491,7 @@
       slide.className = 'slide';
       slide.appendChild(card);
       rail.appendChild(slide);
+      fitCardText(card);
     });
     revealEl.appendChild(rail);
     solo.card = rail;
@@ -474,8 +499,11 @@
     sizeSoloCards(rail);
     requestAnimationFrame(function () {
       sizeSoloCards(rail);
-      /* 图片加载完再量一次，避免首帧高度误差 */
-      setTimeout(function () { sizeSoloCards(rail); }, 320);
+      /* 图片加载完再量一次，避免首帧高度误差；字号自适应也随之重算 */
+      setTimeout(function () {
+        sizeSoloCards(rail);
+        for (var si = 0; si < rail.children.length; si += 1) fitCardText(rail.children[si]);
+      }, 320);
     });
     /* 义项卡横排：不显示滚动条；手机在卡面上左右滑，PC 在卡面上滚轮上下＝左右切换 */
     if (senses.length > 1) bindRailSwitch(rail, senses.length);
@@ -1196,7 +1224,11 @@ function initShell() {
     /* 键位表已在上面统一处理，这里只保留壳内的 F11 / Alt+Enter */
     window.__hot = hot;
     initShell();
-    window.addEventListener('resize', function () { if (solo.rail) sizeSoloCards(solo.rail); });
+    window.addEventListener('resize', function () {
+      if (!solo.rail) return;
+      sizeSoloCards(solo.rail);
+      for (var ri = 0; ri < solo.rail.children.length; ri += 1) fitCardText(solo.rail.children[ri]);
+    });
     var hash = (location.hash || '#home').replace('#', '');
     showView(['home', 'binder', 'trophy'].indexOf(hash) >= 0 ? hash : 'home');
     if (!state.ach.first && state.packs === 0) toast('欢迎来到词灵图鉴 · 先开一包试试');
