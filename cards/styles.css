@@ -633,7 +633,7 @@ body[data-theme="paper"] .toast{color:#f5eddb}
 .winbtn.is-max .ic-res{display:block}
 .winbtn.close:hover{background:rgba(194,90,74,.9);color:#fff}
 html.is-shell{height:100%;overflow:hidden;background:transparent}
-html.is-shell body{height:100%;overflow:auto;border-radius:12px;border:1px solid rgba(239,231,214,.10);background:rgba(var(--shell-rgb),var(--glass-alpha));backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
+html.is-shell body{height:100%;overflow:auto;border-radius:12px;border:1px solid rgba(239,231,214,.10);background:rgba(var(--shell-rgb),var(--glass-alpha));background-image:linear-gradient(rgba(255,255,255,var(--frost,0)),rgba(255,255,255,var(--frost,0)));backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
 html.is-shell .winbtns{display:flex}
 html.is-shell .topbar{cursor:default}
 html.is-shell .brand,html.is-shell .hud-lv,html.is-shell .hud-item{cursor:grab}

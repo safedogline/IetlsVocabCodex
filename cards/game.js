@@ -1025,10 +1025,17 @@
     else document.body.removeAttribute('data-theme');
     var alpha = Math.round(ui.glass * 100);
     document.documentElement.style.setProperty('--glass-alpha', String(ui.glass));
+    // 霜面：越透明越亮一点，深色桌面上才看得出“透”
+    document.documentElement.style.setProperty('--frost', ((1 - ui.glass) * 0.16).toFixed(3));
     var glassOut = document.getElementById('glassOut');
     if (glassOut) glassOut.textContent = alpha + '%';
     var glassRange = document.getElementById('glassRange');
-    if (glassRange) { glassRange.value = String(alpha); glassRange.style.setProperty('--fill', alpha + '%'); }
+    if (glassRange) {
+      glassRange.value = String(alpha);
+      var lo = Number(glassRange.min), hi = Number(glassRange.max);
+      var pct = hi > lo ? ((alpha - lo) / (hi - lo)) * 100 : 100;
+      glassRange.style.setProperty('--fill', pct.toFixed(2) + '%');
+    }
     var out = document.getElementById('fontOut');
     if (out) out.textContent = Math.round(ui.scale * 100) + '%';
     Array.prototype.forEach.call(document.querySelectorAll('#themeGrid .theme-card'), function (b) {

@@ -213,7 +213,7 @@ cards/preview/cardface.html  排版压力测试（最长单词/最长释义/多�
 ```
 
 
-- 设置里的「窗口背景」滑杆（35%–100%，默认 86%）只改 `html.is-shell body` 的 `background:rgba(var(--shell-rgb),var(--glass-alpha))` 与 `backdrop-filter:blur(18px)`；卡片、按钮、弹窗面板用 `--panel-bg` 保持不透明。
+- 设置里的「窗口背景」滑杆（35%–100%，默认 86%）改 `html.is-shell body` 的 `background:rgba(var(--shell-rgb),var(--glass-alpha))`、一层 `linear-gradient(rgba(255,255,255,var(--frost)))` 霜面与 `backdrop-filter:blur(18px)`；卡片、按钮、弹窗面板用 `--panel-bg` 保持不透明。`--frost = (1 − glass) × 0.16`，越透明越亮，深色桌面上才看得出玻璃感；滑杆 `--fill` 按 `(alpha − min) / (max − min)` 映射，金色进度条与拇指对齐。
 - 设置里的「墨滴数量」：数字输入框 + `+100` / `+1000` / `归零`，改完 `save()` 并 `refreshHud()`，只动 `state.ink`。
 ## 全屏层里也能拖窗
 
