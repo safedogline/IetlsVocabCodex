@@ -1022,7 +1022,57 @@
   /* ---------- 桌面壳：页面自己画拖拽区与窗口按钮，壳只转发窗口命令 ---------- */
   function inShell() { return !!(window.ipc && window.ipc.postMessage); }
   function post(msg) { try { if (inShell()) window.ipc.postMessage(msg); } catch (e) {} }
-  function initShell() {
+  // 顶栏空间不够时（窗口很窄、又没有位置放品牌字）自动收起「词灵图鉴」四个字，
+// 只保留金色卡牌徽标；判断依据是文字实际被裁切了没有，而不是写死一个断点。
+function fitBrand() {
+  // 顶栏空间不够时按三级让位，而不是把文字裁掉一截：
+  // ① 收起「词灵图鉴」四个字，只留金色卡牌徽标；② 收起墨滴与开包券；③ 收起 LV 字样与经验条。
+  // 判定用的是「子元素实际需要的宽度」而不是 scrollWidth——flex 收缩时 scrollWidth 会失真。
+  var root = document.documentElement;
+  var bar = document.querySelector('.topbar');
+  var text = document.querySelector('.brand-text');
+  var hud = document.querySelector('.hud');
+  if (!bar || !text || !hud) return;
+
+  function needOf(el) {
+    var style = window.getComputedStyle(el);
+    var gap = parseFloat(style.columnGap) || 0;
+    var kids = 0;
+    var sum = 0;
+    for (var i = 0; i < el.children.length; i += 1) {
+      var child = el.children[i];
+      if (window.getComputedStyle(child).display === 'none') continue;
+      sum += child.getBoundingClientRect().width;
+      kids += 1;
+    }
+    sum += gap * Math.max(0, kids - 1);
+    sum += (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+    return sum;
+  }
+
+  function overflow(el) {
+    return needOf(el) > el.clientWidth + 1;
+  }
+
+  root.classList.remove('brand-cramped');
+  root.classList.remove('hud-tight');
+  root.classList.remove('hud-mini');
+  void bar.offsetWidth;
+
+  if (overflow(bar) || needOf(hud) > hud.clientWidth + 1) root.classList.add('brand-cramped');
+  void bar.offsetWidth;
+
+  if (overflow(bar) || needOf(hud) > hud.clientWidth + 1) root.classList.add('hud-tight');
+  void bar.offsetWidth;
+
+  if (overflow(bar)) root.classList.add('hud-mini');
+}
+var fitBrandTimer = 0;
+function scheduleFitBrand() {
+  window.clearTimeout(fitBrandTimer);
+  fitBrandTimer = window.setTimeout(fitBrand, 120);
+}
+function initShell() {
     if (!inShell()) return;
     document.documentElement.classList.add('is-shell');
     var pinned = false;
@@ -1154,4 +1204,7 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+  fitBrand();
+  window.addEventListener('resize', scheduleFitBrand);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBrand);
 })();

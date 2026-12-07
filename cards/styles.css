@@ -456,6 +456,8 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
 @media (max-width:760px){
   body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   .topbar{min-height:46px;padding:7px 12px;gap:8px}
+  .topbar{padding:7px 9px;gap:6px}
+  .topbar-tools{gap:5px}
   .brand-cn{font-size:1rem;letter-spacing:.1em}
   .hud{gap:8px;font-size:.78rem}
   .hud-k{font-size:.74rem;margin-right:2px}
@@ -689,3 +691,11 @@ body.is-locked{overflow:hidden}
 /* --- solo 卡尺寸：由 JS 按可用空间实测 --- */
 .reveal.solo .rcard{width:var(--cardw,260px);max-width:none;margin:0 auto}
 .solo-rail > .slide{align-items:center}
+
+/* 顶栏挤不下时自动收起品牌文字：只留金色卡牌徽标，避免文字被裁成半截 */
+html.brand-cramped .brand-text{display:none}
+html.brand-cramped .brand{gap:0;flex:0 0 auto}
+html.brand-cramped .hud{flex:1 1 auto;min-width:0;overflow:hidden}
+html.hud-tight .hud-item{display:none}
+html.hud-mini .hud-lv .hud-k{display:none}
+html.hud-mini .hud-lv .xp{display:none}
