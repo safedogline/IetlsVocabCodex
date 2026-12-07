@@ -1,6 +1,0 @@
-[1528:21248:1207/194108.083:WARNING:t_skinfilemap.cpp(68)] SGRenderLog:CheckUpdate newMem.OpenMem Suc, szNewMem:Local\sgime_skin.v27.filemap.sogouime
-[1528:21248:1207/194108.084:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:1
-[1528:21248:1207/194108.084:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:27
-[13300:16848:1207/194203.610:WARNING:t_skinfilemap.cpp(68)] SGRenderLog:CheckUpdate newMem.OpenMem Suc, szNewMem:Local\sgime_skin.v28.filemap.sogouime
-[13300:16848:1207/194203.610:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:1
-[13300:16848:1207/194203.610:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:28
