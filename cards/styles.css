@@ -761,3 +761,10 @@ body[data-theme="light"] .slider::-webkit-slider-runnable-track,body[data-theme=
 .endless-name{font-size:clamp(.62rem,1.7vmin,.8rem);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .endless-meta{font-size:clamp(.56rem,1.5vmin,.7rem);color:var(--dim)}
 .pack-tile[data-pack="endless"] .pack-meta b{color:var(--gold2)}
+
+/* ---------- 玻璃：顶栏与开包/弹窗遮罩跟随「窗口背景」滑杆 ---------- */
+html.is-shell .topbar{background:rgba(var(--shell-rgb),var(--glass-alpha));backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
+html.is-shell .overlay-scrim,
+html.is-shell .modal-scrim{background:rgba(var(--shell-rgb),var(--glass-scrim,var(--glass-alpha)));backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
+html.is-shell .overlay-close,
+html.is-shell .modal-close{background:rgba(var(--shell-rgb),calc(var(--glass-scrim,var(--glass-alpha)) * .9))}

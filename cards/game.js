@@ -1015,7 +1015,7 @@
       if (raw && typeof raw.scale === 'number' && isFinite(raw.scale)) ui.scale = Math.min(1.5, Math.max(.85, raw.scale));
       else if (inShell()) ui.scale = 1.15;
       if (raw && typeof raw.theme === 'string') ui.theme = raw.theme;
-      if (raw && typeof raw.glass === 'number' && isFinite(raw.glass)) ui.glass = Math.min(1, Math.max(.35, raw.glass));
+      if (raw && typeof raw.glass === 'number' && isFinite(raw.glass)) ui.glass = Math.min(1, Math.max(.05, raw.glass));
     } catch (e) {}
   }
   function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) {} }
@@ -1027,6 +1027,7 @@
     document.documentElement.style.setProperty('--glass-alpha', String(ui.glass));
     // 霜面：越透明越亮一点，深色桌面上才看得出“透”
     document.documentElement.style.setProperty('--frost', ((1 - ui.glass) * 0.16).toFixed(3));
+  document.documentElement.style.setProperty('--glass-scrim', String(Math.min(1, Math.max(0, ui.glass))));
     var glassOut = document.getElementById('glassOut');
     if (glassOut) glassOut.textContent = alpha + '%';
     var glassRange = document.getElementById('glassRange');
@@ -1047,7 +1048,7 @@
     applyUI(); saveUI();
   }
   function setGlass(value) {
-    ui.glass = Math.min(1, Math.max(.35, Math.round(value * 100) / 100));
+    ui.glass = Math.min(1, Math.max(.05, Math.round(value * 100) / 100));
     applyUI(); saveUI();
   }
   function clampInk(value) {
