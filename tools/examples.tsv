@@ -542,3 +542,238 @@ mediterranean	2	They sailed across the Mediterranean in summer.	他们夏天横�
 mediterranean	3	Storms are common in the Mediterranean region.	地中海地区常有风暴。
 celsius	0	The thermometer shows twenty degrees Celsius.	温度计显示二十摄氏度。
 celsius	1	A body temperature of 37 Celsius is normal.	三十七摄氏度的体温是正常的。
+galaxy	0	Our galaxy contains billions of stars.	我们的星系包含数十亿颗恒星。
+cosmos	0	Astronomers study the cosmos.	天文学家研究宇宙。
+universe	0	The universe is still expanding.	宇宙仍在膨胀。
+universe	1	They believe the universe was created by God.	他们相信万物是上帝创造的。
+universe	2	He is known throughout the universe of science.	他在科学界这个世界里很有名。
+interstellar	0	Interstellar travel is still impossible.	星际旅行仍然不可能。
+terrestrial	0	Terrestrial planets have rocky surfaces.	地球的行星有岩石表面。
+terrestrial	1	Terrestrial animals live on land.	陆地的动物生活在陆上。
+celestial	0	The celestial bodies move in fixed paths.	天上的天体沿固定轨道运行。
+astronomy	0	He studied astronomy for years.	他研究天文学多年。
+astrology	0	She reads astrology columns every morning.	她每天早上看占星术专栏。
+astrology	1	Astrology is not a science.	占星学不是科学。
+astronaut	0	The astronaut floated outside the station.	宇航员飘在空间站外面。
+comet	0	The comet returns every seventy years.	这颗彗星每七十年回归一次。
+meteorite	0	A meteorite fell in the desert.	一块陨石落在沙漠里。
+crater	0	The crater was twenty metres wide.	这个坑有二十米宽。
+dust	0	Dust covered the road.	尘土覆盖着道路。
+dust	1	Dust had gathered on the old books.	旧书上积了灰尘。
+ash	0	The fire left only ash.	火只留下了灰烬。
+envelope	0	He sealed the letter in an envelope.	他把信封进信封里。
+chunk	0	He cut off a chunk of cheese.	他切下一厚块奶酪。
+spacecraft	0	The spacecraft entered orbit around Mars.	宇宙飞船进入火星轨道。
+spaceship	0	The spaceship carried three crew members.	宇宙飞船载着三名乘员。
+probe	0	The probe sent back pictures of the planet.	太空探测器传回了这颗行星的照片。
+probe	1	The police made a detailed probe into the case.	警方对这起案件做了详尽调查。
+module	0	The lunar module landed safely.	登月舱安全着陆。
+propulsion	0	The rocket uses chemical propulsion.	火箭使用化学推进力。
+pressure	0	The pressure inside the tank is high.	罐内压力很高。
+dynamics	0	He studies the dynamics of fluids.	他研究流体的动力学。
+dynamics	1	The dynamics of the group changed after she left.	她离开后团队的动态变了。
+motion	0	He made a motion with his hand to stop the car.	他做了个手势让车停下。
+motion	1	She motioned to me to sit down.	她示意我坐下。
+vent	0	Hot air escaped from the vent.	热空气从排气口逸出。
+vent	1	The factory vents steam into the air.	工厂向空中排放蒸汽。
+vent	2	He vented his anger on the dog.	他把怒气发泄在狗身上。
+tail	0	The tail of the comet glowed.	彗星的尾部发着光。
+curve	0	The graph shows a smooth curve.	图表上是一条平滑曲线。
+curve	1	The road follows a wide curve.	这条路沿着一条大弧线延伸。
+exploration	0	Space exploration costs a lot of money.	太空探索花费很多钱。
+expedition	0	The expedition set out for the pole.	远征队出发前往极点。
+expedition	1	He joined an expedition to the mountains.	他参加了去山区的探险。
+flyby	0	The flyby gave us clear images of the moon.	这次飞掠让我们得到了月球的清晰图像。
+observatory	0	The observatory stands on a hill.	天文台坐落在山上。
+telescope	0	He watched the stars through a telescope.	他用望远镜观察星星。
+spectacle	0	The eclipse was a wonderful spectacle.	日食是壮观的景象。
+spectacle	1	The fireworks were a real spectacle.	烟花真是一大奇观。
+orbit	0	The satellite moves in a circular orbit.	卫星沿圆形轨道运行。
+ecliptic	0	The planets move along the ecliptic.	行星沿黄道运行。
+diameter	0	The circle has a diameter of ten centimetres.	这个圆直径十厘米。
+radius	0	The radius of the circle is five metres.	这个圆的半径是五米。
+substance	0	Water is a substance made of hydrogen and oxygen.	水是由氢和氧组成的物质。
+substance	1	There is no substance in his argument.	他的论点没有实质内容。
+substance	2	The substance of the report is clear.	报告的要点很清楚。
+composition	0	Scientists studied the composition of the rock.	科学家研究了这块岩石的成分。
+composition	1	The composition of the team changed.	团队的构成变了。
+composition	2	The music teacher played her composition.	音乐老师弹奏了她的作品。
+composition	3	He is busy with the composition of a new symphony.	他正忙于一部新交响曲的创作。
+compound	0	The medicine is a compound of several drugs.	这种药是几种药物的混合物。
+compound	1	Water is a compound of hydrogen and oxygen.	水是氢和氧的化合物。
+compound	2	The problem is compound and complex.	这个问题是复合的、复杂的。
+fossil	0	The fossil was found in the cliff.	化石是在悬崖里发现的。
+sample	0	They took a sample of the rock.	他们取了一份岩石样品。
+sample	1	The doctor tested a blood sample.	医生检测了血样本。
+specimen	0	The lab received a specimen of the soil.	实验室收到了一份土壤样品。
+specimen	1	The museum keeps insect specimens.	博物馆保存着昆虫标本。
+particle	0	A particle of dust got into my eye.	一粒灰尘进了我眼睛。
+particle	1	The air is full of tiny particles.	空气中充满微小颗粒。
+particle	2	There is not a particle of truth in it.	里面没有一丁点真实性。
+molecule	0	A water molecule has two hydrogen atoms.	一个水分子有两个氢原子。
+atom	0	The atom has a nucleus and electrons.	原子有原子核和电子。
+ion	0	Salt breaks into ions in water.	盐在水中分解成离子。
+electron	0	An electron carries a negative charge.	电子带负电。
+quantum	0	Quantum physics describes very small particles.	量子物理描述极小的粒子。
+liquid	0	Water is a liquid at room temperature.	室温下水是液体。
+liquid	1	The medicine is in liquid form.	这种药是液体的。
+fluid	0	The patient must drink plenty of fluids.	病人必须多喝液体。
+fluid	1	The fluid flows slowly through the pipe.	流体缓慢流过管道。
+solid	0	Ice is a solid.	冰是固体。
+solid	1	The bridge is built on solid rock.	这座桥建在牢固的岩石上。
+synthesise	0	Plants synthesise sugar from sunlight.	植物通过阳光合成糖。
+synthesise	1	The report synthesises the findings of many studies.	报告综合了许多研究的发现。
+formation	0	The formation of ice takes hours.	结冰的形成需要几小时。
+method	0	This method is simple and safe.	这种方法简单又安全。
+spectrum	0	The prism splits light into a spectrum.	棱镜把光分成光谱。
+spectrum	1	The party covers a wide spectrum of opinion.	这个党涵盖了广泛的观点范围。
+dimension	0	Time is often called the fourth dimension.	时间常被称为第四维度。
+frequency	0	The radio station broadcasts at a high frequency.	这家电台以高频率播出。
+frequency	1	The frequency of storms has increased.	风暴的发生次数增加了。
+signal	0	The antenna picks up weak signals.	天线接收到微弱的信号。
+antenna	0	He fixed the antenna on the roof.	他在屋顶上装了天线。
+circuit	0	Water runs through a closed circuit.	水在闭合线路中循环。
+circuit	1	The circuit broke and the lights went out.	电路断了,灯灭了。
+circuit	2	The judge made a circuit of the courts.	法官巡回各法院。
+refraction	0	Refraction makes the straw look bent.	折射使吸管看起来变弯了。
+ultraviolet	0	Ultraviolet light can harm your skin.	紫外辐射会伤害皮肤。
+radioactive	0	The material is radioactive and dangerous.	这种材料有放射性,很危险。
+distinct	0	There is a distinct smell of smoke.	有明显的烟味。
+distinct	1	The two species are quite distinct.	这两个物种截然不同。
+discernible	0	There was no discernible difference.	没有可辨别的差别。
+discernible	1	The ship was barely discernible in the fog.	船在雾中几乎看不清。
+invisible	0	The gas is invisible.	这种气体是看不见的。
+collision	0	The collision damaged both cars.	碰撞事故损坏了两辆车。
+collision	1	There was a collision of interests.	存在利益冲突。
+squash	0	He squashed the box flat.	他把箱子压扁了。
+squash	1	They play squash every Tuesday.	他们每周二打壁球。
+fragment	0	Fragments of glass lay on the floor.	地板上是玻璃碎片。
+fragment	1	He read a fragment of the poem.	他读了这首诗的一个片段。
+fragment	2	The rock fragmented in the heat.	岩石在高温中碎裂。
+cataclysmic	0	The revolution was cataclysmic.	这场革命是剧变的。
+cataclysmic	1	The flood was a cataclysmic event.	这场洪水是灾难性的事件。
+overwhelming	0	The evidence was overwhelming.	证据是压倒性的。
+despair	0	He sank into despair after the loss.	失去之后他陷入绝望。
+desperate	0	She was desperate after the accident.	事故后她绝望极了。
+desperate	1	He was desperate for a drink.	他急需一杯水。
+hopeless	0	The situation seemed hopeless.	情况似乎无望。
+hopeless	1	He is a hopeless cook.	他是个极差的厨师。
+daily	0	He takes a daily walk after lunch.	他每天午饭后散步。
+daily	1	She reads the daily on the train.	她在火车上看日报。
+monthly	0	He pays a monthly rent.	他付每月的房租。
+monthly	1	The committee meets monthly.	委员会每月开一次会。
+monthly	2	The article appeared in a monthly.	这篇文章登在一份月刊上。
+quarterly	0	The company reports quarterly profits.	公司公布季度的利润。
+quarterly	1	The rent is paid quarterly.	房租按季度地支付。
+quarterly	2	He writes for a literary quarterly.	他为一家文学季刊撰稿。
+annual	0	The annual meeting is in May.	每年的会议在五月。
+annual	1	She earns an annual salary of 40,000.	她一年的薪水是四万。
+annual	2	The club publishes an annual.	俱乐部出版一份年报。
+yearly	0	The yearly check-up is free.	每年的体检是免费的。
+yearly	1	The yearly rainfall is low here.	这里一年的降雨量很低。
+yearly	2	The festival is held yearly.	这个节日每年地举办。
+anniversary	0	They celebrated their tenth anniversary.	他们庆祝了十周年纪念日。
+era	0	We live in an era of computers.	我们生活在计算机时代。
+era	1	The music of that era is still popular.	那个年代的乐曲仍然流行。
+era	2	The war marked a new era.	这场战争标志着一个新纪元。
+present	0	The present situation is difficult.	现在的形势很困难。
+present	1	He is not here at present.	他目前不在这里。
+present	2	She gave me a present for my birthday.	她送了我一件生日礼物。
+present	3	The gifts were piled with other presents.	礼物和其他赠送物堆在一起。
+contemporary	0	Contemporary art is on show here.	这里展出当代艺术。
+contemporary	1	Shakespeare and Marlowe were contemporary writers.	莎士比亚和马洛是同时代的作家。
+medieval	0	The town has a medieval castle.	这个镇有座中世纪的城堡。
+medieval	1	His views are rather medieval.	他的观点相当守旧。
+century	0	The bridge was built in the last century.	这座桥建于上个世纪。
+century	1	A century is a hundred years.	一个世纪是一百年。
+millennium	0	A millennium is a thousand years.	一千年就是一千年。
+millennium	1	The country changed greatly over the millennium.	这个国家在千年期里变化很大。
+millennium	2	The millennium was celebrated with fireworks.	人们放烟花庆祝千禧年。
+million	0	The city has two million people.	这座城市有两百万人。
+million	1	Millions of people watched the match.	数百万人观看了比赛。
+billion	0	The company is worth ten billion dollars.	这家公司值一百亿美元。
+billion	1	He has billions of reasons to worry.	他有大量担心的理由。
+dozen	0	Buy a dozen eggs.	买一打鸡蛋。
+dozen	1	There are twelve in a dozen.	一打有十二个。
+dozen	2	He brought a dozen friends along.	他带来了十来个朋友。
+dawn	0	We left at dawn.	我们黎明时出发。
+dawn	1	The discovery marked the dawn of a new age.	这一发现标志着一个新时代的开端。
+dawn	2	The sky reddened at dawn.	破晓时天空变红了。
+midday	0	The market closes at midday.	市场正午关门。
+midday	1	We stopped for lunch at midday.	我们中午停下来吃午饭。
+midnight	0	The clock struck midnight.	钟敲响了午夜。
+midnight	1	The work went on until midnight.	工作一直干到子夜。
+midnight	2	He woke at midnight.	他半夜醒来。
+overnight	0	They stayed overnight at the hotel.	他们在旅馆过了夜。
+overnight	1	The weather changed overnight.	天气突然变了。
+overnight	2	The town grew overnight.	小镇一夜之间发展起来。
+night	0	The night was cold and clear.	夜又冷又晴。
+night	1	Owls hunt at night.	猫头鹰夜间捕食。
+night	2	We arrived on Sunday night.	我们星期天晚上到。
+night	3	They went to the theatre for the night show.	他们去看夜场。
+modern	0	Modern buildings line the street.	街上排列着现代建筑。
+modern	1	The modern age began with steam power.	近代始于蒸汽动力。
+recent	0	The recent rains flooded the roads.	最近的降雨淹了道路。
+up-to-date	0	The list is up-to-date.	这份名单直到目前是最新的。
+up-to-date	1	She wears up-to-date clothes.	她穿时新的衣服。
+first	0	He was the first to arrive.	他是第一个到的。
+first	1	At first I did not believe it.	最初我不相信。
+secondly	0	Secondly, the cost is too high.	第二,成本太高。
+secondly	1	Firstly it is cheap, secondly it is safe.	首先它便宜,其次它安全。
+finally	0	Finally, I want to thank you all.	最后,我要感谢大家。
+finally	1	The train finally arrived.	火车终于到了。
+finally	2	His answer finally settled the matter.	他的回答决定性地解决了此事。
+finish	0	I will finish the report tonight.	我今晚完成报告。
+finish	1	The meeting finished at five.	会议五点结束。
+finish	2	The story has a happy finish.	这个故事有个幸福的结尾。
+finish	3	The finish of the race was close.	比赛的最后部分很接近。
+immediately	0	Call the doctor immediately.	立即叫医生。
+immediately	1	The house is immediately behind the church.	房子就在教堂后面。
+instant	0	He came back in an instant.	他瞬间就回来了。
+instant	1	The medicine gave instant relief.	这药立即缓解了疼痛。
+moment	0	Wait a moment, please.	请稍等片刻。
+moment	1	At that moment the phone rang.	就在那个时刻电话响了。
+minute	0	It is five minutes past three.	现在是三点过五分。
+minute	1	The film lasts ninety minutes.	电影长九十分钟。
+minute	2	He will be back in a minute.	他一会儿就回来。
+minute	3	The differences are minute.	差别很细微。
+prior	0	You need prior permission.	你需要先获批准。
+prior	1	He mentioned it in a prior letter.	他在前的一封信里提过。
+former	0	She met her former teacher.	她遇到了以前的老师。
+former	1	Of the two, the former is better.	两者之中前者的更好。
+former	2	He chose the former.	他选择了前者。
+preceding	0	See the preceding chapter.	见在前的章节。
+preceding	1	The weather improved on the preceding day.	在先的一天天气好转了。
+precedent	0	The court followed an earlier precedent.	法院遵循了先例。
+precedent	1	It is a precedent to arrive early.	早到是常规。
+foremost	0	He sat in the foremost row.	他坐在最前一排。
+foremost	1	She is the foremost expert on the subject.	她是这个领域最重要的专家。
+opening	0	The opening speech lasted an hour.	开始的演讲持续了一小时。
+opening	1	The opening of the shop was delayed.	商店的开始营业推迟了。
+opening	2	The novel has a strong opening.	这部小说的开端很有力。
+initially	0	Initially, nobody believed him.	最初没人相信他。
+intermediate	0	This is an intermediate level course.	这是一门中间水平的课程。
+midst	0	They camped in the midst of the forest.	他们在森林中部扎营。
+midst	1	A stranger stood in our midst.	一个陌生人站在我们中间。
+meantime	0	In the meantime, keep the door locked.	其间请把门锁好。
+meantime	1	You cook; meantime I will set the table.	你做饭,同时我摆桌子。
+meantime	2	For the meantime, we stay here.	眼下我们就待在这里。
+meantime	3	The office is closed for the meantime.	办公室暂时关闭。
+meanwhile	0	Meanwhile, the rain continued.	同时,雨还在下。
+meanwhile	1	Meanwhile he had finished the work.	其间他已经完成了工作。
+simultaneous	0	The two events were simultaneous.	这两个事件是同时发生的。
+ongoing	0	The project is ongoing.	这个项目是进行中的。
+ongoing	1	There is an ongoing problem with the roof.	屋顶有个继续存在的问题。
+everlasting	0	They promised everlasting love.	他们许诺永恒的爱。
+permanent	0	He got a permanent job.	他得到一份永久的工作。
+punctual	0	The train is punctual to the minute.	这趟火车准点准时。
+punctual	1	He is always punctual for meetings.	他开会总是守时。
+duration	0	The duration of the flight is six hours.	飞行持续时间是六小时。
+duration	1	He slept during the whole duration.	整个期间他都在睡。
+consecutive	0	It rained for five consecutive days.	连续不断地下了五天雨。
+periodically	0	The machine is checked periodically.	机器周期性地被检查。
+periodically	1	He visits his parents periodically.	他定期地看望父母。
+imminent	0	The storm is imminent.	暴风雨即将发生。
+imminent	1	The danger was imminent.	危险逼近了。
+incidentally	0	Incidentally, I found your key.	偶然地,我找到了你的钥匙。
+incidentally	1	Incidentally, where did you buy that hat?	顺便提一句,那顶帽子在哪买的?
