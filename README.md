@@ -15,12 +15,13 @@
 **桌面小窗（推荐）**：双击 `词灵图鉴.exe` —— **单文件、绿色版**，卡面、图标、听力音频
 全部内联在这个 exe 里，放到任何目录（桌面、U 盘）双击就能玩，不需要旁边的 `cards/` 文件夹，
 也不需要装 Node.js 或 WebView2 SDK（Windows 10/11 自带的 WebView2 Runtime 即可）。
+**exe 只是一个壳**：界面就是网页版本体，窗口手动拉宽拉窄，内容连续缩放适配。
 
-窗口透明、无边框，拖顶栏移动，拖边框改大小，内容跟着窗口连续缩放；
-双击顶栏 / `F11` / `Alt+Enter` 最大化；`Aa` 里可调字号（85–150%）、三套皮肤，以及**窗口背景不透明度 5%–100%**（只让窗口底色透出桌面，卡片、按钮、弹窗面板始终不透明）。
+窗口透明、无边框，拖顶栏移动，拖边框改大小；双击顶栏 / `F11` / `Alt+Enter` 最大化；
+`Aa` 里可调字号（85–150%）、三套皮肤，以及**窗口背景不透明度 5%–100%**（只让窗口底色透出桌面，卡片、按钮、弹窗面板始终不透明）。
 任务栏与窗口图标是「金色古典卡牌 + 金色眼睛」徽标（`cards/mark.svg` 与 `tools/raster-icon.ps1` 同一套坐标，后者栅格化 7 档 PNG，`tools/build-ico.js` 打成 ICO，`tools/logo-sheet.ps1` 出对比样张）。
 
-**网页版**：需要 Node.js。
+**网页版**：需要 Node.js。透明度与自定义键位是 exe 专属能力（浏览器无边框/全局热键都做不到，也避免键位注入风险），网页版不显示这两项。
 
 ```bash
 node tools/serve-cards.js        # 默认 http://127.0.0.1:38888/
@@ -34,24 +35,36 @@ node tools/serve-cards.js        # 默认 http://127.0.0.1:38888/
 | 精选包 | 5 | 220 墨滴 | LV.1 |
 | 星光包 | 10 | 600 墨滴 / 星光券 | LV.12 |
 
-- 稀有度：**N** 常见 / **R** 稀有 / **SR** 超稀有 / **SSR** 极稀有 / **UR** 至臻。
-  主题包 N 56% / R 30% / SR 11% / SSR 3%；星光包 R 45% / SR 39% / SSR 15% / **UR 1%**。
+- 稀有度：**N** 常见 / **R** 稀有 / **SR** 超稀有 / **SSR** 极稀有 / **UR** 至臻（炫彩）。
+- **稀有度按词义的正负向重新排过**：越积极、越正面的词越高档（`honor` `triumph` `joy` 在 UR 顶，`pain` `dread` `failure` 在 N 底），
+  全库五档各 734–735 张；**每个卡包至少一张 UR**。
 - 保底：10 抽必出 SR，70 抽必出 SSR。
 - 重复卡自动熔炼成墨滴，同时提升该词熟练度（最高 5 星）。
 - 开包是一张一张看的：点卡片或按空格进下一张，SR 以上进场自带光晕粒子；
   一个词有多个义项时，一张卡只占一屏，滚轮 / ←→ / 滑动翻同一词的其它义项。
+- 抽卡按钮从左到右是**上一张 · 全开 · 下一张**（无尽模式是**结束 · 上一张 · 下一张**），同一档普通按钮样式。
 
 ![开包](docs/screenshots/game-reveal.png)
 ![收获](docs/screenshots/game-summary.png)
 
 ### 无尽模式
-- 无尽模式就是「一串到底」：没有轮次、没有收获页，抽完一批自动接着往下抽（左上角只显示「无尽 · 第几张 / 共几张」），按钮只有「上一张 / 下一张 / 结束」。
+- 无尽模式就是「一串到底」：没有轮次、没有收获页，抽完一批自动接着往下抽（左上角只显示「无尽 · 第几张 / 共几张」），按钮只有「结束 / 上一张 / 下一张」。
 
 - 首页第一个格子（或按 `E`）进入，**24 个卡包随便挑**：22 个主题包 + 精选 + 星光，忽略等级锁。
 - 不花墨滴、不花开包券，也**不计经验、不算成就、不涨开包次数**；抽到的卡照常进图鉴，
   重复卡不返墨滴，只说一句「熔炼」。
-- 收获页三个按钮：**再来一包（免费）**、**换一个卡包**、**收进图鉴**。
 - 适合先摸清 22 个主题长什么样，再决定把墨滴花在哪。
+
+## 挑战（证明你掌握了）
+
+首页 `挑战` 与 首页 / 图鉴 / 成就 同级。选一个卡包激活，就把这个包里的词**从头到尾过一遍**：
+
+- 题型：给英文单词，选它的中文义项（选项是该词全部义项 + 同主题干扰义），连对 **3 次**算掌握。
+- 答错清零，继续答到连对为止；掌握过的词不再出题（剩余数 = 总数 − 已掌握）。
+- 掌握一个词，图鉴里对应卡牌四周亮起**金色光晕**；顶部显示总进度与激活包进度。
+- 全部掌握即通关该包，可以换包继续。
+- 设计分工很明确：抽卡负责「开心 + 粗看词义与画面」，挑战负责「证明我记住了」的成就感。
+- 存档里只记掌握的卡 id（`cards/game.js` 的 `chalPassed`），服务端不存任何进度。
 
 ## 一义一卡
 
@@ -60,7 +73,8 @@ node tools/serve-cards.js        # 默认 http://127.0.0.1:38888/
 - 卡面只写这一张卡的义项，图就是它的象形解释（`guarantee` 🤝、`deteriorate` 📉、`mitigate` 🧊）
 - 卡面文字会自己让位：卡小或字号调大时，插画先压到 55%，还不够就按 5% 步进缩字号（最低 50%），
   再藏起音标，最后才三行截断加省略号 —— 优先把字显示完整
-- 详情弹窗里可以左右切换义项，图与释义一起换
+- 中文释义居中；可在设置里打开**卡面例句**（小一号字，跟着当前义项换）
+- 详情弹窗里可以左右切换义项，图、释义、例句一起换
 - 图鉴里一个词一格，用首个义项的图，角上标「N 义」
 
 ![义项切换](docs/screenshots/game-senses.png)
@@ -78,10 +92,37 @@ node tools/serve-cards.js        # 默认 http://127.0.0.1:38888/
 ![图鉴](docs/screenshots/game-binder.png)
 ![成就](docs/screenshots/game-trophy.png)
 
-## 放到公网 / 存档
+### 插画重绘工作流（图必须等于义项）
+
+几千张卡面靠机器批量、靠人把关。工具链：
+
+```bash
+node tools/art-sheet.js 0        # 生成一个主题的待画清单 tools/art/sheet-00.tsv
+node tools/art-sheet.js all      # 22 个主题全出（每行：卡 id / 主题 / 词 / 义项号 / 义项中文 / 现图标 / 英文注解 / 百科定义）
+node tools/baike.js 封建主义     # 查百科（百度百科 abstract → wapbaike → Bing），带缓存与限速
+```
+
+- 填好的行写进 `tools/senses-override.tsv`（`word ⇥ 义项号 ⇥ 义项中文 ⇥ emoji ⇥ 场景叙事`），
+  由 `tools/build-senses.js` 应用（会报漂移/无法映射），再 `tools/build-icons.js` 把新 emoji 补进 sprite。
+- 抽象词先查百科拿定义，再决定画什么：`feudalism` → 封建主义（领主—封臣—采邑）与封建制度（层层分封）各画一张，而不是同一张图糊两遍。
+- `tools/audit/` 是审校留档：每 1000 行一份 BAD 清单（词 + 释义 + 现图标 → 建议图标 + 理由）。
+
+### 例句：一义一句
+
+`tools/examples.tsv`（`word ⇥ 义项号 ⇥ 英文 ⇥ 中文`）由 `tools/build-examples.js` 校验后生成
+`cards/examples.js`：句子必须真的用到这个词、义项号不越界、长度与中文都要合规。
+一个词有几个意思就写几个不同场景的句子（`claw` 5/7 是「抓绳子」，6/7 是「猫抓沙发」），
+不做一词一句套所有义项。
+
+![例句](docs/screenshots/game-example.png)
+
+## 放到公网 / 存档 / 安全
 
 - `node tools/serve-cards.js` 默认监听 `0.0.0.0:38888`，局域网可直接访问；公网需放行防火墙 + 安全组/端口映射，详见 `cards/README.md`。
 - 存档只在用户浏览器 `localStorage`，服务器不存进度；跨设备用设置里的「存档码」导入导出。
+- 公网硬化已做：CSP（`default-src 'self'`，禁 object/base/form-action，`img/media` 只放 self/data/blob）、
+  `referrer no-referrer`、存档解码上限 512 KB、存档字段白名单（成就 id 按 `ACH` 表校验、未知卡 id 丢弃）、
+  存档码走 `decodeURIComponent + atob + UTF-8` 且异常全部吞掉 —— 坏存档不炸页面，也不写脏数据。
 
 ## 桌面壳
 
@@ -91,14 +132,14 @@ node tools/serve-cards.js        # 默认 http://127.0.0.1:38888/
 - 顶栏放不下时自动让位：先收起「词灵图鉴」四个字只留金色徽标，再窄就收起墨滴与开包券，最窄时连 LV 标识一起收起 —— 任何宽度都不会出现文字被裁掉一半的穿模
 - 透明 / 无边框 / 白板阴影关掉，靠 DirectComposition 合成
 - 顶栏拖拽、`– □ ×` 三键、置顶、窗口位置尺寸记忆；开包 / 卡片详情 / 设置这些全屏层打开时，
-  状态栏那一截会留在外面（弹层从状态栏下沿开始），照样能拖；也可以按住 `Alt` 用左键在任意位置拖（不打断卡片点击与横滑）
+  弹层顶部有一条抓手，照样能拖；也可以按住 `Alt` 用左键在任意位置拖（不打断卡片点击与横滑）
 - 8 个全局热键（窗口失焦也生效）：`Ctrl+Alt+W` 抽卡、`B` 图鉴、`T` 成就、
   `H` 首页、`=` / `-` 字号、`K` 换肤、`P` 置顶
 - 滚动条跟着皮肤走：细、无轨道底、圆角滑块，夜馆金 / 雪白钢蓝 / 米纸赭石，hover 变亮。
-- 页面内 `Aa` 设置：字号 85%–150%、三套皮肤（夜馆 / 雪白 / 米纸）、
-- 窗口背景透明度：5%–100%（默认 86%），滑杆实时生效并记住；只有窗口底色透明，卡片纸面、按钮、弹窗面板保持不透明；**顶栏、开包遮罩、弹窗遮罩也跟随同一滑杆**（拉到底 5% 时几乎全透，能看清桌面）。滑杆的金色进度条按 5–100 区间映射，和拇指永远对齐。越透明会带一点点**霜面提亮**（`--frost`），深色桌面上才看得出玻璃感。网页版里这一项不生效。
+- 页面内 `Aa` 设置：字号 85%–150%、三套皮肤；**键位自定义**（点一下按钮再按键，支持方向键与组合键；网页版不显示）
+- 窗口背景透明度：5%–100%（默认 86%），滑杆实时生效并记住；只有窗口底色透明，卡片纸面、按钮、弹窗面板保持不透明；
+  顶栏、开包遮罩、弹窗遮罩也跟随同一滑杆。越透明会带一点点**霜面提亮**（`--frost`），深色桌面上才看得出玻璃感。网页版里这一项不生效。
 - 墨滴数量可在设置里直接改（0–99999），旁边有 `+100` / `+1000` / `归零`；改完立刻写进存档，只改货币、不会替你解锁没抽到的卡。
-  12 个按钮各自自定义键位（含方向键、组合键）
 
 ```bash
 cd float-rs
@@ -124,9 +165,9 @@ node ../tools/build-ico.js            # 由 cards/icons/mark-*.png 重打 ICO
 ## 目录
 
 ```
-cards/        游戏本体（index.html / game.js / art.js / data.js / senses.js / icons.js / mark.svg）
+cards/        游戏本体（index.html / game.js / art.js / data.js / senses.js / examples.js / icons.js / mark.svg）
 float-rs/     透明桌面壳（Rust + wry + DirectComposition；src/assets.rs 是内联资源清单）
-tools/        数据管线：词库→卡片、义项拆分、图标映射与审计、内联打包、图标栅格化、静态服务器
+tools/        数据管线：词库→卡片、义项拆分、图标映射与审计、例句、百科查询、插画工作表、内联打包、图标栅格化、静态服务器
 ielts/        词库与听力音频（数据源；运行时不需要，已内联进 exe）
 docs/         截图
 词灵图鉴.exe  预编译的游戏壳 —— 单文件，双击即玩
@@ -139,8 +180,10 @@ docs/         截图
 
 ```bash
 node tools/build-cards-data.js   # 词库 → cards/data.js（稀有度、主题、例句、音标）
-node tools/build-senses.js       # 拆分义项 → cards/senses.js
-node tools/build-icons.js        # 图标词表 → cards/icons.js（会从 unpkg 拉 OpenMoji SVG）
+node tools/build-senses.js       # 拆分义项 → cards/senses.js（应用 senses-override.tsv）
+node tools/build-examples.js     # 例句表 → cards/examples.js
+node tools/build-icons.js        # 图标词表 → cards/icons.js（从 unpkg 拉 OpenMoji SVG）
+node tools/art-sheet.js all      # 出插画工作表 tools/art/sheet-*.tsv
 ```
 
 图标词表在 `tools/icons/*.tsv`（逐词）与 `tools/senses.tsv`（逐义项），
@@ -150,14 +193,14 @@ node tools/build-icons.js        # 图标词表 → cards/icons.js（会从 unpk
 
 - 图标来自 [OpenMoji](https://openmoji.org/)（CC BY-SA 4.0），黑白线描版。
 - 词库、例句、听力音频仅用于个人学习，请勿再分发。
-- 桌面壳和网页版各存各的进度（不同 origin 的 localStorage 不共享）。
+- 桌面壳和网页版各存各的进度（不同 origin 的 localStorage 不共享）；exe 额外有一条「浏览器存档同源」说明，见设置页。
 
 ## 分发：用户下载后怎么不被 SmartScreen 拦
 
 打包好的压缩包在 `release/wordcodex-<版本>-win64.zip`（内含 exe、`使用说明.txt`、`SHA256.txt`），重新打包：
 
 ```powershell
-powershell -NoProfile -File tools/make-release.ps1 -Version 2026.12.07
+powershell -NoProfile -File tools/make-release.ps1 -Version 2026.12.08
 ```
 
 **根因**：exe 没有代码签名证书，从网上下载后会带上「来自 Internet」标记（MOTW），Windows Defender SmartScreen 就弹「Windows 已保护你的电脑」。这不是误报病毒，是「未知发布者」策略。
