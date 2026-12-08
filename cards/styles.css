@@ -293,7 +293,7 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
 .reveal.solo .rcard{
   flex:0 0 auto;max-width:none;margin:0;scroll-snap-align:start;
   /* 一屏放几张由 JS 算好的 --n 决定：义项多到放不下时保持最小可读宽度，改成横向逐张翻 */
-  width:min(clamp(200px,calc((100cqw - (var(--n,1) - 1) * 12px) / var(--n,1)),320px),calc((100vh - 258px) * .682));
+  width:min(clamp(200px,calc((100cqw - (var(--n,1) - 1) * 12px) / var(--n,1)),320px),calc((100vh - 258px) * .6552));
   animation:cardDeal .46s cubic-bezier(.2,.9,.3,1) both;
 }
 .solo-rail.paged{scroll-snap-type:x mandatory}
@@ -345,7 +345,7 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
 .sum-mean{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sum-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-align:right;color:var(--faint)}
 .sum-tag.new{color:var(--gold2)}
-.rcard{width:100%;max-width:230px;aspect-ratio:300/440;cursor:pointer;position:relative;container-type:inline-size}
+.rcard{width:100%;max-width:230px;aspect-ratio:57/87;cursor:pointer;position:relative;container-type:inline-size}
 .rcard-inner{position:relative;width:100%;height:100%}
 .rcard-face{position:absolute;inset:0;border-radius:8px;overflow:hidden;box-shadow:0 22px 46px -20px rgba(0,0,0,.9)}
 .rcard-front{background:var(--paper);display:flex;flex-direction:column}
@@ -547,7 +547,7 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
   .pack-big{width:clamp(150px,42vh,220px)}
   .pack-hint{font-size:.68rem;margin-top:16px}
   .reveal-head{font-size:1rem;margin-bottom:10px;min-height:22px}
-  .reveal.solo .rcard{width:min(clamp(176px,74vw,300px),calc((100vh - 292px) * .682))}
+  .reveal.solo .rcard{width:min(clamp(176px,74vw,300px),calc((100vh - 292px) * .6552))}
   .solo-tip{font-size:.74rem;letter-spacing:.1em;margin-top:6px}
   .solo-bar{font-size:.68rem;gap:8px}
   .overlay-actions{gap:8px;margin-top:16px}
@@ -721,7 +721,7 @@ body.is-locked{overflow:hidden}
   .reveal-head{font-size:0.875rem;margin-bottom:6px}
   .solo-tip{display:none}
   .solo-bar{min-height:16px;font-size:0.6563rem}
-  .reveal.solo .rcard{width:min(clamp(112px,calc((100vw - 16px - (var(--n,1) - 1) * 8px) / var(--n,1)),300px),calc((100vh - 168px) * 0.682))}
+  .reveal.solo .rcard{width:min(clamp(112px,calc((100vw - 16px - (var(--n,1) - 1) * 8px) / var(--n,1)),300px),calc((100vh - 168px) * 0.6552))}
   .overlay-actions{margin-top:12px;gap:8px}
   .overlay-actions .btn{padding:8px 13px;font-size:0.6875rem}
   /* 矮窗口下收获清单也要一屏放得下 */

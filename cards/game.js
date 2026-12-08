@@ -845,14 +845,14 @@
     // 这时宁可不改尺寸，等回到前台由 refitSolo() 重算，避免把卡缩成 135px 定格。
     if (!body || document.hidden || body.clientHeight < 120 || body.clientWidth < 120) return;
     /* 预算：body 可用高 - 卡面之外的一切（标题/提示/圆点/底栏/内边距）= 卡面能占的高，
-       卡宽 = 高 × 300/440。body 不滚动，漏算一项就会把底栏顶出浮层。 */
+       卡宽 = 高 × 57/87（标准扑克牌 57×87mm）。body 不滚动，漏算一项就会把底栏顶出浮层。 */
     var availW = (body.clientWidth || 260) - 12;
     var railH = rail.getBoundingClientRect().height || 0;
     /* 首帧 rail 可能还没量出高度，这时按 0 算，宁可先用满高度再让下一轮收敛 */
     var extraH = railH > 10 ? Math.max(0, body.scrollHeight - railH) : 0;
     var budget = (body.clientHeight || 420) - extraH;
     var cap = cardWidthCap();
-    var w = Math.min(availW, budget * 300 / 440, cap);
+    var w = Math.min(availW, budget * 57 / 87, cap);
     if (w < 140) w = Math.min(140, availW);
     rail.style.setProperty('--cardw', Math.round(w) + 'px');
     /* 二分找最大可行宽：卡宽只受高度约束，直接搜「能塞进 body 的最大宽」。
