@@ -18,3 +18,527 @@ toss	0	He tossed the keys onto the table and left.	他把钥匙扔到桌上就�
 toss	1	The player tossed the ball high into the air.	球员把球高高抛向空中。
 toss	2	They tossed a coin to decide who would go first.	他们掷硬币决定谁先上。
 toss	3	The small boat tossed about in the rough sea.	小船在汹涌的海面上颠簸。
+atmosphere	0	The atmosphere protects the earth from harmful radiation.	大气层保护地球免受有害辐射。
+atmosphere	1	The cafe has a relaxed atmosphere.	这家咖啡馆的氛围很轻松。
+hydrosphere	0	The hydrosphere includes all the water on Earth.	水圈包括地球上所有的水。
+hydrosphere	1	Water vapour in the air is part of the hydrosphere.	空气中的水汽是水圈的一部分。
+crust	0	Earthquakes happen when the earth's crust moves.	地壳运动时就会发生地震。
+crust	1	A thick crust of ice covered the lake.	湖面上盖着厚厚的一层冰壳。
+mantle	0	Heat from the mantle drives the movement of continents.	地幔的热量推动大陆运动。
+mantle	1	He threw a woollen mantle over his shoulders before going out.	出门前他把一件羊毛斗篷披在肩上。
+mantle	2	The king's mantle was lined with white fur.	国王的披风衬着白色毛皮。
+mantle	3	A mantle of snow covered the fields.	一层白雪覆盖了田野。
+horizon	0	The sun sank below the horizon.	太阳沉到地平线以下。
+horizon	1	Travel broadens your horizons.	旅行能开阔眼界。
+horizon	2	Reading widely gives you a wider horizon.	博览群书能增长见识。
+altitude	0	The village lies at an altitude of 2,000 metres.	这个村庄位于海拔两千米处。
+altitude	1	The plane climbed to a high altitude.	飞机爬升到很高的高度。
+calamity	0	The flood was a calamity for the whole village.	这场洪水对全村来说是一场灾难。
+calamity	1	Losing the key on the last day was a small calamity.	最后一天把钥匙弄丢,真是件倒霉事。
+endanger	0	Pollution endangers the fish in the river.	污染使河里的鱼遭受危险。
+endanger	1	Reckless driving endangers other people's lives.	鲁莽驾驶危及他人的生命。
+jeopardise	0	Cutting the budget could jeopardise the project.	削减预算可能危害这个项目。
+jeopardise	1	He jeopardised his career by lying.	他因撒谎而危及自己的事业。
+destructive	0	The storm was destructive to coastal towns.	这场风暴对沿海城镇具有破坏性。
+destructive	1	Rumours can be destructive to a team's trust.	流言对团队信任是有害的。
+greenhouse	0	Tomatoes grow well in a greenhouse.	西红柿在温室里长得很好。
+greenhouse	1	In winter the old couple sit in the greenhouse to keep warm.	冬天老夫妇坐在暖房里取暖。
+magnet	0	The magnet picked up all the pins.	磁铁把大头针都吸了起来。
+magnet	1	The iron filings stuck to the magnet.	铁屑粘在吸铁石上。
+ore	0	The ore is crushed and heated to extract the metal.	矿石被粉碎加热以提炼金属。
+ore	1	The mine produces thousands of tons of ore a year.	这座矿每年产出数千吨矿石。
+mineral	0	Quartz is a common mineral.	石英是一种常见的矿物。
+mineral	1	Vegetables are rich in vitamins and minerals.	蔬菜富含维生素和矿物质。
+mineral	2	He worked at a mineral mine for twenty years.	他在一座矿场工作了二十年。
+gust	0	A gust of wind blew my hat off.	一阵狂风把我的帽子吹掉了。
+gust	1	A gust of laughter swept the room.	一阵笑声传遍全场。
+breeze	1	A light breeze stirred the curtains.	一阵和风轻轻吹动窗帘。
+monsoon	0	The monsoon brings heavy rain to the region.	季风给这一地区带来大雨。
+monsoon	1	Farmers wait for the monsoon before planting rice.	农民等雨季到来才插秧。
+hurricane	0	The hurricane destroyed hundreds of homes.	飓风摧毁了数百座房屋。
+hurricane	1	The sailors were caught in a violent hurricane at sea.	水手们在海上遭遇了猛烈的暴风。
+erupt	0	The crowd erupted in cheers.	人群爆发出一片欢呼。
+erupt	1	The volcano erupted after years of silence.	火山在多年沉寂后喷发了。
+erupt	2	A rash erupted on his arms.	他手臂上突然起了疹子。
+thermodynamic	0	Thermodynamic processes govern how heat moves.	热力过程决定热如何传递。
+thermodynamic	1	He studied thermodynamic laws in physics class.	他在物理课上学习热力学定律。
+smog	0	Smog hung over the city in winter.	冬天烟雾笼罩着城市。
+smog	1	School was closed because of heavy smog.	由于严重雾霾,学校停课了。
+fume	0	Fumes from the factory filled the air.	工厂排出的烟充满了空气。
+fume	1	The tank leaked a poisonous fume.	罐子漏出了一股有毒气体。
+fume	2	He fumed silently at the delay.	他因延误而暗自发怒。
+fume	3	She was in a fume after the meeting.	会后她怒气冲冲。
+mist	0	Morning mist covered the valley.	晨雾笼罩着山谷。
+mist	1	Mist formed on the cold window.	冷窗上凝起了水汽。
+mist	2	A mist of tears blurred her eyes.	泪雾模糊了她的视线。
+drought	0	The drought lasted for six months.	干旱持续了六个月。
+drought	1	The drought ruined the harvest.	旱灾毁掉了收成。
+torrent	0	The torrent swept the bridge away.	激流冲走了桥。
+torrent	1	A torrent of rain poured down.	大雨如洪流般倾泻而下。
+seismic	0	The area is prone to seismic activity.	这个地区容易发生地震活动。
+seismic	1	Seismic waves were recorded across the country.	全国都记录到了地震波。
+landscape	0	The landscape here is wild and beautiful.	这里的风景荒凉而美丽。
+landscape	1	Glaciers shaped the landscape of this valley.	冰川塑造了这个山谷的地貌。
+landscape	2	They landscaped the garden with trees and ponds.	他们用树木和池塘对花园进行了景观美化。
+continent	0	Africa is the second largest continent.	非洲是第二大的大陆。
+continent	1	The company has offices on every continent.	这家公司在每个洲都有办事处。
+cave	0	Bats live in the cave.	蝙蝠住在洞穴里。
+cave	1	The children hid in a cave on the hill.	孩子们躲在山上的山洞里。
+cliff	0	The path runs along the cliff.	小路沿着悬崖延伸。
+cliff	1	Seabirds nest on the cliff face.	海鸟在峭壁上筑巢。
+glacier	0	The glacier is melting faster each year.	冰川每年融化得更快。
+glacier	1	Ancient glaciers carved this valley.	古老的冰河切出了这个山谷。
+swamp	0	The swamp is full of frogs and insects.	沼泽里满是青蛙和昆虫。
+swamp	1	Many birds feed in the coastal swamp.	许多鸟在沿海湿地觅食。
+plain	0	Cattle graze on the wide plain.	牛群在广阔的平原上吃草。
+plain	1	She wore a plain white dress.	她穿着一件简朴的白裙子。
+plain	2	I made it plain that I disagreed.	我明确表示我不同意。
+oasis	0	The travellers rested at an oasis.	旅人在一处绿洲歇脚。
+oasis	1	The library was an oasis of calm.	图书馆是一片宁静的宜人之地。
+globe	0	The lamp is a glass globe.	这盏灯是一个玻璃球体。
+globe	1	He found the country on the globe.	他在地球仪上找到了这个国家。
+arctic	0	Arctic winds chilled the air.	北极的寒风使空气变冷。
+arctic	1	Bring a coat; it's arctic outside.	带件外套,外面冷极了。
+arctic	2	Few plants grow in the arctic.	北极地区几乎没有植物生长。
+arctic	3	Polar bears live in the Arctic.	北极熊生活在北极。
+pole	0	He pushed the boat along with a pole.	他用竿把船撑向前。
+pole	1	Flags hung from a metal pole.	旗子挂在金属杆上。
+polar	0	Polar ice is shrinking.	极地的冰正在减少。
+polar	1	Trees cannot grow in polar regions.	树木无法在近极地地区生长。
+polar	2	The two views are polar opposites.	这两种观点完全对立。
+axis	0	The wheel turns on its axis.	轮子绕轴转动。
+axis	1	Draw a line along the axis of the cylinder.	沿圆柱的轴线画一条线。
+deteriorate	0	His health deteriorated quickly.	他的健康迅速恶化。
+deteriorate	1	The weather deteriorated by evening.	到傍晚天气变坏了。
+aggravate	0	Scratching will aggravate the itch.	抓挠会加重瘙痒。
+aggravate	1	The drought aggravated the food shortage.	干旱加剧了粮食短缺。
+aggravate	2	The new tax aggravated the situation.	新税使形势恶化。
+degrade	0	Plastic takes centuries to degrade.	塑料要几百年才能降解。
+degrade	1	Such work was thought to degrade a gentleman.	这种工作被认为会降低绅士的身份。
+degrade	2	Pollution degrades water quality.	污染使水质恶化。
+degrade	3	Long isolation degraded the animal's instincts.	长期隔离使这只动物的本能退化了。
+upgrade	0	We upgraded our computers last month.	我们上个月升级了电脑。
+upgrade	1	The hotel upgraded our room for free.	酒店免费为我们提高了房间档次。
+upgrade	2	The city upgraded its bus service.	这座城市改善了公交服务。
+erode	0	Waves erode the cliffs.	海浪侵蚀着悬崖。
+erode	1	Acid rain erodes stone statues.	酸雨腐蚀石像。
+pacific	0	His pacific manner calmed the crowd.	他平静的态度让众人安静下来。
+pacific	1	They settled the dispute in a pacific way.	他们以平和的方式解决了争端。
+pacific	2	Pacific islands face rising seas.	太平洋的岛屿面临海平面上升。
+pacific	3	The ship crossed the Pacific in ten days.	这艘船用十天横渡太平洋。
+ocean	0	The ocean covers most of the planet.	海洋覆盖了地球的大部分。
+ocean	1	Which ocean lies east of Africa?	非洲以东是哪个洋?
+shower	0	A shower of stones fell from the cliff.	一阵石块从悬崖上落下。
+shower	1	We got caught in a shower on the way home.	回家路上我们遇上一阵雨。
+shower	2	He takes a shower every morning.	他每天早上洗淋浴。
+temperature	0	The temperature dropped below zero last night.	昨晩气温降到零度以下。
+temperature	1	The nurse took the patient's temperature.	护士给病人量了体温。
+temperature	2	Store the medicine at room temperature.	把药存放在室温下。
+forecast	0	Their forecast of higher prices proved right.	他们对涨价的预测被证明是对的。
+forecast	1	The weather forecast says it will rain.	天气预报说会下雨。
+forecast	2	No one believed his forecast about the election.	没人相信他对选举的预言。
+peak	0	Snow covers the peak all year.	山峰终年积雪。
+peak	1	Traffic reaches its peak at six.	六点钟交通达到顶点。
+peak	2	Prices peaked in December.	价格在十二月达到最大值。
+mount	0	Pressure mounted on the government.	对政府的压力渐渐增加。
+mount	1	He mounted the stairs slowly.	他慢慢爬上楼梯。
+mount	2	They mounted the platform to speak.	他们登上讲台发言。
+mount	3	They climbed Mount Tai at dawn.	他们黎明时登上泰山。
+mountain	0	The village sits at the foot of a mountain.	村庄坐落在山脚下。
+mountain	1	He loved the mountains more than the sea.	他爱山岳胜过大海。
+mountain	2	Snow lies on the high mountains.	高山上积着雪。
+ridge	0	We walked along the ridge.	我们沿着山脊走。
+ridge	1	A long ridge runs across the plain.	一条长长的山脉横贯平原。
+ridge	2	The wind ridged the surface of the sand.	风把沙面吹得隆起。
+slope	0	The roof has a steep slope.	屋顶有很大的倾斜度。
+slope	1	The field slopes gently to the east.	这块田向东缓缓有坡度。
+slope	2	Sheep graze on the slope.	羊在山坡上吃草。
+slope	3	He ran down the slope.	他跑下斜坡。
+valley	0	A river runs through the valley.	一条河穿过山谷。
+valley	1	The farm lies in a green valley.	农场位于一片青翠的溪谷中。
+hillside	0	The house is built on the hillside.	房子建在小山的山腰上。
+hillside	1	Vines cover the hillside.	藤蔓覆盖着山坡。
+overlook	0	From the tower you can overlook the sea.	从塔上可以远眺大海。
+overlook	1	Our hotel room overlooks the park.	我们的旅馆房间俯瞰公园。
+overlook	2	He overlooked a serious mistake.	他没注意到一个严重错误。
+southern	0	The southern part of the country is warmer.	这个国家的南部更暖和。
+southern	1	Southern cooking is famous here.	南方的烹饪在这里很有名。
+southeast	0	The island lies to the southeast.	那个岛位于东南方。
+southeast	1	Heavy rain hit the southeast.	东南部降下大雨。
+southeast	2	A southeast wind brought fog.	东南方的风带来了雾。
+southeast	3	The southeast corner of the map is empty.	地图的东南部角落是空的。
+southwest	0	The sun sets in the southwest in summer.	夏天太阳在西南方落下。
+southwest	1	The southwest is drier than the north.	西南部比北部干燥。
+southwest	2	A southwest wind is blowing.	正刮着西南方的风。
+southwest	3	They explored the southwest coast.	他们探索了西南部的海岸。
+northeast	0	The boat sailed to the northeast.	小船驶向东北方。
+northeast	1	Snow fell across the northeast.	东北部普降大雪。
+northeast	2	A northeast wind is cold.	东北方的风很冷。
+northeast	3	The northeast region is mountainous.	东北部地区多山。
+northwest	0	Clouds gathered in the northwest.	云在西北方聚拢。
+northwest	1	The northwest is rich in coal.	西北部盛产煤。
+northwest	2	A northwest wind cleared the sky.	西北方的风吹散了云。
+northwest	3	The northwest corner is the quietest.	西北部的角落最安静。
+inevitable	0	Change is inevitable in any society.	任何社会里变化都是必然的。
+inevitable	1	A crash seemed inevitable.	撞车似乎不可避免。
+irreversible	0	The damage to the reef is irreversible.	珊瑚礁受到的破坏不可逆转。
+irreversible	1	His decision was irreversible.	他的决定不可挽回。
+irregularly	0	The path runs irregularly across the field.	小路不规则地穿过田野。
+irregularly	1	The staff were paid irregularly.	员工的工资发得不合常规。
+abnormal	0	The test showed abnormal cells.	化验显示有不正常的细胞。
+abnormal	1	It is abnormal to have snow in June.	六月下雪是反常的。
+abnormal	2	The insect has an abnormal growth.	这只昆虫长了一个变态的突起。
+sediment	0	Sediment settled at the bottom of the lake.	沉积物沉到湖底。
+sediment	1	Wine leaves a dark sediment.	葡萄酒会留下深色的沉淀物。
+silt	0	The river bed is covered with silt.	河床覆满淤泥。
+silt	1	Silt blocked the channel.	泥沙堵住了水道。
+silt	2	The flood silted up the harbour.	洪水使港口淤塞。
+muddy	0	The road was muddy after the rain.	雨后道路泥泞。
+muddy	1	The water turned muddy.	水变浑浊了。
+clay	0	The soil here is heavy clay.	这里的土壤是厚重的黏土。
+clay	1	She made a bowl from clay.	她用陶土做了一个碗。
+dirt	0	His hands were covered with dirt.	他手上满是污垢。
+dirt	1	Dirt gathered on the shelves.	架子上积了灰尘。
+dirt	2	He dug into the soft dirt.	他挖进松软的泥土里。
+rural	0	Rural areas have fewer buses.	农村地区公交车较少。
+rural	1	They moved to a rural village.	他们搬到了一个乡村。
+rural	2	The painting shows a rural scene.	这幅画描绘的是田园景色。
+suburb	0	They live in a quiet suburb.	他们住在一个安静的郊区。
+suburb	1	Factories were built in the suburb.	工厂建在郊外。
+suburb	2	The suburb is only ten minutes from town.	这个近郊离城里只有十分钟。
+outskirts	0	The airport lies on the outskirts.	机场位于郊区。
+outskirts	1	New housing spread to the outskirts.	新的住宅区扩展到市郊。
+remote	0	They live in a remote village.	他们住在一个遥远的村庄。
+remote	1	The farm is remote and hard to reach.	这个农场很偏僻,难以到达。
+remote	2	He seemed remote and cold.	他显得疏远而冷淡。
+distant	0	She gave him a distant smile.	她对他疏远地笑了笑。
+distant	1	They heard a distant bell.	他们听到遥远的钟声。
+adjacent	0	The hotel is adjacent to the station.	旅馆邻近车站。
+adjacent	1	Our garden is adjacent to theirs.	我们的花园与他们的毗连。
+contaminate	0	Waste water contaminated the river.	废水污染了河流。
+contaminate	1	The wound was contaminated by dirt.	伤口被泥土弄脏了。
+geology	0	She studied geology at university.	她在大学学地质学。
+geology	1	The geology of the area is complex.	这一地区的地质状况很复杂。
+border	0	They crossed the border at night.	他们在夜里越过边界。
+border	1	Fighting continued along the border.	边界地区战斗仍在继续。
+border	2	The blanket has a red border.	这条毯子有红色的镶边。
+border	3	France borders Germany.	法国和德国毗邻。
+border	4	The river borders the two farms.	这条河形成两个农场的边界。
+margin	0	He stood at the margin of the crowd.	他站在人群边缘。
+margin	1	Write notes in the margin.	在页边空白处做笔记。
+margin	2	There is little margin for error.	出错的余地很小。
+fringe	0	They live on the fringe of the city.	他们住在城市边缘。
+fringe	1	She cut her fringe short.	她把刘海剪短了。
+fringe	2	Fringe groups met outside the hall.	非主要的团体在会场外集会。
+fringe	3	These are fringe benefits.	这些是次要的福利。
+fringe	4	Fringe theatre is popular here.	边缘戏剧在这里很受欢迎。
+fringe	5	He received fringe payments.	他领到了附加的报酬。
+plate	0	The Pacific plate moves slowly.	太平洋板块移动缓慢。
+plate	1	She put the cake on a plate.	她把蛋糕放在盘子里。
+debris	0	Debris was scattered across the road.	碎片散落在路上。
+debris	1	Workers cleared the debris of the plane.	工人清理了飞机的残骸。
+crack	0	The ice began to crack.	冰开始破裂。
+crack	1	The whip cracked in the air.	鞭子在空中发出爆裂声。
+crack	2	A crack appeared in the wall.	墙上出现了一道裂缝。
+crack	3	Light came through a crack in the door.	光从门缝里透进来。
+gap	0	There is a gap in the fence.	篱笆上有个缺口。
+gap	1	The gap between the boards let in wind.	板子间的裂缝透进风。
+gap	2	The gap between rich and poor widened.	贫富差距扩大了。
+gap	3	Fill the gap in your knowledge.	补上你知识上的空白。
+splendid	0	We had a splendid time.	我们玩得极好。
+splendid	1	The view from the hill is splendid.	从山上望去的景色很壮观。
+grand	0	They planned a grand scheme.	他们计划了一个宏大的方案。
+grand	1	The hotel has a grand entrance.	这家旅馆有豪华的入口。
+grand	2	A grand cathedral stood in the square.	广场上矗立着一座宏伟的大教堂。
+grand	3	That's a grand idea.	那是个极好的主意。
+magnificent	0	The sunset was magnificent.	日落壮丽极了。
+magnificent	1	The palace is magnificent.	这座宫殿很宏伟。
+magnificent	2	Her performance was magnificent.	她的表演令人印象深刻。
+super	0	The show was super.	这场演出极好。
+super	1	He bought super grade flour.	他买了特级面粉。
+dramatic	0	Dramatic art is taught here.	这里教授戏剧艺术。
+dramatic	1	The match had a dramatic ending.	比赛有个引人入胜的结局。
+desert	0	Few plants grow in the desert.	沙漠里植物很少。
+desert	1	He deserted his family.	他遗弃了家人。
+barren	0	The land is barren and dry.	这片土地贫瘠干燥。
+barren	1	Nothing grows on the barren hills.	荒芜的山上什么也不长。
+barren	2	The tree is barren this year.	这棵树今年不结果实。
+fertile	0	The valley is fertile and green.	山谷富饶青翠。
+fertile	1	Fertile soil gives good crops.	肥沃的土壤带来好收成。
+solar	0	Solar energy is clean.	太阳能是清洁的。
+solar	1	The room has good solar heating.	这个房间的日光供暖很好。
+lunar	0	The lunar surface is dusty.	月亮的表面布满尘埃。
+lunar	1	A lunar eclipse was visible last night.	昨晚可以看到月食。
+calendar	0	I marked the date on the calendar.	我在日历上标出了日期。
+calendar	1	The lunar calendar differs from ours.	阴历的历法与我们不同。
+eclipse	0	A solar eclipse will occur next month.	下个月将发生日食。
+eclipse	1	We watched the lunar eclipse.	我们观看了月食。
+eclipse	2	Her beauty eclipsed all others.	她的美貌使其他人都黯然失色。
+heaven	0	They believe good people go to heaven.	他们相信好人会上天堂。
+heaven	1	This beach is a heaven for swimmers.	这片海滩是游泳者的极乐之地。
+paradise	0	The island is a paradise.	这个岛是天堂。
+paradise	1	The park is a children's paradise.	这座公园是孩子们的乐园。
+paradise	2	The valley is a paradise for birds.	这个山谷是鸟类的福地。
+sunshine	0	The children played in the sunshine.	孩子们在阳光下玩耍。
+sunshine	1	These plants need plenty of sunshine.	这些植物需要充足的日光。
+shade	0	The garden is in shade after noon.	午后花园处于阴影部分。
+shade	1	Let's sit in the shade.	我们坐到背阴处吧。
+shade	2	Trees shade the house in summer.	夏天树木给房子遮挡阳光。
+vapour	0	Vapour rose from the kettle.	蒸汽从水壶里升起。
+vapour	1	Vapour in the air forms clouds.	空气中的水汽形成云。
+evaporate	0	The sun evaporates the water.	太阳使水蒸发。
+evaporate	1	Their hopes evaporated.	他们的希望消失了。
+circulate	0	Blood circulates through the body.	血液在体内循环。
+circulate	1	New coins began to circulate.	新硬币开始流通。
+circulate	2	Rumours circulated quickly.	谣言传播得很快。
+precipitate	0	Steam precipitates into water drops.	蒸汽凝结成水滴。
+precipitate	1	The salt precipitated at the bottom.	盐沉淀在底部。
+reservoir	0	The reservoir supplies the city.	这座水库供应全城用水。
+reservoir	1	A reservoir caught the rain water.	一个蓄水池收集了雨水。
+fountain	0	The fountain in the square is lit at night.	广场上的喷泉夜里亮着灯。
+fountain	1	She is a fountain of knowledge.	她是知识的源泉。
+spring	0	Cats spring onto the table when they smell fish.	猫跳到桌子上。
+spring	1	He can spring over the fence easily.	他跃过篱笆。
+pour	0	Rain poured down the roof.	雨水沿屋顶倾泻而下。
+pour	1	She poured tea into the cup.	她把茶倒进杯里。
+pour	2	It poured all night.	雨倾盆而下了一整夜。
+drain	0	They drained the pool.	他们把池子排空了。
+drain	1	Water drained slowly from the sink.	水从水槽里慢慢流出。
+drain	2	The long war drained the country's money.	长期战争耗竭了国家的财力。
+drip	0	The tap drips all night.	水龙头整夜滴着水。
+drip	1	Water dripped from the ceiling.	水从天花板滴下来。
+drown	0	He nearly drowned in the river.	他差点在河里淹死。
+drown	1	She drowned the vegetables in sauce.	她把蔬菜浸泡在酱汁里。
+blow	0	The wind blows the leaves away every autumn.	风把叶子吹走了。
+blow	1	Losing the job was a heavy blow.	失去工作是一次沉重打击。
+blow	2	The defeat was a blow to the team.	这次失败对球队是个挫折。
+puff	0	He puffed smoke from his pipe.	他从烟斗里喷出烟。
+puff	1	She was puffing after the climb.	爬完后她直喘息。
+puff	2	A puff of smoke rose from the chimney.	烟囱里冒出一股烟。
+puff	3	A puff of wind lifted the paper.	一缕风把纸吹了起来。
+dense	0	The forest is dense here.	这里的森林很密集。
+dense	1	The fog was dense on the road.	路上的雾很稠密。
+intensity	0	The intensity of the storm surprised us.	风暴的强度让我们吃惊。
+intensity	1	He spoke with great intensity.	他说话时情感非常强烈。
+intensive	0	Intensive care saved his life.	加强护理救了他的命。
+intensive	1	They ran an intensive course.	他们开了一门集中的课程。
+intensive	2	Intensive farming uses chemicals.	密集农业使用化学品。
+emerge	0	The sun emerged from the clouds.	太阳从云中浮现。
+emerge	1	A hand emerged from the water.	一只手从水里露出。
+emerge	2	New facts emerged during the trial.	审判中暴露出新的事实。
+emerge	3	The country emerged from the war poor.	这个国家摆脱战争时已很贫穷。
+flash	0	A flash of light lit the room.	一道闪光点亮了房间。
+flash	1	The mirror flashed in the sun.	镜子在阳光下反射出光。
+float	0	Leaves float on the pond.	叶子漂在池塘上。
+float	1	The price of oil floats with the market.	油价随市场浮动。
+surrounding	0	The surrounding hills are green.	周围的群山是绿色的。
+surrounding	1	The surrounding villages were flooded.	附近的村庄被淹了。
+condition	0	Hard work is a condition of success.	努力是成功的条件。
+condition	1	The car is in good condition.	这辆车情况良好。
+condition	2	The patient's condition improved.	病人的状态好转了。
+situation	0	The economic situation is improving.	经济状况正在好转。
+situation	1	The political situation is tense.	政治形势紧张。
+synthetic	0	The jacket is made of synthetic leather.	这件夹克是人造革做的。
+synthetic	1	Synthetic rubber is used in tyres.	合成的橡胶用于轮胎。
+gas	0	Oxygen is a gas.	氧气是一种气体。
+gas	1	He stopped to buy gas.	他停下车买汽油。
+marine	0	Marine life is rich in this bay.	这个海湾的海洋生物很丰富。
+marine	1	The aquarium keeps many marine animals.	水族馆养着许多海生动物。
+marine	2	He works for a marine insurance company.	他在一家海事保险公司工作。
+marine	3	The old marine told stories of the sea.	那位老水兵讲起海上的故事。
+navigation	0	Navigation in those days relied on the stars.	那时的航海依靠星辰。
+navigation	1	The canal is open to navigation.	这条运河对航行开放。
+beach	0	We walked along the beach at sunset.	日落时我们沿着海滩散步。
+beach	1	The boat was pulled onto the river beach.	小船被拖上河滩。
+coast	0	Storms often hit this coast.	暴风雨常袭击这片海岸。
+coast	1	They spent the summer on the coast.	他们在海滨度过了夏天。
+shore	0	Waves broke on the shore of the lake.	波浪拍打着湖岸。
+shore	1	Fishermen pulled their nets onto the shore.	渔民把网拉上滨岸。
+tide	0	The tide of opinion turned against him.	舆论的趋势转而对他不利。
+tide	1	The tide of young workers flowed into the city.	年轻工人的潮流涌向城市。
+tide	2	The tide comes in twice a day.	每天有两次潮汐。
+current	0	The current in the river is strong.	河里的潮流很急。
+current	1	The current of fashion changes every year.	时尚的趋势每年都在变。
+current	2	The current price is higher than last year's.	当前的价格比去年高。
+brook	0	A brook runs behind the farm.	农场后面有一条小河。
+brook	1	The brook dries up in summer.	这条溪夏天会干涸。
+stream	0	A stream flows past the mill.	一条小河从磨坊旁流过。
+stream	1	The stream is too shallow for boats.	这条溪太浅,船过不去。
+stream	2	The stream of cars never stopped.	车流从不停歇。
+stream	3	Tears streamed down her face.	泪水顺着她的脸流淌。
+stream	4	Water streamed out of the broken pipe.	水从破裂的管子里流出。
+source	0	They followed the river to its source.	他们顺河而上找到河的源头。
+source	1	Money is often the source of trouble.	钱常常是麻烦的根源。
+shallow	0	The water here is shallow.	这里的水很浅。
+shallow	1	His knowledge of the subject is shallow.	他对这个学科的了解很肤浅。
+shallow	2	She was hurt by his shallow remark.	他那浅薄的话伤害了她。
+superficial	0	The damage to the surface was superficial.	表面的损伤只是表面的。
+superficial	1	He cares only about superficial things.	他只在乎外表的东西。
+superficial	2	Her knowledge of art is superficial.	她的艺术知识很肤浅。
+flat	0	They rent a small flat in London.	他们在伦敦租了一间小单元房。
+flat	1	The apartment above is a holiday flat.	楼上的公寓是度假公寓。
+smooth	0	The stone feels smooth.	这块石头摸起来很光滑。
+smooth	1	The flight was smooth all the way.	整个飞行平稳顺畅。
+smooth	2	Her English is smooth and natural.	她的英语流畅自然。
+rough	0	The wall has a rough surface.	墙面很粗糙。
+rough	1	He gave a rough estimate of the cost.	他对费用做了粗略的估计。
+sandy	0	The soil here is sandy.	这里的土壤含沙多。
+sandy	1	They walked on the sandy path.	他们走在铺满沙的小路上。
+stony	0	The ground is stony and hard.	地面是石头的,很硬。
+stony	1	The field is stony and poor.	这块地多石又贫瘠。
+vertical	0	The cliff is almost vertical.	这悬崖几乎是垂直的。
+vertical	1	Keep the bottle vertical.	把瓶子直立放着。
+parallel	0	Draw two parallel lines.	画两条平行线。
+parallel	1	There is a parallel between the two events.	这两件事有相似之处。
+parallel	2	The road runs parallel to the river.	这条路与河平行。
+parallel	3	His life parallels that of his father.	他的人生与他父亲相似。
+parallel	4	No one can parallel her skill.	没人能比得上她的技艺。
+narrow	0	The street is too narrow for cars.	这条街太窄,汽车过不去。
+narrow	1	We won by a narrow margin.	我们以微弱的差距取胜。
+mainland	0	Ferries link the island to the mainland.	渡轮把岛与大陆连接起来。
+mainland	1	He returned to the mainland after years abroad.	多年在外后他回到本土。
+climate	0	The climate here is mild all year.	这里的气候常年温和。
+climate	1	The climate of opinion changed quickly.	舆论风气很快改变了。
+climate	2	The climate of the 1960s shaped his ideas.	六十年代的思潮塑造了他的想法。
+climate	3	The company offers a good working climate.	公司提供良好的工作环境。
+weather	0	The weather is fine today.	今天天气很好。
+weather	1	The weather in the mountains changes fast.	山里的气象变化很快。
+mild	0	The winter was mild this year.	今年冬天温和。
+mild	1	He suffered a mild headache.	他有点轻微头痛,不严重。
+heating	0	The heating is on in winter.	冬天供暖开着。
+heating	1	They installed a new heating system.	他们装了新的暖气装置。
+moderate	0	He drinks a moderate amount of coffee.	他喝适度的咖啡。
+moderate	1	The price is moderate.	价格温和适中。
+moderate	2	He is a man of moderate ability.	他是个能力中等的人。
+moderate	3	The rain moderated by evening.	到傍晚雨缓和了。
+warm	0	The room is warm in winter.	冬天房间温暖。
+warm	1	The sun will warm the soil.	太阳会使土壤变暖。
+arid	0	The air here is arid.	这里的空气干燥。
+arid	1	Nothing grows in the arid land.	干旱的土地上不长东西。
+arid	2	The lecture was arid and dull.	那场讲座枯燥无味。
+moist	0	The cake should stay moist.	蛋糕应保持潮湿。
+moist	1	Her eyes were moist with tears.	她的眼睛湿润含泪。
+damp	0	The room smells damp.	房间里有股湿气重的味道。
+damp	1	The clothes are still damp.	衣服还是潮湿的。
+humid	0	The weather is hot and humid.	天气炎热潮湿。
+humid	1	It is humid in the tropics.	热带地区湿热的。
+snowy	0	This is a snowy region.	这是个下雪多的地区。
+snowy	1	The peak is snowy all year.	山峰终年被雪覆盖。
+frost	0	Frost covered the grass.	草地上盖着霜。
+frost	1	The young plants were killed by frost.	幼苗被霜冻毁掉了。
+frost	2	He shivered in the frost.	他在严寒中发抖。
+hail	0	Hail broke the windows.	冰雹打碎了窗户。
+hail	1	The crowd hailed the hero.	人群赞扬这位英雄。
+hail	2	She hailed a taxi in the rain.	她在雨里招呼了一辆出租车。
+hail	3	It began to hail in the afternoon.	下午下起了冰雹。
+thaw	0	The ice will thaw in the sun.	冰在阳光下会解冻。
+thaw	1	Leave the meat to thaw.	让肉融解。
+thaw	2	The snow thawed quickly.	雪很快融化了。
+thaw	3	A spring thaw flooded the roads.	春季解冻时期淹了道路。
+chill	0	The wind chilled my hands.	风使我的手变冷。
+chill	1	The story chilled the children.	这个故事使孩子们恐惧。
+chill	2	There is a chill in the air.	空气中有股寒冷。
+chill	3	A chill ran down her back.	一阵害怕窜过她背脊。
+freeze	0	The lake freezes every winter.	湖每年冬天结冰。
+freeze	1	The crop was ruined by freeze.	庄稼被霜冻毁了。
+freeze	2	Many animals died in the long freeze.	许多动物在长严寒期死了。
+tremble	0	She trembled at the sight.	看到那景象她战栗起来。
+tremble	1	His hands trembled with cold.	他的手冷得颤抖。
+shiver	0	He shivered in the wind.	他在风里颤抖。
+shiver	1	The child shivered with fear.	孩子吓得哆嗦。
+shiver	2	I shiver every time I hear that song.	每次听到那首歌我都发抖。
+thunder	0	Thunder and lightning filled the sky.	雷和闪电布满天空。
+thunder	1	We heard thunder in the distance.	我们听到远处的雷声。
+thunder	2	It thundered all night.	整夜打雷。
+thunder	3	The train thundered through the station.	火车轰隆隆地迅速驶过车站。
+lightning	0	Lightning struck the tree.	闪电击中了那棵树。
+lightning	1	He made a lightning visit to the city.	他对这座城市做了一次闪电般的访问。
+lightning	2	Her answer was lightning fast.	她的回答极快。
+stormy	0	It was a stormy night.	那是个有暴风雨的夜晚。
+stormy	1	They had a stormy meeting.	他们开了个争吵激烈的会。
+stormy	2	The sea was stormy.	大海波涛汹涌。
+sprinkle	0	Sprinkle salt on the potatoes.	在土豆上撒盐。
+sprinkle	1	It began to sprinkle at noon.	中午开始下小雨。
+sprinkle	2	Add a sprinkle of pepper.	加少量胡椒。
+sprinkle	3	We had a light sprinkle this morning.	今天早上下了场小雨。
+lithosphere	0	The lithosphere is the hard outer shell of the earth.	岩石圈是地球坚硬的外壳。
+oxygen	0	Plants give off oxygen.	植物释放氧气。
+oxide	0	Rust is an oxide of iron.	铁锈是铁的氧化物。
+carbon dioxide	0	Plants take in carbon dioxide from the air.	植物从空气中吸收二氧化碳。
+hydrogen	0	Water is made of hydrogen and oxygen.	水由氢和氧组成。
+core	0	The earth's core is extremely hot.	地核极其炽热。
+longitude	0	The ship's longitude was recorded at noon.	中午记录了船的经度。
+latitude	0	The island lies at a latitude of forty degrees.	这个岛位于纬度四十度。
+disaster	0	The earthquake was a disaster for the town.	地震对这座城镇是场灾难。
+mishap	0	Apart from a small mishap, the trip went well.	除了一点小事故,旅行很顺利。
+catastrophic	0	The flood had catastrophic effects.	洪水造成了灾难性的后果。
+phenomenon	0	Rainbows are a natural phenomenon.	彩虹是一种自然现象。
+pebble	0	He threw a pebble into the lake.	他往湖里扔了一颗卵石。
+marble	0	The floor is made of white marble.	地板是白色大理石做的。
+quartz	0	Quartz is a hard mineral.	石英是一种坚硬的矿物。
+granite	0	The kitchen top is granite.	厨房台面是花岗岩的。
+breeze	0	A cool breeze came off the sea.	海上吹来凉爽的微风。
+gale	0	A gale blew down the fence.	大风刮倒了篱笆。
+tornado	0	The tornado tore through the village.	龙卷风席卷了村庄。
+typhoon	0	The typhoon closed the airport.	台风使机场关闭。
+volcano	0	The volcano has been quiet for years.	这座火山已沉寂多年。
+magma	0	Magma rose through the cracks.	岩浆沿裂缝上升。
+tsunami	0	The tsunami flooded the coast.	海啸淹没了海岸。
+flooding	0	Heavy rain caused flooding in the valley.	大雨造成山谷水灾。
+earthquake	0	The earthquake shook the city.	地震震动了这座城市。
+avalanche	0	An avalanche blocked the road.	雪崩堵塞了道路。
+terrain	0	The terrain is rough and hilly.	地形崎岖多山。
+delta	0	Farms spread across the river delta.	农田遍布河流三角洲。
+plateau	0	The plateau is dry and windy.	高原干燥多风。
+hemisphere	0	Australia is in the southern hemisphere.	澳大利亚在南半球。
+equator	0	The sun is overhead at the equator.	赤道上方太阳当空。
+gulf	0	Oil was found in the gulf.	海湾里发现了石油。
+steep	0	The hill is too steep to climb.	这山太陡,爬不上去。
+peninsula	0	The town sits on a narrow peninsula.	小镇坐落在狭窄的半岛上。
+meteorology	0	He studied meteorology at college.	他在大学学气象学。
+thermal	0	Thermal energy comes from heat.	热能来自热量。
+tropics	0	Bananas grow in the tropics.	香蕉生长在热带。
+frigid	0	A frigid wind swept the plains.	寒冷的风扫过平原。
+downpour	0	We were caught in a sudden downpour.	我们遇上了一场突然的暴雨。
+rainfall	0	The rainfall this year was low.	今年的降雨量很低。
+rainbow	0	A rainbow appeared after the storm.	暴风雨后出现了彩虹。
+range	0	A high mountain range runs north to south.	一条高山山脉由北向南延伸。
+eastern	0	The eastern coast is warmer.	东方的海岸更暖和。
+oriental	0	She collects oriental art.	她收藏东方的艺术品。
+inappropriate	0	His joke was inappropriate at the funeral.	他的玩笑在葬礼上不合适。
+desolate	0	The village stood in a desolate valley.	村庄坐落在一片荒凉的山谷里。
+toxic	0	The waste is highly toxic.	这些废料有剧毒。
+pollution	0	Air pollution is a serious problem.	空气污染是个严重问题。
+pollutant	0	Factories release pollutants into the river.	工厂向河里排放污染物。
+interesting	0	The book is very interesting.	这本书很有趣。
+wilderness	0	They walked into the wilderness.	他们走进荒野。
+deforest	0	Companies deforest large areas for farming.	公司为种地砍伐大片森林。
+fertilise	0	Farmers fertilise the fields in spring.	农民春天给田施肥。
+sunrise	0	We climbed the hill to watch the sunrise.	我们爬上山看日出。
+sunset	0	The sunset turned the sky red.	日落把天空染红。
+dusk	0	Bats fly at dusk.	蝙蝠在黄昏时飞。
+shadow	0	The tree cast a long shadow.	树投下长长的影子。
+waterfall	0	The waterfall drops thirty metres.	瀑布落差三十米。
+dew	0	Dew covered the grass at dawn.	黎明时草地上布满露水。
+gush	0	Water gushed from the broken pipe.	水从破管里涌出。
+environment	0	We must protect the environment.	我们必须保护环境。
+nature	0	He loves walking in nature.	他喜欢在大自然中散步。
+natural	0	This is a natural lake.	这是一个自然的湖泊。
+artificial	0	The lake is artificial.	这个湖是人造的。
+petrol	0	The car needs petrol.	这辆车要加汽油。
+gasoline	0	Gasoline prices rose again.	汽油(美)价格又涨了。
+petroleum	0	Petroleum is refined into fuel.	石油被提炼成燃料。
+El Nino	0	El Nino brought warm water to the coast.	厄尔尼诺给海岸带来暖水。
+Antarctic	0	Few animals live in the Antarctic.	南极洲几乎没有动物生活。
+Mediterranean	0	They sailed across the Mediterranean.	他们横渡地中海。
+Atlantic	0	The Atlantic separates Europe from America.	大西洋把欧洲和美洲隔开。
+Oceania	0	Oceania includes many small islands.	大洋洲包括许多小岛。
+Celsius	0	Water boils at 100 degrees Celsius.	水在一百摄氏度沸腾。
+antarctic	1	Few plants grow in the Antarctic region.	南极地区几乎没有植物生长。
+antarctic	2	Scientists winter over in the Antarctic.	科学家在南极洲越冬。
+mediterranean	0	The Mediterranean climate is hot and dry in summer.	地中海的夏季气候炎热干燥。
+mediterranean	1	Olives grow well in Mediterranean countries.	橄榄在地中海地区的国家长得好。
+mediterranean	2	They sailed across the Mediterranean in summer.	他们夏天横渡地中海。
+mediterranean	3	Storms are common in the Mediterranean region.	地中海地区常有风暴。
+celsius	0	The thermometer shows twenty degrees Celsius.	温度计显示二十摄氏度。
+celsius	1	A body temperature of 37 Celsius is normal.	三十七摄氏度的体温是正常的。
