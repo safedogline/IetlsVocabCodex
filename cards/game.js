@@ -533,9 +533,8 @@
   var chooserActions = [];
 
   function syncLock() {
-    var modal = document.getElementById('cardModal');
     var settings = document.getElementById('settingsModal');
-    var locked = !overlay.hidden || (modal && !modal.hidden) || (settings && !settings.hidden);
+    var locked = !overlay.hidden || (settings && !settings.hidden);
     document.documentElement.classList.toggle('is-locked', locked);
   }
 
@@ -831,7 +830,7 @@
 
   /* 一张实体卡的目视宽度（CSS px）。开包后的卡面永远按这个大小显示，
      不会因为显示器分辨率高、窗口高就无限放大成“巨人卡”。 */
-  var CARD_BASE_W = 244;
+  var CARD_BASE_W = 256;
   function cardWidthCap() {
     var s = (typeof ui !== 'undefined' && ui && typeof ui.cardSize === 'number') ? ui.cardSize : 1;
     var w = Math.round(CARD_BASE_W * s);
@@ -857,7 +856,9 @@
     rail.style.setProperty('--cardw', Math.round(w) + 'px');
     /* 二分找最大可行宽：卡宽只受高度约束，直接搜「能塞进 body 的最大宽」。
        不先猜再缩，避免首帧把尺寸猜小后一路偏小。 */
-    var hiW = Math.min(availW, cap);
+    /* 手机上 244px 的固定上限会让卡显得像公仔牌：窄屏改按可用宽度放大 */
+    var capW = window.innerWidth <= 640 ? Math.max(cap, Math.min(availW, 360)) : cap;
+    var hiW = Math.min(availW, capW);
     var loW = 120;
     var bestW = Math.min(120, hiW);
     for (var it = 0; it < 7; it += 1) {
@@ -978,9 +979,6 @@
     for (var k = 0; k < n; k++) {
       dots += '<i class="dot' + (k < i ? ' done' : (k === i ? ' now' : '')) + '"></i>';
     }
-    var tip = senses.length > 1
-      ? '这个词有 ' + senses.length + ' 个义项 · 滚轮 / ←→ / 左右滑看义项 · 滑到底再滑＝下一个词'
-      : (endlessMode ? '无尽 · 点一下或左滑看下一张' : (i === 0 ? '本包第 1 张 · 点一下或左滑看下一张' : (i === n - 1 ? '最后一张 · 点一下或左滑看收获' : '点一下或左滑看下一张')));
     var sdots = '';
     for (var d = 0; d < senses.length; d++) {
       sdots += '<i class="sdot' + (d === 0 ? ' now' : '') + '"></i>';
@@ -989,10 +987,8 @@
       '<div class="solo-bar">' +
       '<span class="solo-step">' + (endlessMode ? '无尽 · ' : '') + (i + 1) + ' / ' + n + '</span>' +
       '<span class="solo-dots">' + dots + '</span>' +
-      '<span class="solo-rar" style="--rc:' + rc.color + '">' + (rc.short || c.r) + '</span>' +
-      '</div>' +
-      '<div class="solo-tip">' + tip +
       (senses.length > 1 ? '<span class="solo-senses" aria-hidden="true">' + sdots + '</span>' : '') +
+      '<span class="solo-rar" style="--rc:' + rc.color + '">' + (rc.short || c.r) + '</span>' +
       '</div>';
     revealEl.className = 'reveal solo';
     revealEl.innerHTML = '';
@@ -1388,12 +1384,12 @@
     return '<svg class="' + (cls || 'sense-ic') + '" viewBox="0 0 72 72" aria-hidden="true"><use href="#oi-' + hex + '"></use></svg>';
   }
 
-  function openDetail(c, senseIdx) {
+  var lastDetail = null;
+  function openDetail(c, senseIdx, opts) {
     var topic = topicOf(c);
     var owned = state.own[c.i];
     var rec = state.own[c.i];
-    var modal = document.getElementById('cardModal');
-    var panel = document.getElementById('modalPanel');
+    var page = document.getElementById('view-detail');
     var rar = c.r;
     var senses = sensesOf(c);
     var si = Math.max(0, Math.min(senses.length - 1, senseIdx || 0));
@@ -1410,8 +1406,13 @@
             senseIcon(s.h) + '<b>' + (k + 1) + '</b>' + esc(s.m) + '</button>';
         }).join('') + '</div></div>';
     }
-    panel.innerHTML =
-      '<button class="modal-close" id="modalClose" aria-label="关闭">×</button>' +
+    lastDetail = { c: c, si: si };
+    page.innerHTML =
+      '<div class="dp-bar">' +
+      '<button class="dp-back" id="dpBack" aria-label="返回图鉴"><span>←</span> 图鉴</button>' +
+      '<span class="dp-title">' + esc(c.w) + '</span>' +
+      '<button class="dp-x" id="modalClose" aria-label="关闭">×</button>' +
+      '</div>' +
       '<div class="detail">' +
       '<div class="detail-art">' + ART.card(c, topic, { detail: true, hex: cur.h || null, sense: si }) +
       '<div class="detail-sense">' + (senses.length > 1 ? '<i>' + (si + 1) + '/' + senses.length + '</i>' : '') + esc(cur.m) + '</div>' +
@@ -1434,24 +1435,72 @@
       '<div class="detail-note">' + (rec ? '重复抽到这张卡会提升熟练星（最多 5 颗），并获得墨滴。' : '这张卡还在别人手里。开对应主题的卡包，或去精选包里碰碰运气。') + '</div></div>' +
       '<div class="detail-actions">' +
       '<button class="btn btn-primary" id="btnSpeak">听发音</button>' +
+      '<button class="btn btn-ghost" id="btnInspect">检视卡牌</button>' +
       (owned ? '<button class="btn btn-ghost" id="btnMastery">' + (rec.m >= 5 ? '已至五星' : '手动 +1 星（50 墨滴）') + '</button>' : '') +
       '</div>' +
       '</div></div>';
-    modal.hidden = false;
-    syncLock();
+    switchViews('detail');
+    window.scrollTo(0, 0);
+    var h = '#card/' + c.i + '/' + si;
+    if (opts && opts.replace) {
+      if (history.replaceState) history.replaceState({ card: c.i, si: si }, '', h);
+    } else if (location.hash !== h) {
+      if (history.pushState) history.pushState({ card: c.i, si: si }, '', h);
+      else location.hash = h;
+    }
     document.getElementById('modalClose').onclick = closeDetail;
+    document.getElementById('dpBack').onclick = closeDetail;
     document.getElementById('btnSpeak').onclick = function () { speak(c); };
-    Array.prototype.forEach.call(panel.querySelectorAll('.sense-pill'), function (btn) {
-      btn.onclick = function () { openDetail(c, parseInt(this.dataset.si, 10)); };
+    document.getElementById('btnInspect').onclick = function () { openCardView(c, si); };
+    Array.prototype.forEach.call(page.querySelectorAll('.sense-pill'), function (btn) {
+      btn.onclick = function () { openDetail(c, parseInt(this.dataset.si, 10), { replace: true }); };
     });
     var mm = document.getElementById('btnMastery');
     if (mm) mm.onclick = function () {
       if (rec.m >= 5) return;
       if (state.ink < 50) { toast('墨滴不足 50'); return; }
-      state.ink -= 50; rec.m++; save(); refreshHud(); openDetail(c, si);
+      state.ink -= 50; rec.m++; save(); refreshHud(); openDetail(c, si, { replace: true });
     };
   }
-  function closeDetail() { document.getElementById('cardModal').hidden = true; syncLock(); }
+
+  /* 关闭详情：优先浏览器返回（手机返回键/手势就落在图鉴，不会退出站点） */
+  function closeDetail() {
+    if (/^#card\//.test(location.hash || '')) {
+      if (history.length > 1) { history.back(); return; }
+      switchViews('binder');
+      if (history.replaceState) history.replaceState(null, '', '#binder');
+      return;
+    }
+    switchViews('binder');
+  }
+
+  /* 检视：把这张卡按原样全屏看 */
+  function openCardView(c, si) {
+    var v = document.getElementById('cardView');
+    var st = document.getElementById('cardViewStage');
+    if (!v || !st) return;
+    var senses = sensesOf(c);
+    var idx = Math.max(0, Math.min(senses.length - 1, si || 0));
+    st.innerHTML = senseCardHTML(c, senses[idx], idx, false, 'inspect');
+    v.hidden = false;
+  }
+  function closeCardView() {
+    var v = document.getElementById('cardView');
+    if (v) v.hidden = true;
+  }
+
+  /* 路由：#home / #binder / #trophy / #challenge / #card/<卡号>/<义项号> */
+  function onRoute() {
+    var h = location.hash || '#home';
+    var m = h.match(/^#card\/(\d+)(?:\/(\d+))?$/);
+    if (m) {
+      var want = parseInt(m[1], 10), c = null;
+      for (var zi = 0; zi < CARDS.length; zi += 1) { if (CARDS[zi].i === want) { c = CARDS[zi]; break; } }
+      if (c) { openDetail(c, parseInt(m[2] || '0', 10), { replace: true }); return; }
+    }
+    var name = h.replace('#', '');
+    switchViews(['home', 'challenge', 'binder', 'trophy'].indexOf(name) >= 0 ? name : 'home');
+  }
 
   /* ---------- 发音 ---------- */
   var audioEl = null;
@@ -1750,16 +1799,21 @@
   }
 
   /* ---------- 导航 ---------- */
-  function showView(name) {
-    ['home', 'challenge', 'binder', 'trophy'].forEach(function (v) {
-      document.getElementById('view-' + v).hidden = v !== name;
+  function switchViews(name) {
+    ['home', 'challenge', 'binder', 'trophy', 'detail'].forEach(function (v) {
+      var el = document.getElementById('view-' + v);
+      if (el) el.hidden = v !== name;
     });
     Array.prototype.forEach.call(document.querySelectorAll('.dock-btn'), function (b) {
-      b.classList.toggle('active', b.getAttribute('data-view') === name);
+      var dv = b.getAttribute('data-view');
+      b.classList.toggle('active', dv === name || (name === 'detail' && dv === 'binder'));
     });
     if (name === 'challenge') renderChallenge();
     if (name === 'binder') renderBinder();
     if (name === 'trophy') renderTrophy();
+  }
+  function showView(name) {
+    switchViews(name);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (history.replaceState) history.replaceState(null, '', '#' + name);
   }
@@ -2219,7 +2273,11 @@ function initShell() {
       b.addEventListener('click', function () { showView(b.getAttribute('data-view')); });
     });
     document.getElementById('overlayClose').addEventListener('click', closeOverlay);
-    document.querySelector('#cardModal .modal-scrim').addEventListener('click', closeDetail);
+    document.getElementById('cardViewClose').addEventListener('click', closeCardView);
+    document.getElementById('cardView').addEventListener('click', function (e) {
+      var id = e.target && e.target.id;
+      if (id === 'cardView' || id === 'cardViewStage') closeCardView();
+    });
     document.getElementById('btnReset').addEventListener('click', function () {
       if (!confirm('清空所有收藏、等级与墨滴？此操作不可撤销。')) return;
       state = fresh(); save(); refreshHud(); renderHome(); renderBinder(); renderTrophy();
@@ -2236,6 +2294,8 @@ function initShell() {
         if (!CH.answered && /^[1-4]$/.test(e.key)) { e.preventDefault(); chalAnswer(Number(e.key) - 1); return; }
       }
       if (e.key === 'Escape') {
+        var cv = document.getElementById('cardView');
+        if (cv && !cv.hidden) { closeCardView(); return; }
         closeDetail();
         if (!overlay.hidden) closeOverlay();
         else if (!document.getElementById('settingsModal').hidden) closeSettings();
@@ -2267,7 +2327,7 @@ function initShell() {
         saveUI();
         applyUI();
         if (!overlay.hidden && !revealWrap.hidden) renderSolo();
-        if (!document.getElementById('cardModal').hidden) openDetail(solo.idx);
+        if (lastDetail && !document.getElementById('view-detail').hidden) openDetail(lastDetail.c, lastDetail.si, { replace: true });
       });
     }
     var sfxChip = document.getElementById('sfxChip');
@@ -2349,8 +2409,14 @@ function initShell() {
     setTimeout(refitSolo, 700);
     setTimeout(refitSolo, 1400);
     window.__refitSolo = refitSolo;
-    var hash = (location.hash || '#home').replace('#', '');
-    showView(['home', 'binder', 'trophy'].indexOf(hash) >= 0 ? hash : 'home');
+    window.addEventListener('hashchange', function () {
+      if (!/^#card\//.test(location.hash || '')) {
+        var cv = document.getElementById('cardView');
+        if (cv) cv.hidden = true;
+      }
+      onRoute();
+    });
+    onRoute();
     if (!state.ach.first && state.packs === 0) toast('欢迎来到词灵图鉴 · 先开一包试试');
   }
 

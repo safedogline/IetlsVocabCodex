@@ -133,6 +133,8 @@
       <p class="dim">进度保存在本机 localStorage（ielts-cards-v1）。清空后不可恢复。</p>
     </div>
   </section>
+  <!-- 卡片详情：独立页面（hash #card/<卡号>/<义项号>），手机返回键能回图鉴而不是退出站点 -->
+  <section class="view" id="view-detail" hidden></section>
 </main>
 
 <nav class="dock">
@@ -231,10 +233,10 @@
   </div>
 </div>
 
-<!-- 卡片详情 -->
-<div class="modal" id="cardModal" hidden>
-  <div class="modal-scrim" data-close="1"></div>
-  <div class="modal-panel" id="modalPanel" role="dialog" aria-modal="true"></div>
+<!-- 检视：原样全屏看这张卡 -->
+<div class="cardview" id="cardView" hidden>
+  <div class="cardview-stage" id="cardViewStage"></div>
+  <button class="cardview-close" id="cardViewClose" aria-label="关闭">×</button>
 </div>
 
 <div class="toasts" id="toasts"></div>

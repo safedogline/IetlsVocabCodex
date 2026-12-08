@@ -1120,3 +1120,37 @@ body[data-theme="light"] .save-code,body[data-theme="paper"] .save-code{backgrou
   background:linear-gradient(90deg,var(--goldA),var(--goldB));transition:width .35s ease}
 .pity-bar.is-ssr > i{background:linear-gradient(90deg,#b8792f,#ffe6a0,#b8792f)}
 .pity-n{white-space:nowrap;color:var(--ink,#e8e0cf);opacity:.75}
+
+/* ---------- 卡片详情：独立导航页（#card/<卡号>/<义项号>） ---------- */
+#view-detail{padding-bottom:calc(var(--bar-h,46px) + 28px)}
+#view-detail .detail{padding:0 12px 24px;max-width:1100px;margin:0 auto}
+.dp-bar{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:10px;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;
+  background:linear-gradient(180deg,var(--bg) 74%,rgba(0,0,0,0));backdrop-filter:blur(10px)}
+.dp-back{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;border-radius:999px;
+  border:1px solid var(--line2);background:var(--panel);color:var(--text);font-size:.85rem;font-weight:600;cursor:pointer}
+.dp-back span{font-size:1.05rem;line-height:1}
+.dp-title{flex:1;min-width:0;text-align:center;font-family:var(--serif);font-size:.95rem;letter-spacing:.04em;
+  color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dp-x{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);
+  background:var(--panel);color:var(--text);font-size:1.25rem;line-height:1;cursor:pointer}
+#view-detail .detail-art{background:transparent;border:0;padding:0 0 14px}
+#view-detail .detail-art .art-svg{max-width:320px;margin:0 auto;display:block}
+#view-detail .detail-body{padding:0}
+@media (max-width:900px){#view-detail .detail{padding:0 10px 20px}}
+@media (max-width:760px){
+  .dp-bar{gap:8px;padding-top:calc(6px + env(safe-area-inset-top,0px))}
+  .dp-back,.dp-x{height:40px}
+  .dp-x{width:40px;height:40px;font-size:1.3rem;padding:0}
+}
+
+/* ---------- 检视卡牌：原样全屏 ---------- */
+.cardview{position:fixed;inset:0;z-index:420;display:grid;place-items:center;background:rgba(4,5,7,.94)}
+.cardview[hidden]{display:none}
+.cardview-stage{display:grid;place-items:center;width:100%;height:100%;
+  padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px))}
+.cardview-stage .rcard{width:min(92vw,520px,calc((100vh - 48px) * 57 / 87));max-width:none}
+@supports (height:100dvh){.cardview-stage .rcard{width:min(92vw,520px,calc((100dvh - 48px) * 57 / 87))}}
+.cardview-close{position:fixed;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);
+  background:rgba(12,14,18,.82);color:var(--text);font-size:1.4rem;line-height:1;cursor:pointer;
+  top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px))}
