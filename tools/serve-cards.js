@@ -36,22 +36,36 @@ const MIME = {
 function resolveFile(pathname) {
   if (pathname === '/' || pathname === '/index.html') return path.join(CARDS, 'index.html');
   let base = null;
-  if (pathname.startsWith('/cards/')) base = CARDS;
-  else if (pathname.startsWith('/ielts/listening/')) base = ROOT;
+  let rel = null;
+  if (pathname === '/cards') { base = CARDS; rel = 'index.html'; }
+  else if (pathname.startsWith('/cards/')) { base = CARDS; rel = pathname.slice('/cards/'.length); }
+  else if (pathname.startsWith('/ielts/listening/')) { base = path.join(ROOT, 'ielts', 'listening'); rel = pathname.slice('/ielts/listening/'.length); }
   /* 首页是 /，但页面里的 styles.css、game.js、icons.js 是相对根路径引用，
      所以再放行 cards/ 目录下一层的普通文件 */
-  else if (/^\/[^/]+$/.test(pathname)) base = CARDS;
-  if (!base) return null;
-  const norm = path.normalize(path.join(base, pathname));
-  if (!norm.startsWith(ROOT)) return null;
+  else if (/^\/[^/]+$/.test(pathname)) { base = CARDS; rel = pathname.slice(1); }
+  if (!base || !rel) return null;
+  /* 关键：先 resolve，再用 relative 判断是否真的落在 base 里；
+     只比较字符串前缀会被 /cards/../tools 或 /cards/%2e%2e/README.md 绕过 */
+  const target = path.resolve(base, rel);
+  const inside = path.relative(base, target);
+  if (!inside || inside.startsWith('..') || path.isAbsolute(inside)) return null;
+  /* 只放行游戏真需要的静态类型：源码、文档、tsv 一律不出去 */
+  if (!MIME[path.extname(target).toLowerCase()]) return null;
   try {
-    return fs.statSync(norm).isFile() ? norm : null;
+    const st = fs.statSync(target);
+    return st.isFile() ? target : null;
   } catch (e) {
     return null;
   }
 }
 
 const server = http.createServer((req, res) => {
+  /* 只允许读：POST/PUT/DELETE 直接 405，别把请求体当资源 */
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, { Allow: 'GET, HEAD', 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('405 method not allowed');
+    return;
+  }
   let pathname;
   try {
     pathname = decodeURIComponent(url.parse(req.url).pathname);
@@ -67,11 +81,21 @@ const server = http.createServer((req, res) => {
   }
   const st = fs.statSync(file);
   const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
-  res.writeHead(200, {
+  const headers = {
     'Content-Type': type,
     'Cache-Control': 'no-cache',
     'Content-Length': st.size,
-  });
+    /* 安全响应头：禁嗅探、禁被别的站 iframe、不带 referrer、关掉不需要的硬件权限 */
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Referrer-Policy': 'no-referrer',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+    'Cross-Origin-Resource-Policy': 'same-origin',
+  };
+  if (type.startsWith('text/html')) {
+    headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+  }
+  res.writeHead(200, headers);
   if (req.method === 'HEAD') { res.end(); return; }
   fs.createReadStream(file).pipe(res);
 });
