@@ -86,19 +86,47 @@ function splitSenses(m) {
   return out.length ? out : [raw];
 }
 
+// ---- per-(word, sense) overrides --------------------------------------------
+// tools/senses-override.tsv : word \t senseIndex \t senseText \t emoji \t scene
+const overrideList = []; // [{ word, idx, text, hex }]
+const OV = path.join(ROOT, 'tools', 'senses-override.tsv');
+let ovBad = 0;
+if (fs.existsSync(OV)) {
+  for (const line of fs.readFileSync(OV, 'utf8').split(/\r?\n/)) {
+    if (!line.trim() || line.startsWith('#')) continue;
+    const [w, idxRaw, text, emoji] = line.split('\t');
+    const idx = Number(idxRaw);
+    if (!w || !Number.isInteger(idx) || !emoji) { ovBad++; continue; }
+    const h = e2h.get(normEmoji(emoji));
+    if (!h) { ovBad++; continue; }
+    overrideList.push({ word: normWord(w).toLowerCase(), idx, text: String(text || '').trim(), hex: h, emoji });
+  }
+}
+const overrideMap = new Map();
+for (const o of overrideList) {
+  const k = o.word + '\u0000' + o.idx;
+  if (!overrideMap.has(k)) overrideMap.set(k, o);
+}
+
 // ---- build ------------------------------------------------------------------
 global.window = global.window || {};
 require(path.join(ROOT, 'cards', 'data.js'));
 const CARDS = global.window.CARDS;
 
 const out = {};
-let senseTotal = 0, multiWords = 0, noIcon = 0, noGlossIcon = 0;
+let senseTotal = 0, multiWords = 0, noIcon = 0, noGlossIcon = 0, ovApplied = 0, ovDrift = 0;
 for (const c of CARDS.cards) {
   const senses = splitSenses(c.m);
   const key = normWord(c.w).toLowerCase();
   const prim = wordHex.get(key) || '';
   const list = senses.map((g, i) => {
-    const h = i === 0 ? prim : (glossHex.get(g) || '');
+    const ov = overrideMap.get(key + '\u0000' + i);
+    let h;
+    if (ov) {
+      if (ov.text && normWord(ov.text) !== normWord(g)) { ovDrift++; h = ''; }
+      else { h = ov.hex; ovApplied++; }
+    }
+    if (!h) h = i === 0 ? prim : (glossHex.get(g) || '');
     if (!h) { if (i === 0) noIcon++; else noGlossIcon++; }
     return [g, h];
   });
@@ -116,6 +144,9 @@ const stats = {
   noSenseIcon: noGlossIcon,
   glossRows: glossTotal,
   glossUnmappable: glossBad,
+  overridesApplied: ovApplied,
+  overrideDrift: ovDrift,
+  overrideUnmappable: ovBad,
 };
 console.log(JSON.stringify(stats, null, 0));
 

@@ -94,6 +94,21 @@ function senseRows() {
   return rows;
 }
 
+// ---- per-(word, sense) overrides (tools/senses-override.tsv) -----------------
+function overrideRows() {
+  const f = path.join(ROOT, 'tools', 'senses-override.tsv');
+  if (!fs.existsSync(f)) return [];
+  const rows = [];
+  for (const line of fs.readFileSync(f, 'utf8').split(/\r?\n/)) {
+    if (!line.trim() || line.startsWith('#')) continue;
+    const parts = line.split('\t');
+    const emoji = parts[3];
+    if (!emoji) continue;
+    rows.push({ file: 'senses-override.tsv', word: parts[0], emoji: norm(emoji) });
+  }
+  return rows;
+}
+
 function check(rows) {
   const bad = [];
   const used = new Map(); // hex -> emoji
@@ -180,7 +195,8 @@ async function pool(items, n, fn) {
   }
   const groups = groupRows();
   const senses = senseRows();
-  const { bad, used } = check(rows.concat(groups).concat(senses));
+  const overrides = overrideRows();
+  const { bad, used } = check(rows.concat(groups).concat(senses).concat(overrides));
   const mapCount = new Map();
   for (const r of rows) mapCount.set(normWord(r.word).toLowerCase(), r);
   let overridden = 0;

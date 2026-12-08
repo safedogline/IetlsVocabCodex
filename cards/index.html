@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
 <title>词灵图鉴 · 3674 个雅思词的抽卡图鉴</title>
 <meta name="description" content="把 3674 个雅思核心词做成卡牌：22 个主题卡包、程序化版画插画、开包与图鉴。">
@@ -80,6 +82,19 @@
     <div class="shelf" id="shelf"></div>
   </section>
 
+  <!-- 挑战 -->
+  <section class="view" id="view-challenge" hidden>
+    <div class="binder-head">
+      <div>
+        <p class="kicker">THE TRIAL</p>
+        <h2>挑战</h2>
+      </div>
+      <div class="chal-headline" id="chalHeadline"></div>
+    </div>
+    <div class="chal-packs" id="chalPacks"></div>
+    <div class="chal-run" id="chalRun" hidden></div>
+  </section>
+
   <!-- 图鉴 -->
   <section class="view" id="view-binder" hidden>
     <div class="binder-head">
@@ -117,6 +132,7 @@
 
 <nav class="dock">
   <button class="dock-btn active" data-view="home"><span>首页</span></button>
+  <button class="dock-btn" data-view="challenge"><span>挑战</span></button>
   <button class="dock-btn" data-view="binder"><span>图鉴</span></button>
   <button class="dock-btn" data-view="trophy"><span>成就</span></button>
 </nav>
@@ -211,6 +227,7 @@
 <script src="data.js"></script>
 <script src="icons.js"></script>
 <script src="senses.js"></script>
+<script src="examples.js"></script>
 <script src="art.js"></script>
 <script src="game.js"></script>
 </body>

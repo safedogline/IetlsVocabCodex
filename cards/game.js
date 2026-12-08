@@ -1,4 +1,4 @@
-﻿/* 词灵图鉴 · 抽卡与图鉴逻辑 */
+/* 词灵图鉴 · 抽卡与图鉴逻辑 */
 (function () {
   'use strict';
 
@@ -92,7 +92,7 @@
     return {
       v: 1, level: 1, xp: 0, ink: 300, ticket: 2, starTicket: 0,
       pity: 0, ssrPity: 0, pulls: 0, packs: 0, tenDone: 0,
-      own: {}, ach: {}, born: Date.now()
+      own: {}, ach: {}, chal: { active: null, pass: {} }, born: Date.now()
     };
   }
   var state;
@@ -102,6 +102,10 @@
   } catch (e) { state = fresh(); }
   if (!state || typeof state !== 'object') state = fresh();
   ['own', 'ach'].forEach(function (k) { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
+  if (!state.chal || typeof state.chal !== 'object') state.chal = { active: null, pass: {} };
+  if (!state.chal.pass || typeof state.chal.pass !== 'object') state.chal.pass = {};
+  Object.keys(state.chal.pass).forEach(function (id) { if (!byId[id]) delete state.chal.pass[id]; });
+  if (typeof state.chal.active !== 'number' || state.chal.active < 0 || state.chal.active >= TOPICS.length) state.chal.active = null;
 
   function save() {
     var ok = writeRaw(KEY, JSON.stringify(state));
@@ -144,7 +148,17 @@
       };
     });
     var ach = st.ach || {};
-    Object.keys(ach).forEach(function (k) { if (ach[k]) out.ach[k] = 1; });
+    var known = {};
+    ACH.forEach(function (a) { known[a.id] = 1; });
+    Object.keys(ach).forEach(function (k) { if (ach[k] && known[k]) out.ach[k] = 1; });
+    var chal = st.chal || {};
+    var cpass = chal.pass || {};
+    Object.keys(cpass).forEach(function (id) {
+      if (!byId[id]) return;
+      var v = cpass[id];
+      out.chal.pass[id] = typeof v === 'number' && isFinite(v) ? Math.floor(v) : 1;
+    });
+    if (typeof chal.active === 'number' && chal.active >= 0 && chal.active < TOPICS.length) out.chal.active = Math.floor(chal.active);
     return out;
   }
   function encodeSave() {
@@ -154,6 +168,8 @@
   function decodeSave(text) {
     var pretty = String(text == null ? '' : text).trim();
     if (!pretty) throw new Error('存档码为空');
+    // 公网场景下先挡住超大输入，避免把几十兆字符串丢给 JSON.parse
+    if (pretty.length > 512 * 1024) throw new Error('存档码过大（超过 512 KB）');
     // 也接受直接粘贴的 JSON 存档文件（{app, state} 或裸 state）
     if (pretty.charAt(0) === '{') return normalizeSave(JSON.parse(pretty));
     var t = pretty.replace(/\s+/g, '');
@@ -172,6 +188,7 @@
   function refreshAll() {
     refreshHud();
     renderHome();
+    renderChallenge();
     renderBinder();
     renderTrophy();
   }
@@ -184,6 +201,11 @@
         state.own[id] = { c: Math.max(a.c || 0, b.c || 0), m: Math.max(a.m || 1, b.m || 1), t: Math.min(a.t || b.t || Date.now(), b.t || a.t || Date.now()) };
       });
       Object.keys(next.ach).forEach(function (k) { state.ach[k] = 1; });
+      Object.keys(next.chal.pass).forEach(function (id) {
+        var a = state.chal.pass[id], b = next.chal.pass[id];
+        state.chal.pass[id] = a ? Math.min(a, b) : b;
+      });
+      if (state.chal.active == null && next.chal.active != null) state.chal.active = next.chal.active;
       state.ink = Math.max(state.ink, next.ink);
       state.ticket = Math.max(state.ticket, next.ticket);
       state.starTicket = Math.max(state.starTicket, next.starTicket);
@@ -558,6 +580,14 @@
 
   /* ---------- 义项：一个词有几个意思，就是几张卡 ---------- */
   var SENSES = window.CARD_SENSES || {};
+  var EXS = window.CARD_EXAMPLES || {};
+
+  /* 例句按义项取；没有义项例句时退回整词例句 */
+  function exFor(c, idx) {
+    var arr = EXS[String(c.w).toLowerCase()];
+    if (arr && arr[idx] && arr[idx][0]) return { en: arr[idx][0], cn: arr[idx][1] || '' };
+    return c.ex ? { en: c.ex, cn: c.ez || '' } : null;
+  }
 
   function sensesOf(c) {
     var arr = SENSES[String(c.w).toLowerCase()];
@@ -581,7 +611,7 @@
       '<div class="rcard-sense">' +
       (total > 1 ? '<i class="sense-no">' + (idx + 1) + '/' + total + '</i>' : '') +
       '<span>' + esc(sense.m) + '</span></div>' +
-      (ui.example && c.ex ? '<div class="rcard-ex">' + markWord(c.ex, c.w) + '</div>' : '') +
+      (ui.example && exFor(c, idx) ? '<div class="rcard-ex">' + markWord(exFor(c, idx).en, c.w) + '</div>' : '') +
       '</div>' +
       '<div class="rcard-foot"><span>' + (rc.short || c.r) + ' · ' + topic.n + '</span><span>' + (isNew ? '+' : '★') + '</span></div>' +
       '</div></div></div>';
@@ -1062,7 +1092,8 @@
     document.getElementById('binderSummary').innerHTML =
       '<span>显示 ' + Math.min(binder.shown, list.length) + ' / ' + list.length + '</span>' +
       '<span>已收录 ' + own + '</span>' +
-      '<span>总进度 ' + ownedCount() + ' / 3674 · ' + (ownedCount() / 3674 * 100).toFixed(1) + '%</span>';
+      '<span>总进度 ' + ownedCount() + ' / 3674 · ' + (ownedCount() / 3674 * 100).toFixed(1) + '%</span>' +
+      '<span>已掌握 ' + chalTotalPassed() + ' / ' + CARDS.length + '</span>';
     var slice = list.slice(0, binder.shown);
     var frag = document.createDocumentFragment();
     slice.forEach(function (c) {
@@ -1079,7 +1110,7 @@
     var cell = document.createElement('div');
     cell.className = 'cell';
     var b = document.createElement('button');
-    b.className = 'thumb' + (owned ? '' : ' sealed');
+    b.className = 'thumb' + (owned ? '' : ' sealed') + (state.chal.pass[c.i] ? ' trial' : '');
     b.innerHTML = (owned ? ART.card(c, topic, { hex: senses[0].h || null, sense: 0 }) : ART.back(topic)) +
       '<div class="thumb-name"><span>' + (owned ? esc(c.w) : '未收录') + '</span><em>' + rshort(c.r) + '</em></div>' +
       (senses.length > 1 ? '<div class="thumb-senses">' + senses.length + ' 义</div>' : '') +
@@ -1090,6 +1121,12 @@
   }
 
   /* ---------- 详情 ---------- */
+  window.__faceHTML = senseCardHTML;
+  window.__openDetail = function (w, si) {
+    var card = null;
+    for (var i = 0; i < CARDS.length; i++) if (String(CARDS[i].w).toLowerCase() === String(w).toLowerCase()) { card = CARDS[i]; break; }
+    if (card) openDetail(card, si || 0);
+  };
   function senseIcon(hex, cls) {
     if (!hex) return '';
     return '<svg class="' + (cls || 'sense-ic') + '" viewBox="0 0 72 72" aria-hidden="true"><use href="#oi-' + hex + '"></use></svg>';
@@ -1132,8 +1169,7 @@
       '<div class="mean">' + esc(c.m) + '</div>' +
       '<div class="ipa">' + (c.uk ? '<b>UK</b>' + esc(c.uk) : '') + (c.us ? '<br><b>US</b>' + esc(c.us) : '') + '</div>' +
       senseBox +
-      (c.ex ? '<blockquote class="ex">' + esc(c.ex) + '</blockquote>' : '') +
-      (c.x ? '<div class="ex-cn">' + esc(c.x) + '</div>' : '') +
+      (function () { var ex = exFor(c, si); return ex ? '<blockquote class="ex">' + esc(ex.en) + '</blockquote>' + (ex.cn ? '<div class="ex-cn">' + esc(ex.cn) + '</div>' : '') : ''; })() +
       '<div class="sect"><h4>音节 · 记忆钩子</h4><div class="pills"><span class="pill">' + esc(c.sy || '—') + '</span>' +
       '<span class="pill">' + (c.w.replace(/[^a-zA-Z]/g, '').length) + ' letters</span>' +
       (c.d ? '<span class="pill">难度分 ' + c.d + '</span>' : '') + '</div></div>' +
@@ -1207,14 +1243,234 @@
   }
   function stat(v, label) { return '<div class="stat"><b>' + v + '</b><span>' + label + '</span></div>'; }
 
+  /* ---------- 挑战：看词选义，同一个词连对 3 次才算掌握 ---------- */
+  var CH = { pack: -1, queue: [], total: 0, done: 0, answered: false, sel: -1, cur: null, opts: [], streak: 0, right: 0, wrong: 0, round: 0 };
+
+  function chalPassed(id) { return !!state.chal.pass[id]; }
+  function chalCount(list) {
+    var n = 0;
+    for (var i = 0; i < list.length; i++) { if (chalPassed(list[i].i)) n++; }
+    return n;
+  }
+  function chalTotalPassed() { return chalCount(CARDS); }
+  function chalRemain(t) {
+    return byTopic[t].filter(function (c) { return !chalPassed(c.i); });
+  }
+  function chalMeaning(c) {
+    var senses = sensesOf(c);
+    var seen = Object.create(null);
+    var out = [];
+    senses.forEach(function (s) {
+      var m = String(s.m == null ? '' : s.m).trim();
+      if (!m) return;
+      var k = m.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(m);
+    });
+    return out.join('；');
+  }
+  function chalBuild(c) {
+    var pool = byTopic[c.t];
+    var correct = chalMeaning(c);
+    var chosen = [];
+    var seen = Object.create(null);
+    seen[correct.toLowerCase()] = 1;
+    var groups = (c.gu || []).map(function (w) { return String(w); });
+    var prefer = pool.filter(function (x) { return x.i !== c.i && groups.indexOf(x.w) >= 0; });
+    var rest = pool.filter(function (x) { return x.i !== c.i && groups.indexOf(x.w) < 0; });
+    function take(list) {
+      var arr = list.slice();
+      for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+      for (var k = 0; k < arr.length && chosen.length < 3; k++) {
+        var m = chalMeaning(arr[k]);
+        var key = m.toLowerCase();
+        if (!m || seen[key]) continue;
+        seen[key] = 1;
+        chosen.push({ id: arr[k].i, text: m, correct: false });
+      }
+    }
+    take(prefer);
+    if (chosen.length < 3) take(rest);
+    var opts = [{ id: c.i, text: correct, correct: true }].concat(chosen);
+    for (var q = opts.length - 1; q > 0; q--) { var p = Math.floor(Math.random() * (q + 1)); var t2 = opts[q]; opts[q] = opts[p]; opts[p] = t2; }
+    return opts;
+  }
+
+  function chalStart(t) {
+    var remain = chalRemain(t);
+    if (!remain.length) { toast('这个卡包的词已全部掌握'); return; }
+    CH.pack = t;
+    CH.queue = remain.map(function (c) { return { id: c.i, streak: 0 }; });
+    CH.total = CH.queue.length;
+    CH.done = 0;
+    CH.right = 0;
+    CH.wrong = 0;
+    CH.round = 0;
+    CH.answered = false;
+    state.chal.active = t;
+    save();
+    showView('challenge');
+    chalNext();
+  }
+  function chalNext() {
+    if (!CH.queue.length) { CH.cur = null; renderChallenge(); return; }
+    var entry = CH.queue[0];
+    CH.cur = byId[entry.id];
+    CH.opts = chalBuild(CH.cur);
+    CH.answered = false;
+    CH.sel = -1;
+    CH.streak = entry.streak || 0;
+    CH.round++;
+    renderChallenge();
+  }
+  function chalAnswer(idx) {
+    if (!CH.cur || CH.answered) return;
+    var opt = CH.opts[idx];
+    if (!opt) return;
+    var entry = CH.queue[0];
+    CH.answered = true;
+    CH.sel = idx;
+    if (opt.correct) {
+      CH.right++;
+      entry.streak = (entry.streak || 0) + 1;
+      CH.streak = entry.streak;
+      CH.queue.shift();
+      if (entry.streak >= 3) {
+        state.chal.pass[CH.cur.i] = Date.now();
+        CH.done++;
+        save();
+        toast('挑战成功 · ' + CH.cur.w);
+      } else {
+        CH.queue.splice(Math.min(3, CH.queue.length), 0, entry);
+      }
+    } else {
+      CH.wrong++;
+      entry.streak = 0;
+      CH.streak = 0;
+      CH.queue.shift();
+      CH.queue.splice(Math.min(4, CH.queue.length), 0, entry);
+    }
+    renderChallenge();
+  }
+  function chalContinue() {
+    if (!CH.cur || !CH.answered) return;
+    chalNext();
+  }
+  function chalExit() {
+    CH.cur = null;
+    CH.queue = [];
+    renderChallenge();
+  }
+  function chalBar() {
+    var pct = CH.total ? ((CH.total - CH.queue.length) / CH.total * 100) : 100;
+    return '<div class="chal-bar"><i style="width:' + pct.toFixed(2) + '%"></i></div>';
+  }
+  function renderChallenge() {
+    var host = document.getElementById('chalPacks');
+    var run = document.getElementById('chalRun');
+    if (!host || !run) return;
+    var chalView = document.getElementById('view-challenge');
+    if (chalView) chalView.classList.toggle('run-on', !!CH.cur);
+    var head = document.getElementById('chalHeadline');
+    if (head) {
+      var total = chalTotalPassed();
+      var line = '<span>总进度 ' + total + ' / ' + CARDS.length + ' · ' + (total / CARDS.length * 100).toFixed(1) + '%</span>';
+      if (CH.pack >= 0) {
+        var tp = TOPICS[CH.pack];
+        var pc = byTopic[CH.pack];
+        line += '<span>激活 · ' + esc(tp.n) + ' ' + chalCount(pc) + ' / ' + pc.length + '</span>';
+      }
+      head.innerHTML = line;
+    }
+    if (!CH.cur) {
+      host.hidden = false;
+      run.hidden = true;
+      renderChalPacks();
+      return;
+    }
+    host.hidden = true;
+    run.hidden = false;
+    renderChalRun();
+  }
+  function renderChalPacks() {
+    var host = document.getElementById('chalPacks');
+    host.innerHTML = '';
+    var note = document.createElement('p');
+    note.className = 'chal-note';
+    note.textContent = '选一个卡包，从头到尾挑战它：每题四选一，同一个词连对 3 次即掌握；已掌握的单词不会再出现。';
+    host.appendChild(note);
+    var grid = document.createElement('div');
+    grid.className = 'chal-grid';
+    TOPICS.forEach(function (tp, t) {
+      var cards = byTopic[t];
+      var passed = chalCount(cards);
+      var left = cards.length - passed;
+      var el = document.createElement('button');
+      el.className = 'chal-pack' + (passed === cards.length ? ' done' : '') + (state.chal.active === t ? ' active' : '');
+      el.innerHTML =
+        '<span class="chal-pack-name">' + esc(tp.n) + '</span>' +
+        '<span class="chal-pack-meta">' + passed + ' / ' + cards.length + ' 掌握</span>' +
+        '<span class="chal-pack-bar"><i style="width:' + (cards.length ? passed / cards.length * 100 : 0).toFixed(1) + '%"></i></span>' +
+        '<span class="chal-pack-act">' + (passed === cards.length ? '已通关' : (left === cards.length ? '开始挑战' : '继续挑战')) + '</span>';
+      el.addEventListener('click', function () { if (passed < cards.length) chalStart(t); });
+      grid.appendChild(el);
+    });
+    host.appendChild(grid);
+  }
+  function renderChalRun() {
+    var run = document.getElementById('chalRun');
+    var c = CH.cur;
+    if (!c) return;
+    var tp = TOPICS[c.t];
+    var opts = CH.opts.map(function (o, i) {
+      var cls = 'chal-opt';
+      if (CH.answered) {
+        if (o.correct) cls += ' right';
+        else if (i === CH.sel) cls += ' wrong';
+      }
+      return '<button class="' + cls + '" data-opt="' + i + '"' + (CH.answered ? ' disabled' : '') + '>' +
+        '<b>' + (i + 1) + '</b><span>' + esc(o.text) + '</span></button>';
+    }).join('');
+    var fb = '';
+    if (CH.answered) {
+      var ok = CH.opts[CH.sel] && CH.opts[CH.sel].correct;
+      fb = '<div class="chal-fb ' + (ok ? 'ok' : 'bad') + '">' +
+        (ok ? ('答对了 · 连对 ' + CH.streak + ' / 3' + (CH.streak >= 3 ? ' · 掌握！' : '')) : '答错了 · 正确答案：' + esc(CH.opts.filter(function (o) { return o.correct; })[0].text)) +
+        '</div>' +
+        '<div class="chal-next"><button class="btn btn-primary" id="chalContinue">继续 <kbd>Enter</kbd></button></div>';
+    }
+    run.innerHTML =
+      '<div class="chal-head">' +
+        '<button class="btn btn-ghost" id="chalExit">← 换卡包</button>' +
+        '<span class="chal-tag">' + esc(tp.n) + ' · 剩余 ' + CH.queue.length + ' 词</span>' +
+        '<span class="chal-meter">已掌握 ' + CH.done + ' / ' + CH.total + '</span>' +
+      '</div>' +
+      chalBar() +
+      '<div class="chal-card">' +
+        '<div class="chal-word">' + esc(c.w) + '</div>' +
+        '<div class="chal-sub">' + esc(c.p || '') + ' ' + esc(c.uk ? '/' + c.uk + '/' : '') + '</div>' +
+        '<div class="chal-opts">' + opts + '</div>' +
+        fb +
+      '</div>';
+    var exitBtn = document.getElementById('chalExit');
+    if (exitBtn) exitBtn.addEventListener('click', chalExit);
+    var nextBtn = document.getElementById('chalContinue');
+    if (nextBtn) nextBtn.addEventListener('click', chalContinue);
+    Array.prototype.forEach.call(run.querySelectorAll('.chal-opt'), function (b) {
+      b.addEventListener('click', function () { chalAnswer(Number(b.getAttribute('data-opt'))); });
+    });
+  }
+
   /* ---------- 导航 ---------- */
   function showView(name) {
-    ['home', 'binder', 'trophy'].forEach(function (v) {
+    ['home', 'challenge', 'binder', 'trophy'].forEach(function (v) {
       document.getElementById('view-' + v).hidden = v !== name;
     });
     Array.prototype.forEach.call(document.querySelectorAll('.dock-btn'), function (b) {
       b.classList.toggle('active', b.getAttribute('data-view') === name);
     });
+    if (name === 'challenge') renderChallenge();
     if (name === 'binder') renderBinder();
     if (name === 'trophy') renderTrophy();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1475,6 +1731,11 @@
     document.addEventListener('keydown', function (e) {
       if (!recAction) return;
       e.preventDefault(); e.stopPropagation();
+      if (!document.getElementById('chalRun').hidden && CH.cur) {
+        if (e.key === 'Escape') { chalExit(); return; }
+        if (e.key === 'Enter' && CH.answered) { e.preventDefault(); chalContinue(); return; }
+        if (!CH.answered && /^[1-4]$/.test(e.key)) { e.preventDefault(); chalAnswer(Number(e.key) - 1); return; }
+      }
       if (e.key === 'Escape') { recAction = null; renderKeys(); return; }
       if (['Control', 'Alt', 'Shift', 'Meta'].indexOf(e.key) >= 0) return;
       KEYS[recAction] = comboOf(e);
@@ -1653,6 +1914,11 @@ function initShell() {
       if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
         if (e.key === 'Escape') document.activeElement.blur();
         return;
+      }
+      if (!document.getElementById('chalRun').hidden && CH.cur) {
+        if (e.key === 'Escape') { chalExit(); return; }
+        if (e.key === 'Enter' && CH.answered) { e.preventDefault(); chalContinue(); return; }
+        if (!CH.answered && /^[1-4]$/.test(e.key)) { e.preventDefault(); chalAnswer(Number(e.key) - 1); return; }
       }
       if (e.key === 'Escape') {
         closeDetail();

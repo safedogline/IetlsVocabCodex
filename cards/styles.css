@@ -893,3 +893,73 @@ body[data-theme="light"] .save-code,body[data-theme="paper"] .save-code{backgrou
   .overlay-actions .btn{padding:7px 10px;font-size:.6563rem}
   .solo-bar{min-height:14px;font-size:.625rem}
 }
+
+/* ---------- 挑战 ---------- */
+.chal-headline{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:.8rem;color:var(--dim);justify-content:flex-end}
+.chal-note{margin:0 0 4px;font-size:.82rem;line-height:1.6;color:var(--dim)}
+.chal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px;margin-top:12px}
+.chal-pack{display:grid;gap:6px;text-align:left;padding:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);cursor:pointer;color:var(--text);font-family:inherit}
+.chal-pack:hover{border-color:var(--gold);background:var(--panel2)}
+.chal-pack.done{opacity:.58;cursor:default}
+.chal-pack.done:hover{border-color:var(--line);background:var(--panel)}
+.chal-pack.active{border-color:rgba(211,173,95,.75)}
+.chal-pack-name{font-family:var(--serif);font-size:1.02rem;letter-spacing:.02em}
+.chal-pack-meta{font-size:.74rem;color:var(--dim);font-variant-numeric:tabular-nums}
+.chal-pack-bar{display:block;height:4px;border-radius:2px;background:rgba(239,231,214,.12);overflow:hidden}
+.chal-pack-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.chal-pack-act{font-size:.76rem;color:var(--gold)}
+.chal-run{max-width:860px;margin:0 auto}
+.chal-head{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap}
+.chal-tag,.chal-meter{font-size:.8rem;color:var(--dim)}
+.chal-meter{font-variant-numeric:tabular-nums}
+.chal-bar{height:5px;border-radius:3px;background:rgba(239,231,214,.12);overflow:hidden;margin:6px 0 18px}
+.chal-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .25s ease}
+.chal-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px);box-shadow:var(--shadow)}
+.chal-word{font-family:var(--serif);font-size:clamp(26px,5vw,42px);text-align:center;letter-spacing:.01em;line-height:1.2}
+.chal-sub{text-align:center;color:var(--dim);font-size:.85rem;margin-top:5px;font-family:var(--mono)}
+.chal-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.chal-opt{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;color:var(--text);font-size:.95rem;line-height:1.45;font-family:inherit}
+.chal-opt b{flex:0 0 auto;width:1.45em;height:1.45em;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line2);font-size:.7rem;color:var(--dim);margin-top:.1em}
+.chal-opt:hover:not(:disabled){border-color:var(--gold)}
+.chal-opt:disabled{cursor:default}
+.chal-opt.right{border-color:#7fb069;background:rgba(127,176,105,.14)}
+.chal-opt.right b{border-color:#7fb069;color:#cfe8bd}
+.chal-opt.wrong{border-color:var(--red);background:rgba(194,90,74,.14)}
+.chal-opt.wrong b{border-color:var(--red);color:#f0b6ad}
+.chal-fb{margin-top:14px;font-size:.9rem;line-height:1.6}
+.chal-fb.ok{color:#a8cf8f}
+.chal-fb.bad{color:#eda79b}
+.chal-next{margin-top:12px}
+.chal-next kbd{margin-left:8px;font-size:.68rem;border:1px solid var(--line2);border-radius:4px;padding:1px 5px;color:var(--dim)}
+@media (max-width:520px){.chal-opts{grid-template-columns:1fr}.chal-grid{grid-template-columns:1fr 1fr}}
+/* 掌握 = 图鉴卡面四周金色光芒 */
+.thumb.trial{position:relative;border-color:rgba(233,180,76,.9);box-shadow:0 0 0 2px rgba(233,180,76,.85),0 0 14px 2px rgba(233,180,76,.45),0 0 34px 8px rgba(233,180,76,.16)}
+.thumb.trial .thumb-name em{color:var(--gold2)}
+@keyframes trialPulse{0%,100%{box-shadow:0 0 0 2px rgba(233,180,76,.75),0 0 12px 2px rgba(233,180,76,.35),0 0 30px 6px rgba(233,180,76,.12)}50%{box-shadow:0 0 0 2px rgba(240,215,154,1),0 0 22px 4px rgba(233,180,76,.6),0 0 44px 12px rgba(233,180,76,.22)}}
+@media (prefers-reduced-motion:no-preference){.thumb.trial{animation:trialPulse 3.4s ease-in-out infinite}}
+@media (max-height:560px){
+  .chal-card{padding:12px 14px;border-radius:14px}
+  .chal-word{font-size:clamp(20px,4.6vw,26px)}
+  .chal-sub{font-size:.76rem;margin-top:2px}
+  .chal-opts{gap:8px;margin-top:10px}
+  .chal-opt{padding:9px 11px;font-size:.88rem}
+  .chal-bar{margin:4px 0 10px}
+  .chal-head{margin-bottom:4px}
+  .chal-fb{margin-top:8px;font-size:.84rem}
+  .chal-next{margin-top:8px}
+}
+
+#view-challenge.run-on .binder-head{display:none}
+@media (max-height:470px){
+  .chal-sub{display:none}
+  .chal-card{padding:10px 12px}
+  .chal-opt{padding:8px 10px;font-size:.84rem}
+  .chal-word{font-size:21px}
+}
+@media (max-height:470px){
+  .chal-head{flex-wrap:nowrap;gap:6px;margin-bottom:2px}
+  .chal-head .chal-meter{display:none}
+  .chal-tag{font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #chalExit{padding:2px 8px;font-size:.76rem}
+  .chal-bar{display:none}
+}

@@ -66,3 +66,8 @@ float-rs/*.exe
 /tools/_*
 !/tools/_push.js
 !/tools/_api2.js
+# 抓取缓存与工作表：本地中间产物，不进仓库
+/tools/baike-cache/
+/tools/art/sheet-*.tsv
+/tools/art/choices-*.tsv
+/tools/art/_run.log

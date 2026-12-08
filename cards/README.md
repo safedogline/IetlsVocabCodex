@@ -17,7 +17,7 @@ node tools/serve-cards.js
 
 服务默认监听 `0.0.0.0:38888`，同一局域网的手机/平板直接访问 `http://<这台机器的内网IP>:38888/`。
 
-## 放到公网
+## 放到公网（含安全要点）
 
 ```bash
 PORT=8080 node tools/serve-cards.js
@@ -34,6 +34,13 @@ HOST=127.0.0.1 node tools/serve-cards.js
 3. **确认 IP 是公网 IP**：家宽若是运营商 NAT（没有独立公网 IPv4），端口映射也救不了，需要公网服务器或内网穿透。
 
 > 外部节点验证：`https://check-host.net/check-tcp?host=<公网IP>:38888`。
+
+## 安全（公网部署）
+
+- **纯静态、无后端、无账号**：没有数据库、没有登录态、没有可拖库的接口
+- **CSP**（写在 `cards/index.html`）：`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
+- **存档导入校验**：只认白名单字段；数字一律取整并夹取上限；未知卡牌 id / 成就 id 直接丢弃；超过 512 KB 的存档码直接拒绝；存档码本身不含凭证，导入不会执行任何代码
+- 建议公网部署时再叠一层 HTTPS + `X-Content-Type-Options: nosniff`（静态托管平台一般自带）
 
 ## 存档在哪
 
@@ -101,6 +108,17 @@ HOST=127.0.0.1 node tools/serve-cards.js
 - `doPull(pack, n, opts)` → `pullOne(pack, opts)`：`opts.endless` 时不 `addXp`、不返墨滴、不结算成就、不涨 `packs`。
 - 无尽模式只有一串：`advanceSolo()` 到末尾时调 `endlessExtend()`（再 `doPull(src, count, {endless:true})` 并把结果 **concat** 到 `solo.out.results` 后面），所以「上一张」能一直回退；`renderSolo()` 头部只显示「无尽 · i / n」，按钮只有「上一张 / 下一张 / 结束」，不出现轮次、收获页或「再来一包」。
 - 快捷键 `E`；`closeOverlay()` 里复位 `endlessMode/endlessSrc`。
+
+## 挑战模式：把「抽到过」变成「真的会」
+
+底部 dock 的「挑战」和首页、图鉴、成就同级。点进去是 22 个卡包，每个显示「已掌握 / 总数 · 掌握率」。
+
+- 选一个包，按卡牌顺序从头到尾出题；一题一个英文单词 + 四个中文释义（正确项是**当前义项**，干扰项取同组词或同主题词）
+- 连续答对 **3 次**，这个单词记为该玩家**已掌握**（答错清零重来，连对进度会在卡上标 1/3、2/3）
+- 已掌握的词不再出题，所以每个包越打越短；页头是「总进度 n / 3674 · x%」
+- 图鉴里已掌握的卡，四周有一圈缓慢呼吸的金色光晕（`.thumb.trial`），对应 `state.chal.pass`
+
+存档字段：`state.chal = { active: 主题下标|null, pass: { 卡牌 id: 时间戳 } }`。
 
 ## 一义一卡
 
@@ -201,6 +219,33 @@ node tools/build-icons.js             # 重新下载/打包 → cards/icons.js
 `currentColor`、缓存到 `tools/cache/openmoji/`，没网时也能重建。
 
 图标来自 [OpenMoji](https://openmoji.org/)（CC BY-SA 4.0），黑白版按线描风格二次着色。
+
+## 插画重绘工作流（百科 → 义项图）
+
+一张卡一张图，图必须能**直读该义项**。几千个义项靠人肉画不现实，所以做成了脚本流水线：
+
+1. **取定义**：`node tools/baike.js 封建主义 封建制度`
+   走百度百科 `BaikeLemmaCardApi` 的 `.abstract`（被反爬时自动退 `wapbaike` 的 meta description，再退 Bing 摘要），结果缓存到 `tools/baike-cache/`，同一词只抓一次。
+2. **生成工作表**：`node tools/art-sheet.js 0`（单个主题）或 `node tools/art-sheet.js all`
+   产出 `tools/art/sheet-NN.tsv`：`cardId / 主题 / 单词 / 义项序号 / 义项中文 / 现图标 hex / 现图标 / 现图标英文注解 / 百科定义`，一屏就能判断「这图配不配这个义」。
+3. **填表**：写 `tools/senses-override.tsv`，一行一个义项：
+   `单词 ⇥ 义项序号 ⇥ 义项原文 ⇥ emoji ⇥ 一句话场景说明`
+   义项原文是防漂移的锚点，对不上会被跳过并报 `overrideDrift`。
+4. **生效**：`node tools/build-senses.js && node tools/build-icons.js`
+   前者把覆盖写进 `cards/senses.js`，后者把新 emoji 的 OpenMoji 线条图标抓下来内联进 `cards/icons.js`。
+5. **校验**：`node tools/build-icons.js --check` 应报 `unmappable emoji: 0`；再在浏览器里按主题抽检。
+
+画法约定：动词画「人 + 动作 + 对象」，名词画实物或典型场景，形容词画状态或前后对比，抽象词用约定俗成的隐喻（保证→握手/盖章，影响→多米诺/涟漪，缓解→松开的拳头）。
+百科也讲不出具体物象的，标 `needs_review` 保留旧图，**宁可留旧图也不瞎配**。
+
+## 例句：一义一句
+
+一个词三个意思，就该有三句不同场景的句子——同一句英文糊在三个义项上是没有意义的。
+
+- 源文件：`tools/examples.tsv` → `单词 ⇥ 义项序号 ⇥ 英文 ⇥ 中文`
+- 生成：`node tools/build-examples.js` → `cards/examples.js`（`window.CARD_EXAMPLES`）
+- 卡面：设置里勾选「卡牌显示例句」后，图下显示**当前义项**的例句（小一号、居中）；详情页显示英文 + 中文
+- 校验：`build-examples.js` 会拒绝「句子里没有该词」「义项序号越界」「长度异常」的行，并报错清单
 
 ## 数据从哪来
 
