@@ -254,10 +254,10 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
 .dock-btn.active{color:var(--on-gold);background:linear-gradient(180deg,var(--goldA),var(--goldB));font-weight:600}
 
 /* ---------- 开包 overlay ---------- */
-.overlay{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px}
+.overlay{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;overflow:hidden}
 .overlay[hidden]{display:none}
 .overlay-scrim{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(30,26,18,.75),rgba(5,6,8,.96) 65%);backdrop-filter:blur(6px)}
-.overlay-body{position:relative;z-index:2;width:min(1100px,100%);max-height:calc(100vh - 40px);overflow:auto;text-align:center;padding:10px}
+.overlay-body{position:relative;z-index:2;width:min(1100px,100%);max-height:calc(100vh - 40px);overflow-y:auto;overflow-x:hidden;text-align:center;padding:10px}
 .overlay-close{position:absolute;top:14px;right:18px;z-index:5;width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:rgba(16,19,25,.7);color:var(--text);font-size:1.25rem;line-height:1;cursor:pointer}
 .pack-stage{display:grid;place-items:center;min-height:min(64vh,520px);cursor:pointer}
 .pack-stage[hidden]{display:none}

@@ -775,8 +775,8 @@
       '<div class="rcard-art">' + ART.card(c, topic, { detail: true, hex: sense.h || null, sense: idx }) + '</div>' +
       '<div class="rcard-body">' +
       '<div class="rcard-text">' +
-      '<div class="rcard-word">' + esc(c.w) + '</div>' +
       '<div class="rcard-ipa">' + esc(c.uk || c.us || '') + '</div>' +
+      '<div class="rcard-word">' + esc(c.w) + '</div>' +
       '<div class="rcard-sense">' +
       (total > 1 ? '<i class="sense-no">' + (idx + 1) + '/' + total + '</i>' : '') +
       '<span>' + esc(sense.m) + '</span></div>' +
@@ -843,33 +843,29 @@
     // 最小化/隐藏期间量到的高度会偏小（实测 780 高的窗口只剩 457），
     // 这时宁可不改尺寸，等回到前台由 refitSolo() 重算，避免把卡缩成 135px 定格。
     if (!body || document.hidden || body.clientHeight < 120 || body.clientWidth < 120) return;
-    /* 预算：body 可用高 - 卡面之外的一切（标题/提示/圆点/底栏/内边距）= 卡面能占的高，
-       卡宽 = 高 × 57/87（标准扑克牌 57×87mm）。body 不滚动，漏算一项就会把底栏顶出浮层。 */
+    /* 预算：body 可用高 - 卡面之外的一切（标题栏 / 底部按钮 / 内边距）= 卡面能占的高，
+       卡宽 = 高 × 57/87（标准扑克牌 57×87mm）。
+       这里用确定的高度预算直接算，不用 scrollHeight 试探——UR/SSR 的光柱、横幅是绝对定位元素，
+       会把 body.scrollHeight 撑大，一试探就把卡缩到 120px（用户反馈"金色卡动画后变小"）。 */
     var availW = (body.clientWidth || 260) - 12;
-    var railH = rail.getBoundingClientRect().height || 0;
-    /* 首帧 rail 可能还没量出高度，这时按 0 算，宁可先用满高度再让下一轮收敛 */
-    var extraH = railH > 10 ? Math.max(0, body.scrollHeight - railH) : 0;
-    var budget = (body.clientHeight || 420) - extraH;
-    var cap = cardWidthCap();
-    var w = Math.min(availW, budget * 57 / 87, cap);
-    if (w < 140) w = Math.min(140, availW);
-    rail.style.setProperty('--cardw', Math.round(w) + 'px');
-    /* 二分找最大可行宽：卡宽只受高度约束，直接搜「能塞进 body 的最大宽」。
-       不先猜再缩，避免首帧把尺寸猜小后一路偏小。 */
-    /* 手机上 244px 的固定上限会让卡显得像公仔牌：窄屏改按可用宽度放大 */
-    var capW = window.innerWidth <= 640 ? Math.max(cap, Math.min(availW, 360)) : cap;
-    var hiW = Math.min(availW, capW);
-    var loW = 120;
-    var bestW = Math.min(120, hiW);
-    for (var it = 0; it < 7; it += 1) {
-      var midW = Math.round((loW + hiW) / 2);
-      rail.style.setProperty('--cardw', midW + 'px');
-      if (body.scrollHeight <= body.clientHeight + 1) { bestW = midW; loW = midW + 1; }
-      else { hiW = midW - 1; }
-      if (hiW < loW) break;
+    var headEl = overlay.querySelector('.reveal-head');
+    var actEl = overlay.querySelector('.overlay-actions');
+    var usedH = (headEl ? headEl.offsetHeight : 0) + (actEl ? actEl.offsetHeight : 0) + 26;
+    /* 高度预算要用"视口"，不能用 body.clientHeight：overlay-body 是 auto 高度，
+       卡片一变高它也跟着变高，用它算会互相追着放大（实测 284→330→344 一路飘）。 */
+    var vh = window.innerHeight || 0;
+    var ovCS = window.getComputedStyle(overlay);
+    var padY = (parseFloat(ovCS.paddingTop) || 0) + (parseFloat(ovCS.paddingBottom) || 0);
+    var shellBar = 0;
+    if (document.documentElement.classList.contains('is-shell')) {
+      shellBar = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 46;
     }
-    if (bestW < 120) bestW = 120;
-    w = bestW;
+    var budget = vh - padY - shellBar - usedH - 22;
+    if (budget < 160) budget = 160;
+    /* 手机上原来 244px 的固定上限会让卡显得像公仔牌：窄屏改按可用宽度放大 */
+    var capW = window.innerWidth <= 640 ? Math.max(cardWidthCap(), Math.min(availW, 360)) : cardWidthCap();
+    var w = Math.min(availW, budget * 57 / 87, capW);
+    if (w < 140) w = Math.max(Math.min(140, availW), 0);
     rail.style.setProperty('--cardw', Math.round(w) + 'px');
   }
 
@@ -976,8 +972,10 @@
     var res = out.results[i], c = res.card, rc = RAR[c.r] || {};
     var senses = sensesOf(c);
     var dots = '';
-    for (var k = 0; k < n; k++) {
-      dots += '<i class="dot' + (k < i ? ' done' : (k === i ? ' now' : '')) + '"></i>';
+    if (!endlessMode) {
+      for (var k = 0; k < n; k++) {
+        dots += '<i class="dot' + (k < i ? ' done' : (k === i ? ' now' : '')) + '"></i>';
+      }
     }
     var sdots = '';
     for (var d = 0; d < senses.length; d++) {
@@ -985,8 +983,8 @@
     }
     revealHead.innerHTML =
       '<div class="solo-bar">' +
-      '<span class="solo-step">' + (endlessMode ? '无尽 · ' : '') + (i + 1) + ' / ' + n + '</span>' +
-      '<span class="solo-dots">' + dots + '</span>' +
+      '<span class="solo-step">' + (endlessMode ? '无尽 · 第 ' + (i + 1) + ' 张' : (i + 1) + ' / ' + n) + '</span>' +
+      (endlessMode ? '' : '<span class="solo-dots">' + dots + '</span>') +
       (senses.length > 1 ? '<span class="solo-senses" aria-hidden="true">' + sdots + '</span>' : '') +
       '<span class="solo-rar" style="--rc:' + rc.color + '">' + (rc.short || c.r) + '</span>' +
       '</div>';
@@ -1386,6 +1384,7 @@
 
   var lastDetail = null;
   function openDetail(c, senseIdx, opts) {
+    if (overlay && !overlay.hidden) closeOverlay();
     var topic = topicOf(c);
     var owned = state.own[c.i];
     var rec = state.own[c.i];
@@ -1831,7 +1830,7 @@
 
   /* ---------- 显示设置（字号 / 皮肤）：网页里和 exe 里都用同一套 ---------- */
   var UI_KEY = 'ielts-cards-ui';
-  var ui = { scale: 1, theme: 'night', glass: 0.86, example: false, cardSize: 1 };
+  var ui = { scale: 1, theme: 'night', glass: 0.86, example: true, cardSize: 1 };
   var THEMES = [['night', '夜馆', '#0b0d11'], ['light', '雪白', '#f7f3e9'], ['paper', '米纸', '#efe6d2']];
   function loadUI() {
     try {
