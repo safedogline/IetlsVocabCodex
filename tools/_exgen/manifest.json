@@ -1,0 +1,799 @@
+{
+ "total": 7209,
+ "chunk": 55,
+ "kept": 791,
+ "parts": [
+  {
+   "part": "001",
+   "file": "tools/_exgen/chunks/part-001.tsv",
+   "rows": 55,
+   "words": 31
+  },
+  {
+   "part": "002",
+   "file": "tools/_exgen/chunks/part-002.tsv",
+   "rows": 55,
+   "words": 28
+  },
+  {
+   "part": "003",
+   "file": "tools/_exgen/chunks/part-003.tsv",
+   "rows": 55,
+   "words": 34
+  },
+  {
+   "part": "004",
+   "file": "tools/_exgen/chunks/part-004.tsv",
+   "rows": 55,
+   "words": 27
+  },
+  {
+   "part": "005",
+   "file": "tools/_exgen/chunks/part-005.tsv",
+   "rows": 55,
+   "words": 37
+  },
+  {
+   "part": "006",
+   "file": "tools/_exgen/chunks/part-006.tsv",
+   "rows": 55,
+   "words": 30
+  },
+  {
+   "part": "007",
+   "file": "tools/_exgen/chunks/part-007.tsv",
+   "rows": 55,
+   "words": 38
+  },
+  {
+   "part": "008",
+   "file": "tools/_exgen/chunks/part-008.tsv",
+   "rows": 55,
+   "words": 28
+  },
+  {
+   "part": "009",
+   "file": "tools/_exgen/chunks/part-009.tsv",
+   "rows": 55,
+   "words": 28
+  },
+  {
+   "part": "010",
+   "file": "tools/_exgen/chunks/part-010.tsv",
+   "rows": 55,
+   "words": 26
+  },
+  {
+   "part": "011",
+   "file": "tools/_exgen/chunks/part-011.tsv",
+   "rows": 55,
+   "words": 31
+  },
+  {
+   "part": "012",
+   "file": "tools/_exgen/chunks/part-012.tsv",
+   "rows": 55,
+   "words": 26
+  },
+  {
+   "part": "013",
+   "file": "tools/_exgen/chunks/part-013.tsv",
+   "rows": 55,
+   "words": 30
+  },
+  {
+   "part": "014",
+   "file": "tools/_exgen/chunks/part-014.tsv",
+   "rows": 55,
+   "words": 28
+  },
+  {
+   "part": "015",
+   "file": "tools/_exgen/chunks/part-015.tsv",
+   "rows": 55,
+   "words": 23
+  },
+  {
+   "part": "016",
+   "file": "tools/_exgen/chunks/part-016.tsv",
+   "rows": 55,
+   "words": 30
+  },
+  {
+   "part": "017",
+   "file": "tools/_exgen/chunks/part-017.tsv",
+   "rows": 55,
+   "words": 25
+  },
+  {
+   "part": "018",
+   "file": "tools/_exgen/chunks/part-018.tsv",
+   "rows": 55,
+   "words": 27
+  },
+  {
+   "part": "019",
+   "file": "tools/_exgen/chunks/part-019.tsv",
+   "rows": 55,
+   "words": 26
+  },
+  {
+   "part": "020",
+   "file": "tools/_exgen/chunks/part-020.tsv",
+   "rows": 55,
+   "words": 26
+  },
+  {
+   "part": "021",
+   "file": "tools/_exgen/chunks/part-021.tsv",
+   "rows": 55,
+   "words": 27
+  },
+  {
+   "part": "022",
+   "file": "tools/_exgen/chunks/part-022.tsv",
+   "rows": 55,
+   "words": 26
+  },
+  {
+   "part": "023",
+   "file": "tools/_exgen/chunks/part-023.tsv",
+   "rows": 55,
+   "words": 27
+  },
+  {
+   "part": "024",
+   "file": "tools/_exgen/chunks/part-024.tsv",
+   "rows": 55,
+   "words": 25
+  },
+  {
+   "part": "025",
+   "file": "tools/_exgen/chunks/part-025.tsv",
+   "rows": 55,
+   "words": 24
+  },
+  {
+   "part": "026",
+   "file": "tools/_exgen/chunks/part-026.tsv",
+   "rows": 55,
+   "words": 28
+  },
+  {
+   "part": "027",
+   "file": "tools/_exgen/chunks/part-027.tsv",
+   "rows": 55,
+   "words": 25
+  },
+  {
+   "part": "028",
+   "file": "tools/_exgen/chunks/part-028.tsv",
+   "rows": 55,
+   "words": 35
+  },
+  {
+   "part": "029",
+   "file": "tools/_exgen/chunks/part-029.tsv",
+   "rows": 55,
+   "words": 25
+  },
+  {
+   "part": "030",
+   "file": "tools/_exgen/chunks/part-030.tsv",
+   "rows": 55,
+   "words": 27
+  },
+  {
+   "part": "031",
+   "file": "tools/_exgen/chunks/part-031.tsv",
+   "rows": 55,
+   "words": 33
+  },
+  {
+   "part": "032",
+   "file": "tools/_exgen/chunks/part-032.tsv",
+   "rows": 55,
+   "words": 25
+  },
+  {
+   "part": "033",
+   "file": "tools/_exgen/chunks/part-033.tsv",
+   "rows": 55,
+   "words": 31
+  },
+  {
+   "part": "034",
+   "file": "tools/_exgen/chunks/part-034.tsv",
+   "rows": 55,
+   "words": 32
+  },
+  {
+   "part": "035",
+   "file": "tools/_exgen/chunks/part-035.tsv",
+   "rows": 55,
+   "words": 23
+  },
+  {
+   "part": "036",
+   "file": "tools/_exgen/chunks/part-036.tsv",
+   "rows": 55,
+   "words": 25
+  },
+  {
+   "part": "037",
+   "file": "tools/_exgen/chunks/part-037.tsv",
+   "rows": 55,
+   "words": 31
+  },
+  {
+   "part": "038",
+   "file": "tools/_exgen/chunks/part-038.tsv",
+   "rows": 55,
+   "words": 26
+  },
+  {
+   "part": "039",
+   "file": "tools/_exgen/chunks/part-039.tsv",
+   "rows": 55,
+   "words": 25
+  },
+  {
+   "part": "040",
+   "file": "tools/_exgen/chunks/part-040.tsv",
+   "rows": 55,
+   "words": 27
+  },
+  {
+   "part": "041",
+   "file": "tools/_exgen/chunks/part-041.tsv",
+   "rows": 55,
+   "words": 23
+  },
+  {
+   "part": "042",
+   "file": "tools/_exgen/chunks/part-042.tsv",
+   "rows": 55,
+   "words": 23
+  },
+  {
+   "part": "043",
+   "file": "tools/_exgen/chunks/part-043.tsv",
+   "rows": 55,
+   "words": 26
+  },
+  {
+   "part": "044",
+   "file": "tools/_exgen/chunks/part-044.tsv",
+   "rows": 55,
+   "words": 24
+  },
+  {
+   "part": "045",
+   "file": "tools/_exgen/chunks/part-045.tsv",
+   "rows": 55,
+   "words": 25
+  },
+  {
+   "part": "046",
+   "file": "tools/_exgen/chunks/part-046.tsv",
+   "rows": 55,
+   "words": 28
+  },
+  {
+   "part": "047",
+   "file": "tools/_exgen/chunks/part-047.tsv",
+   "rows": 55,
+   "words": 26
+  },
+  {
+   "part": "048",
+   "file": "tools/_exgen/chunks/part-048.tsv",
+   "rows": 55,
+   "words": 22
+  },
+  {
+   "part": "049",
+   "file": "tools/_exgen/chunks/part-049.tsv",
+   "rows": 55,
+   "words": 30
+  },
+  {
+   "part": "050",
+   "file": "tools/_exgen/chunks/part-050.tsv",
+   "rows": 55,
+   "words": 33
+  },
+  {
+   "part": "051",
+   "file": "tools/_exgen/chunks/part-051.tsv",
+   "rows": 55,
+   "words": 27
+  },
+  {
+   "part": "052",
+   "file": "tools/_exgen/chunks/part-052.tsv",
+   "rows": 55,
+   "words": 28
+  },
+  {
+   "part": "053",
+   "file": "tools/_exgen/chunks/part-053.tsv",
+   "rows": 55,
+   "words": 28
+  },
+  {
+   "part": "054",
+   "file": "tools/_exgen/chunks/part-054.tsv",
+   "rows": 55,
+   "words": 33
+  },
+  {
+   "part": "055",
+   "file": "tools/_exgen/chunks/part-055.tsv",
+   "rows": 55,
+   "words": 37
+  },
+  {
+   "part": "056",
+   "file": "tools/_exgen/chunks/part-056.tsv",
+   "rows": 55,
+   "words": 36
+  },
+  {
+   "part": "057",
+   "file": "tools/_exgen/chunks/part-057.tsv",
+   "rows": 55,
+   "words": 26
+  },
+  {
+   "part": "058",
+   "file": "tools/_exgen/chunks/part-058.tsv",
+   "rows": 55,
+   "words": 30
+  },
+  {
+   "part": "059",
+   "file": "tools/_exgen/chunks/part-059.tsv",
+   "rows": 55,
+   "words": 30
+  },
+  {
+   "part": "060",
+   "file": "tools/_exgen/chunks/part-060.tsv",
+   "rows": 55,
+   "words": 29
+  },
+  {
+   "part": "061",
+   "file": "tools/_exgen/chunks/part-061.tsv",
+   "rows": 55,
+   "words": 27
+  },
+  {
+   "part": "062",
+   "file": "tools/_exgen/chunks/part-062.tsv",
+   "rows": 55,
+   "words": 24
+  },
+  {
+   "part": "063",
+   "file": "tools/_exgen/chunks/part-063.tsv",
+   "rows": 55,
+   "words": 33
+  },
+  {
+   "part": "064",
+   "file": "tools/_exgen/chunks/part-064.tsv",
+   "rows": 55,
+   "words": 27
+  },
+  {
+   "part": "065",
+   "file": "tools/_exgen/chunks/part-065.tsv",
+   "rows": 55,
+   "words": 27
+  },
+  {
+   "part": "066",
+   "file": "tools/_exgen/chunks/part-066.tsv",
+   "rows": 55,
+   "words": 23
+  },
+  {
+   "part": "067",
+   "file": "tools/_exgen/chunks/part-067.tsv",
+   "rows": 55,
+   "words": 21
+  },
+  {
+   "part": "068",
+   "file": "tools/_exgen/chunks/part-068.tsv",
+   "rows": 55,
+   "words": 23
+  },
+  {
+   "part": "069",
+   "file": "tools/_exgen/chunks/part-069.tsv",
+   "rows": 55,
+   "words": 24
+  },
+  {
+   "part": "070",
+   "file": "tools/_exgen/chunks/part-070.tsv",
+   "rows": 55,
+   "words": 23
+  },
+  {
+   "part": "071",
+   "file": "tools/_exgen/chunks/part-071.tsv",
+   "rows": 55,
+   "words": 27
+  },
+  {
+   "part": "072",
+   "file": "tools/_exgen/chunks/part-072.tsv",
+   "rows": 55,
+   "words": 21
+  },
+  {
+   "part": "073",
+   "file": "tools/_exgen/chunks/part-073.tsv",
+   "rows": 55,
+   "words": 24
+  },
+  {
+   "part": "074",
+   "file": "tools/_exgen/chunks/part-074.tsv",
+   "rows": 55,
+   "words": 31
+  },
+  {
+   "part": "075",
+   "file": "tools/_exgen/chunks/part-075.tsv",
+   "rows": 55,
+   "words": 26
+  },
+  {
+   "part": "076",
+   "file": "tools/_exgen/chunks/part-076.tsv",
+   "rows": 55,
+   "words": 24
+  },
+  {
+   "part": "077",
+   "file": "tools/_exgen/chunks/part-077.tsv",
+   "rows": 55,
+   "words": 21
+  },
+  {
+   "part": "078",
+   "file": "tools/_exgen/chunks/part-078.tsv",
+   "rows": 55,
+   "words": 25
+  },
+  {
+   "part": "079",
+   "file": "tools/_exgen/chunks/part-079.tsv",
+   "rows": 55,
+   "words": 25
+  },
+  {
+   "part": "080",
+   "file": "tools/_exgen/chunks/part-080.tsv",
+   "rows": 55,
+   "words": 26
+  },
+  {
+   "part": "081",
+   "file": "tools/_exgen/chunks/part-081.tsv",
+   "rows": 55,
+   "words": 25
+  },
+  {
+   "part": "082",
+   "file": "tools/_exgen/chunks/part-082.tsv",
+   "rows": 55,
+   "words": 27
+  },
+  {
+   "part": "083",
+   "file": "tools/_exgen/chunks/part-083.tsv",
+   "rows": 55,
+   "words": 25
+  },
+  {
+   "part": "084",
+   "file": "tools/_exgen/chunks/part-084.tsv",
+   "rows": 55,
+   "words": 25
+  },
+  {
+   "part": "085",
+   "file": "tools/_exgen/chunks/part-085.tsv",
+   "rows": 55,
+   "words": 24
+  },
+  {
+   "part": "086",
+   "file": "tools/_exgen/chunks/part-086.tsv",
+   "rows": 55,
+   "words": 24
+  },
+  {
+   "part": "087",
+   "file": "tools/_exgen/chunks/part-087.tsv",
+   "rows": 55,
+   "words": 22
+  },
+  {
+   "part": "088",
+   "file": "tools/_exgen/chunks/part-088.tsv",
+   "rows": 55,
+   "words": 24
+  },
+  {
+   "part": "089",
+   "file": "tools/_exgen/chunks/part-089.tsv",
+   "rows": 55,
+   "words": 21
+  },
+  {
+   "part": "090",
+   "file": "tools/_exgen/chunks/part-090.tsv",
+   "rows": 55,
+   "words": 20
+  },
+  {
+   "part": "091",
+   "file": "tools/_exgen/chunks/part-091.tsv",
+   "rows": 55,
+   "words": 21
+  },
+  {
+   "part": "092",
+   "file": "tools/_exgen/chunks/part-092.tsv",
+   "rows": 55,
+   "words": 22
+  },
+  {
+   "part": "093",
+   "file": "tools/_exgen/chunks/part-093.tsv",
+   "rows": 55,
+   "words": 22
+  },
+  {
+   "part": "094",
+   "file": "tools/_exgen/chunks/part-094.tsv",
+   "rows": 55,
+   "words": 22
+  },
+  {
+   "part": "095",
+   "file": "tools/_exgen/chunks/part-095.tsv",
+   "rows": 55,
+   "words": 20
+  },
+  {
+   "part": "096",
+   "file": "tools/_exgen/chunks/part-096.tsv",
+   "rows": 55,
+   "words": 27
+  },
+  {
+   "part": "097",
+   "file": "tools/_exgen/chunks/part-097.tsv",
+   "rows": 55,
+   "words": 24
+  },
+  {
+   "part": "098",
+   "file": "tools/_exgen/chunks/part-098.tsv",
+   "rows": 55,
+   "words": 24
+  },
+  {
+   "part": "099",
+   "file": "tools/_exgen/chunks/part-099.tsv",
+   "rows": 55,
+   "words": 23
+  },
+  {
+   "part": "100",
+   "file": "tools/_exgen/chunks/part-100.tsv",
+   "rows": 55,
+   "words": 26
+  },
+  {
+   "part": "101",
+   "file": "tools/_exgen/chunks/part-101.tsv",
+   "rows": 55,
+   "words": 21
+  },
+  {
+   "part": "102",
+   "file": "tools/_exgen/chunks/part-102.tsv",
+   "rows": 55,
+   "words": 23
+  },
+  {
+   "part": "103",
+   "file": "tools/_exgen/chunks/part-103.tsv",
+   "rows": 55,
+   "words": 20
+  },
+  {
+   "part": "104",
+   "file": "tools/_exgen/chunks/part-104.tsv",
+   "rows": 55,
+   "words": 20
+  },
+  {
+   "part": "105",
+   "file": "tools/_exgen/chunks/part-105.tsv",
+   "rows": 55,
+   "words": 22
+  },
+  {
+   "part": "106",
+   "file": "tools/_exgen/chunks/part-106.tsv",
+   "rows": 55,
+   "words": 24
+  },
+  {
+   "part": "107",
+   "file": "tools/_exgen/chunks/part-107.tsv",
+   "rows": 55,
+   "words": 21
+  },
+  {
+   "part": "108",
+   "file": "tools/_exgen/chunks/part-108.tsv",
+   "rows": 55,
+   "words": 19
+  },
+  {
+   "part": "109",
+   "file": "tools/_exgen/chunks/part-109.tsv",
+   "rows": 55,
+   "words": 20
+  },
+  {
+   "part": "110",
+   "file": "tools/_exgen/chunks/part-110.tsv",
+   "rows": 55,
+   "words": 20
+  },
+  {
+   "part": "111",
+   "file": "tools/_exgen/chunks/part-111.tsv",
+   "rows": 55,
+   "words": 19
+  },
+  {
+   "part": "112",
+   "file": "tools/_exgen/chunks/part-112.tsv",
+   "rows": 55,
+   "words": 25
+  },
+  {
+   "part": "113",
+   "file": "tools/_exgen/chunks/part-113.tsv",
+   "rows": 55,
+   "words": 22
+  },
+  {
+   "part": "114",
+   "file": "tools/_exgen/chunks/part-114.tsv",
+   "rows": 55,
+   "words": 21
+  },
+  {
+   "part": "115",
+   "file": "tools/_exgen/chunks/part-115.tsv",
+   "rows": 55,
+   "words": 25
+  },
+  {
+   "part": "116",
+   "file": "tools/_exgen/chunks/part-116.tsv",
+   "rows": 55,
+   "words": 27
+  },
+  {
+   "part": "117",
+   "file": "tools/_exgen/chunks/part-117.tsv",
+   "rows": 55,
+   "words": 22
+  },
+  {
+   "part": "118",
+   "file": "tools/_exgen/chunks/part-118.tsv",
+   "rows": 55,
+   "words": 27
+  },
+  {
+   "part": "119",
+   "file": "tools/_exgen/chunks/part-119.tsv",
+   "rows": 55,
+   "words": 18
+  },
+  {
+   "part": "120",
+   "file": "tools/_exgen/chunks/part-120.tsv",
+   "rows": 55,
+   "words": 24
+  },
+  {
+   "part": "121",
+   "file": "tools/_exgen/chunks/part-121.tsv",
+   "rows": 55,
+   "words": 24
+  },
+  {
+   "part": "122",
+   "file": "tools/_exgen/chunks/part-122.tsv",
+   "rows": 55,
+   "words": 26
+  },
+  {
+   "part": "123",
+   "file": "tools/_exgen/chunks/part-123.tsv",
+   "rows": 55,
+   "words": 22
+  },
+  {
+   "part": "124",
+   "file": "tools/_exgen/chunks/part-124.tsv",
+   "rows": 55,
+   "words": 25
+  },
+  {
+   "part": "125",
+   "file": "tools/_exgen/chunks/part-125.tsv",
+   "rows": 55,
+   "words": 23
+  },
+  {
+   "part": "126",
+   "file": "tools/_exgen/chunks/part-126.tsv",
+   "rows": 55,
+   "words": 20
+  },
+  {
+   "part": "127",
+   "file": "tools/_exgen/chunks/part-127.tsv",
+   "rows": 55,
+   "words": 23
+  },
+  {
+   "part": "128",
+   "file": "tools/_exgen/chunks/part-128.tsv",
+   "rows": 55,
+   "words": 22
+  },
+  {
+   "part": "129",
+   "file": "tools/_exgen/chunks/part-129.tsv",
+   "rows": 55,
+   "words": 23
+  },
+  {
+   "part": "130",
+   "file": "tools/_exgen/chunks/part-130.tsv",
+   "rows": 55,
+   "words": 23
+  },
+  {
+   "part": "131",
+   "file": "tools/_exgen/chunks/part-131.tsv",
+   "rows": 55,
+   "words": 23
+  },
+  {
+   "part": "132",
+   "file": "tools/_exgen/chunks/part-132.tsv",
+   "rows": 4,
+   "words": 2
+  }
+ ]
+}

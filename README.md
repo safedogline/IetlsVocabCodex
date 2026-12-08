@@ -127,12 +127,33 @@ node tools/baike.js 封建主义     # 查百科（百度百科 abstract → wap
 - 抽象词先查百科拿定义，再决定画什么：`feudalism` → 封建主义（领主—封臣—采邑）与封建制度（层层分封）各画一张，而不是同一张图糊两遍。
 - `tools/audit/` 是审校留档：每 1000 行一份 BAD 清单（词 + 释义 + 现图标 → 建议图标 + 理由）。
 
-### 例句：一义一句
+### 例句：一义一句（全库已覆盖）
 
 `tools/examples.tsv`（`word ⇥ 义项号 ⇥ 英文 ⇥ 中文`）由 `tools/build-examples.js` 校验后生成
-`cards/examples.js`：句子必须真的用到这个词、义项号不越界、长度与中文都要合规。
-一个词有几个意思就写几个不同场景的句子（`claw` 5/7 是「抓绳子」，6/7 是「猫抓沙发」），
-不做一词一句套所有义项。
+`cards/examples.js`：句子必须真的用到这个词（含 -s/-es/-ies/-ed/-ing/-ly/-er/-est 变形）、
+义项号不越界、长度与中文都要合规。
+
+一个词有几个意思就写几个不同场景的句子，不做一词一句套所有义项。例如：
+
+- `perennial` 1/3 多年生植物 · 2/3 长期的（a perennial problem）· 3/3 持久的（perennial appeal）
+- `blade` 1/3 刀刃（skin the deer）· 2/3 刀锋（割纸）· 3/3 螺旋桨叶片（着陆时弯曲）
+- `career` 1/3 职业 · 2/3 事业 · 3/3 职业生涯
+
+批量生产流水线（本次把 8000 个义项全部补齐）：
+
+1. `node tools/_exgen/make-chunks.js` —— 把「还没有自己例句的义项」按 55 行一片切成
+   `tools/_exgen/chunks/part-NNN.tsv`（列＝词 / 义项号 / 义项 / 同词全部义项 / 主题），共 132 片。
+2. 每个分片交给一个写作代理，产出 `tools/_exgen/out/part-NNN.tsv`（4 列，顺序一致）。
+3. `node tools/_exgen/merge.js` 先干跑校验（行数、字段、原词出现、重复句），通过后加 `--write` 合并进 `tools/examples.tsv`。
+4. `node tools/build-examples.js` 重建 `cards/examples.js`，再 `node tools/embed-assets.js` + `cargo build` 打进 exe。
+
+当前覆盖：8000 / 8000 个义项各有自己的句子（同一词内 0 条重复句），合并校验 7125 条一次通过，
+剩余 11 处因同形词（见下）由人工补齐。
+
+已知限制：`data.js` 里有 43 个**大小写不同但小写相同**的同形词（`core` 中心 vs 果核、`pole` 极点 vs 杆、
+`spring` 春天 vs 弹簧…）。`window.CARD_SENSES` / `window.CARD_EXAMPLES` 目前按小写词建键，
+所以这类词的多张卡会共用同一份义项表。要彻底修需要把这两个表改成按卡片 id（`c.i`）建键，
+并同步改 `cards/game.js`、`cards/_sheet.js`、`tools/art-sheet.js`、`tools/build-examples.js`。
 
 ![例句](docs/screenshots/game-example.png)
 

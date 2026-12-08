@@ -30,10 +30,14 @@ const senseCount = (w) => (SENSES[w] || []).length || 1;
 function hasWord(sentence, word) {
   const w = String(word || '').toLowerCase();
   if (!w) return false;
-  if (sentence.toLowerCase().includes(w)) return true;
-  const stem = w.replace(/e$/, '').replace(/y$/, 'i');
-  const forms = [stem + 's', stem + 'ed', stem + 'ing', w + 's', w + 'ed', w + 'ing', w + 'd'];
-  return forms.some((f) => sentence.toLowerCase().includes(f));
+  const s = sentence.toLowerCase();
+  if (s.includes(w)) return true;
+  const stem = w.replace(/e$/, '');
+  const yStem = /[^aeiou]y$/.test(w) ? w.slice(0, -1) : null;
+  const forms = [w + 's', w + 'es', w + 'ed', w + 'd', w + 'ing', w + 'ly', w + 'er', w + 'est',
+    stem + 's', stem + 'es', stem + 'ed', stem + 'ing', stem + 'er', stem + 'est'];
+  if (yStem) forms.push(yStem + 'ies', yStem + 'ied', yStem + 'ier', yStem + 'iest');
+  return forms.some((f) => f.length > 3 && s.includes(f));
 }
 
 const rows = [];
