@@ -1109,3 +1109,14 @@ body[data-theme="light"] .save-code,body[data-theme="paper"] .save-code{backgrou
 @keyframes cardDeal{0%{opacity:0;transform:translateY(34px) scale(.94)}100%{opacity:1;transform:translateY(0) scale(1)}}
 .rcard.flip-on{animation:cardDeal .5s cubic-bezier(.2,.85,.3,1) both}
 .reveal{position:relative}
+
+/* ---------- 保底进度（选包页） ---------- */
+.pity{display:flex;flex-direction:column;gap:6px;width:100%;max-width:420px;margin:2px auto 10px}
+.pity-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;color:var(--faint)}
+.pity-k{white-space:nowrap}
+.pity-bar{display:block;height:5px;border-radius:3px;background:rgba(239,231,214,.13);overflow:hidden}
+.pity-bar > i{display:block;height:100%;border-radius:3px;
+  background:linear-gradient(90deg,var(--goldA),var(--goldB));transition:width .35s ease}
+.pity-bar.is-ssr > i{background:linear-gradient(90deg,#b8792f,#ffe6a0,#b8792f)}
+.pity-n{white-space:nowrap;color:var(--ink,#e8e0cf);opacity:.75}

@@ -570,7 +570,20 @@
       html += '<button class="btn ' + (i === 0 ? 'btn-primary' : 'btn-ghost') + '" data-i="' + i + '"' + (b.disabled ? ' disabled' : '') + '>' + b.label + '</button>';
     });
     html += '<button class="btn btn-ghost" data-close="1">回去看看</button>';
-    actionsEl.innerHTML = '<div class="overlay-actions">' + html + '</div>';
+    var srLeft = Math.max(0, PITY_SR - (state.pity || 0));
+    var ssrLeft = Math.max(0, PITY_SSR - (state.ssrPity || 0));
+    var srPct = Math.min(100, (state.pity || 0) / PITY_SR * 100);
+    var ssrPct = Math.min(100, (state.ssrPity || 0) / PITY_SSR * 100);
+    var pityHtml =
+      '<div class="pity">' +
+        '<div class="pity-row"><span class="pity-k">SR 保底</span>' +
+          '<span class="pity-bar"><i style="width:' + srPct.toFixed(1) + '%"></i></span>' +
+          '<span class="pity-n">还差 ' + srLeft + ' 抽</span></div>' +
+        '<div class="pity-row"><span class="pity-k">SSR 保底</span>' +
+          '<span class="pity-bar is-ssr"><i style="width:' + ssrPct.toFixed(1) + '%"></i></span>' +
+          '<span class="pity-n">还差 ' + ssrLeft + ' 抽</span></div>' +
+      '</div>';
+    actionsEl.innerHTML = '<div class="overlay-actions">' + pityHtml + html + '</div>';
     Array.prototype.forEach.call(actionsEl.querySelectorAll('button'), function (btn) {
       btn.addEventListener('click', function () {
         if (btn.getAttribute('data-close')) { closeOverlay(); return; }
