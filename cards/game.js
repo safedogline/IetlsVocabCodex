@@ -832,9 +832,8 @@
       dots += '<i class="dot' + (k < i ? ' done' : (k === i ? ' now' : '')) + '"></i>';
     }
     var tip = senses.length > 1
-      ? '这个词有 ' + senses.length + ' 个义项 · 滚轮 / ←→ / 滑动看别的义项 · 点卡片看下一张'
-      : (endlessMode ? '无尽 · 点一下看下一张'
-        : (i === 0 ? '本包第 1 张 · 点一下看下一张' : (i === n - 1 ? '最后一张 · 点一下看收获' : '点一下看下一张')));
+      ? '这个词有 ' + senses.length + ' 个义项 · 滚轮 / ←→ / 左右滑看义项 · 滑到底再滑＝下一个词'
+      : (endlessMode ? '无尽 · 点一下或左滑看下一张' : (i === 0 ? '本包第 1 张 · 点一下或左滑看下一张' : (i === n - 1 ? '最后一张 · 点一下或左滑看收获' : '点一下或左滑看下一张')));
     var sdots = '';
     for (var d = 0; d < senses.length; d++) {
       sdots += '<i class="sdot' + (d === 0 ? ' now' : '') + '"></i>';
@@ -888,6 +887,8 @@
     });
     /* 义项卡横排：不显示滚动条；手机在卡面上左右滑，PC 在卡面上滚轮上下＝左右切换 */
     if (senses.length > 1) bindRailSwitch(rail, senses.length);
+    /* 连续翻：滑到最后一张还在往前滑 → 下一个词；滑到第一张还在往回滑 → 上一个词 */
+    bindSoloSwipe(rail, senses.length);
     /* 手机上左右滑动看义项，不要因为滑动触发"下一张" */
     var downX = null;
     rail.addEventListener('pointerdown', function (e) { downX = e.clientX; });
@@ -962,28 +963,60 @@
       if (Math.abs(acc) < 26) return;
       var dir = acc > 0 ? 1 : -1;
       acc = 0;
-      railTo(rail, Math.max(0, Math.min(total - 1, railIndex(rail) + dir)));
+      var idx = railIndex(rail) + dir;
+      if (idx < 0) { prevSolo(true); return; }
+      if (idx > total - 1) { soloNext(); return; }
+      railTo(rail, idx);
     }, { passive: false });
     /* 桌面端也能按住卡面横拖；手机走原生触摸滑动 */
-    var dragX = null, startLeft = 0;
+    var dragX = null, startLeft = 0, startIdx = 0;
     rail.addEventListener('pointerdown', function (e) {
       if (e.pointerType !== 'mouse') return;
       dragX = e.clientX;
       startLeft = rail.scrollLeft;
+      startIdx = railIndex(rail);
     });
     rail.addEventListener('pointermove', function (e) {
       if (dragX === null) return;
       rail.scrollLeft = startLeft - (e.clientX - dragX);
     });
-    function endDrag() {
+    function endDrag(e) {
       if (dragX === null) return;
+      var dx = (e && typeof e.clientX === 'number') ? e.clientX - dragX : 0;
       dragX = null;
+      /* 只有「起手就已经在最后一张」再往外拖才换词，拖到末张本身不算 */
+      if (dx < -40 && startIdx >= total - 1) { soloNext(); return; }
+      if (dx > 40 && startIdx <= 0) { prevSolo(true); return; }
       railTo(rail, Math.max(0, Math.min(total - 1, railIndex(rail))));
     }
     rail.addEventListener('pointerup', endDrag);
     rail.addEventListener('pointercancel', endDrag);
     rail.addEventListener('pointerleave', endDrag);
     rail.addEventListener('scroll', function () { syncSenseDots(rail); }, { passive: true });
+  }
+
+  /* 触摸「滑到头继续滑」：多义词滑过最后一张进下一个词，滑过第一张回上一个词；
+     单义词左右滑直接换词。纵向手势（翻页/滚动）一律放过。 */
+  function bindSoloSwipe(rail, total) {
+    var sx = null, sy = null, st = 0, sIdx = 0;
+    rail.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 1) { sx = null; return; }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+      sIdx = railIndex(rail);
+    }, { passive: true });
+    rail.addEventListener('touchend', function (e) {
+      if (sx === null) return;
+      var t = (e.changedTouches && e.changedTouches[0]) || null;
+      if (!t) { sx = null; return; }
+      var dx = t.clientX - sx, dy = t.clientY - sy, dt = Date.now() - st;
+      sx = null;
+      if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.2 || dt > 900) return;
+      var dir = dx < 0 ? 1 : -1;   /* 手指往左 = 往后看 */
+      /* 判据用「起手的第几张」：起手已在最后一张还继续往前滑才换词；
+         起手在第一张还继续往回滑才回上一个词。滑到末张本身只是翻义项。 */
+      if (dir > 0 && sIdx >= total - 1) { soloNext(); return; }
+      if (dir < 0 && sIdx <= 0) { prevSolo(true); return; }
+    }, { passive: true });
   }
 
   function advanceSolo() {
@@ -1828,9 +1861,22 @@
       toast('已设置');
     }, true);
   }
-  function prevSolo() {
+  function prevSolo(fromEnd) {
     if (!solo.out || solo.idx <= 0) return;
     solo.idx--; renderSolo();
+    /* 回上一个词时落在它的最后一个义项，往回翻才连得上。
+       卡宽是渲染后才算出来的，所以要等两帧再按真实 scrollWidth 贴到最右，
+       再补一次，防止 fitCardText 二次改字号把宽度又变了。 */
+    if (fromEnd) {
+      var toEnd = function () {
+        var r = solo.rail;
+        if (!r) return;
+        r.scrollLeft = Math.max(0, r.scrollWidth - r.clientWidth);
+        syncSenseDots(r);
+      };
+      requestAnimationFrame(function () { requestAnimationFrame(function () { toEnd(); }); });
+      setTimeout(toEnd, 320);
+    }
   }
   function senseStep(dir) {
     if (!solo.rail) return;
