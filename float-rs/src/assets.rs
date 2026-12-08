@@ -1,9 +1,13 @@
 // 由 tools/embed-assets.js 生成，不要手改。
 // 网页版游戏 + 图标 + 听力音频全部内联，exe 双击即可独立运行。
 pub static FILES: &[(&str, &[u8])] = &[
+    ("/cards/_sheet.html", include_bytes!("../../cards/_sheet.html")),
+    ("/cards/_sheet.js", include_bytes!("../../cards/_sheet.js")),
+    ("/cards/ach-art.js", include_bytes!("../../cards/ach-art.js")),
     ("/cards/art.js", include_bytes!("../../cards/art.js")),
     ("/cards/data.js", include_bytes!("../../cards/data.js")),
     ("/cards/examples.js", include_bytes!("../../cards/examples.js")),
+    ("/cards/fx.js", include_bytes!("../../cards/fx.js")),
     ("/cards/game.js", include_bytes!("../../cards/game.js")),
     ("/cards/icons.js", include_bytes!("../../cards/icons.js")),
     ("/cards/icons/mark-128.png", include_bytes!("../../cards/icons/mark-128.png")),

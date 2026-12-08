@@ -829,6 +829,15 @@
     renderSolo();
   }
 
+  /* 一张实体卡的目视宽度（CSS px）。开包后的卡面永远按这个大小显示，
+     不会因为显示器分辨率高、窗口高就无限放大成“巨人卡”。 */
+  var CARD_BASE_W = 244;
+  function cardWidthCap() {
+    var s = (typeof ui !== 'undefined' && ui && typeof ui.cardSize === 'number') ? ui.cardSize : 1;
+    var w = Math.round(CARD_BASE_W * s);
+    return Math.max(140, Math.min(560, w));
+  }
+
   function sizeSoloCards(rail) {
     if (!rail || !solo.out) return;
     var body = overlay.querySelector('.overlay-body');
@@ -842,12 +851,13 @@
     /* 首帧 rail 可能还没量出高度，这时按 0 算，宁可先用满高度再让下一轮收敛 */
     var extraH = railH > 10 ? Math.max(0, body.scrollHeight - railH) : 0;
     var budget = (body.clientHeight || 420) - extraH;
-    var w = Math.min(availW, budget * 300 / 440);
+    var cap = cardWidthCap();
+    var w = Math.min(availW, budget * 300 / 440, cap);
     if (w < 140) w = Math.min(140, availW);
     rail.style.setProperty('--cardw', Math.round(w) + 'px');
     /* 二分找最大可行宽：卡宽只受高度约束，直接搜「能塞进 body 的最大宽」。
        不先猜再缩，避免首帧把尺寸猜小后一路偏小。 */
-    var hiW = Math.min(availW, Math.round(body.clientHeight * 300 / 440) + 60);
+    var hiW = Math.min(availW, cap);
     var loW = 120;
     var bestW = Math.min(120, hiW);
     for (var it = 0; it < 7; it += 1) {
@@ -1767,7 +1777,7 @@
 
   /* ---------- 显示设置（字号 / 皮肤）：网页里和 exe 里都用同一套 ---------- */
   var UI_KEY = 'ielts-cards-ui';
-  var ui = { scale: 1, theme: 'night', glass: 0.86, example: false };
+  var ui = { scale: 1, theme: 'night', glass: 0.86, example: false, cardSize: 1 };
   var THEMES = [['night', '夜馆', '#0b0d11'], ['light', '雪白', '#f7f3e9'], ['paper', '米纸', '#efe6d2']];
   function loadUI() {
     try {
@@ -1777,6 +1787,7 @@
       if (raw && typeof raw.theme === 'string') ui.theme = raw.theme;
       if (raw && typeof raw.glass === 'number' && isFinite(raw.glass)) ui.glass = Math.min(1, Math.max(0, raw.glass));
       if (raw && typeof raw.example === 'boolean') ui.example = raw.example;
+      if (raw && typeof raw.cardSize === 'number' && isFinite(raw.cardSize)) ui.cardSize = Math.min(1.6, Math.max(.7, raw.cardSize));
     } catch (e) {}
   }
   function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) {} }
@@ -1800,12 +1811,26 @@
     }
     var out = document.getElementById('fontOut');
     if (out) out.textContent = Math.round(ui.scale * 100) + '%';
+    var csOut = document.getElementById('cardSizeOut');
+    if (csOut) csOut.textContent = Math.round((ui.cardSize || 1) * 100) + '%';
+    var csRange = document.getElementById('cardSizeRange');
+    if (csRange) {
+      var csv = Math.round((ui.cardSize || 1) * 100);
+      csRange.value = String(csv);
+      var cLo = Number(csRange.min), cHi = Number(csRange.max);
+      csRange.style.setProperty('--fill', (cHi > cLo ? ((csv - cLo) / (cHi - cLo)) * 100 : 100).toFixed(2) + '%');
+    }
+    if (window.__refitSolo) { try { window.__refitSolo(); } catch (e) {} }
     Array.prototype.forEach.call(document.querySelectorAll('#themeGrid .theme-card'), function (b) {
       b.classList.toggle('selected', b.getAttribute('data-theme-set') === ui.theme);
     });
   }
   function stepFont(dir) {
     ui.scale = Math.min(1.5, Math.max(.85, Math.round((ui.scale + dir * .05) * 100) / 100));
+    applyUI(); saveUI();
+  }
+  function setCardSize(pct) {
+    ui.cardSize = Math.min(1.6, Math.max(.7, Math.round(Number(pct)) / 100));
     applyUI(); saveUI();
   }
   function setGlass(value) {
@@ -2261,6 +2286,8 @@ function initShell() {
     renderThemeChips();
     var glassRange = document.getElementById('glassRange');
     if (glassRange) glassRange.addEventListener('input', function () { setGlass(Number(glassRange.value) / 100); });
+    var cardSizeRange = document.getElementById('cardSizeRange');
+    if (cardSizeRange) cardSizeRange.addEventListener('input', function () { setCardSize(Number(cardSizeRange.value)); });
     var inkInput = document.getElementById('inkInput');
     if (inkInput) {
       inkInput.addEventListener('change', function () { setInk(inkInput.value); });
