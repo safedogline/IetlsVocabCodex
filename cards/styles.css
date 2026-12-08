@@ -981,3 +981,131 @@ body[data-theme="light"] .save-code,body[data-theme="paper"] .save-code{backgrou
   #chalExit{padding:2px 8px;font-size:.76rem}
   .chal-bar{display:none}
 }
+
+/* ================= 开包：撕袋 / 闪卡 / 出货仪式 ================= */
+.pk-scene{position:relative;display:grid;place-items:center;width:100%;min-height:min(64vh,520px)}
+.pk-glow{
+  position:absolute;left:50%;top:50%;width:min(78vw,520px);aspect-ratio:1;translate:-50% -50%;
+  border-radius:50%;pointer-events:none;opacity:0;transition:opacity .2s linear;
+  background:radial-gradient(circle,rgba(255,246,214,.95),rgba(255,214,120,.42) 34%,rgba(255,196,80,.12) 58%,transparent 72%);
+  filter:blur(2px);
+}
+.pk-wrap{position:relative;width:clamp(190px,26vh,268px);aspect-ratio:240/340;perspective:900px;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+.pk-wrap.grabbing{cursor:grabbing}
+.pk-half{position:absolute;inset:0;will-change:transform}
+.pk-half .pack-svg{display:block;width:100%;height:100%;border-radius:8px}
+.pk-half.pk-top{transform-origin:12% 24%;filter:drop-shadow(0 18px 24px rgba(0,0,0,.45))}
+.pk-half.pk-bot{z-index:1}
+.pk-half.pk-bot .pack-svg{box-shadow:0 40px 80px -30px rgba(0,0,0,.95)}
+.pk-wrap::after{ /* 撕口高光 */
+  content:"";position:absolute;left:0;right:0;top:23%;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,250,230,.95),rgba(255,214,140,.8),transparent);
+  opacity:0;transition:opacity .18s;filter:blur(.5px);
+}
+.pk-wrap.peeling::after{opacity:.9}
+.pk-fiber{position:absolute;width:2px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,220,150,0));
+  pointer-events:none;opacity:0;transform-origin:bottom center;border-radius:2px}
+.pk-wrap.peeling .pk-fiber{opacity:.85}
+.pk-arrow{
+  position:absolute;left:50%;top:50%;translate:-50% -50%;width:54px;height:54px;border-radius:50%;
+  display:grid;place-items:center;color:#2a1c06;background:rgba(255,246,220,.92);
+  box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 6px rgba(255,246,220,.18);
+  font-size:22px;font-weight:700;pointer-events:none;animation:hintNudge 1.9s ease-in-out infinite;
+}
+.pk-wrap.peeling .pk-arrow,.pk-wrap.torn .pk-arrow{opacity:0;transition:opacity .2s}
+@keyframes hintNudge{0%,100%{transform:translateX(-12px);opacity:.9}50%{transform:translateX(14px);opacity:1}}
+.pk-wrap.breathe{animation:packBreathe 3.4s ease-in-out infinite}
+@keyframes packBreathe{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-.6deg)}}
+.pk-wrap.torn{animation:none}
+.pk-wrap.torn .pk-top{animation:tearOff .5s cubic-bezier(.3,.7,.4,1) forwards}
+@keyframes tearOff{
+  0%{opacity:1}
+  100%{transform:translate(96px,-86px) rotate(16deg);opacity:0}
+}
+.pk-wrap.torn .pk-bot{animation:packFall .5s ease-in forwards}
+@keyframes packFall{0%{opacity:1}60%{opacity:1}100%{opacity:0;transform:translateY(18px) scale(.97)}}
+
+.fx-flash{position:fixed;inset:0;z-index:390;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,244,210,.92),transparent 62%);animation:fxFlash .72s ease-out forwards}
+@keyframes fxFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+
+.fx-rays{
+  position:absolute;left:50%;top:50%;width:min(150vmin,900px);aspect-ratio:1;translate:-50% -50%;
+  pointer-events:none;z-index:0;opacity:0;mix-blend-mode:screen;
+  animation:raysIn 2.1s ease-out forwards;
+}
+.fx-rays::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,
+    rgba(255,255,255,.85) 0 2.2deg,transparent 2.2deg 9deg,
+    rgba(255,255,255,.55) 9deg 10.4deg,transparent 10.4deg 17deg,
+    rgba(255,255,255,.8) 17deg 19.2deg,transparent 19.2deg 26deg);
+  -webkit-mask:radial-gradient(circle,#000 8%,rgba(0,0,0,.85) 26%,transparent 66%);
+          mask:radial-gradient(circle,#000 8%,rgba(0,0,0,.85) 26%,transparent 66%);
+  animation:raysSpin 9s linear infinite;
+}
+.fx-rays.r-SSR::before{filter:hue-rotate(8deg) saturate(.6) brightness(1.25)}
+.fx-rays.r-UR::before{
+  filter:saturate(1.6);
+  background:conic-gradient(from 0deg,
+    #ff5f8f 0 3deg,transparent 3deg 9deg,#ffb04a 9deg 12deg,transparent 12deg 18deg,
+    #ffe45c 18deg 21deg,transparent 21deg 27deg,#4fdc93 27deg 30deg,transparent 30deg 36deg,
+    #4fb0ff 36deg 39deg,transparent 39deg 45deg,#9a6bff 45deg 48deg,transparent 48deg 54deg);
+}
+@keyframes raysIn{0%{opacity:0;scale:.55}18%{opacity:.95;scale:1}70%{opacity:.55}100%{opacity:0;scale:1.12}}
+@keyframes raysSpin{to{rotate:360deg}}
+
+.rar-banner{
+  position:absolute;left:50%;top:6%;translate:-50% 0;z-index:5;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  animation:bannerIn 2s cubic-bezier(.2,.8,.3,1) forwards;
+}
+.rar-banner .rb-word{
+  font-family:var(--serif,Georgia,serif);font-size:clamp(20px,4.4vmin,34px);letter-spacing:.22em;
+  background:linear-gradient(180deg,#fff8dc,#ffd76a 45%,#b8862a);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 10px rgba(255,190,60,.55));
+}
+.rar-banner.r-UR .rb-word{
+  background:linear-gradient(100deg,#ff5f8f,#ffb04a 28%,#ffe45c 48%,#4fdc93 68%,#4fb0ff 84%,#9a6bff);
+  -webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 2px 14px rgba(255,120,200,.6));
+}
+.rar-banner .rb-name{font-size:.78rem;letter-spacing:.2em;color:rgba(255,250,235,.85)}
+.rar-banner .rb-glow{position:absolute;left:50%;top:50%;translate:-50% -50%;width:120%;height:260%;
+  background:radial-gradient(ellipse,rgba(255,220,140,.5),transparent 68%);filter:blur(10px);z-index:-1}
+@keyframes bannerIn{0%{opacity:0;transform:translateY(-12px) scale(.86)}16%{opacity:1;transform:translateY(0) scale(1.04)}26%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+
+/* 翻牌：卡背 → 卡面 */
+.rcard{perspective:1000px}
+.rcard.flip-on .rcard-inner{transform-style:preserve-3d;transition:transform .66s cubic-bezier(.2,.85,.25,1)}
+.rcard.flip-on.flipped .rcard-inner{transform:rotateY(180deg)}
+.rcard.flip-on .rcard-front{backface-visibility:hidden;transform:rotateY(180deg)}
+.rcard-back{
+  position:absolute;inset:0;border-radius:8px;overflow:hidden;backface-visibility:hidden;
+  display:grid;place-items:center;
+  background:
+    radial-gradient(circle at 50% 38%,rgba(255,238,200,.16),transparent 62%),
+    repeating-linear-gradient(45deg,rgba(255,255,255,.045) 0 2px,transparent 2px 7px),
+    linear-gradient(160deg,#1e2130,#12141d 55%,#1b1f2c);
+  box-shadow:0 22px 46px -20px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,235,190,.28),inset 0 0 0 6px rgba(255,235,190,.07);
+}
+.rcard-back::before{
+  content:"";position:absolute;inset:8px;border-radius:5px;border:1px solid rgba(255,235,190,.3);
+  background:repeating-linear-gradient(0deg,rgba(255,235,190,.05) 0 1px,transparent 1px 6px);
+}
+.rcard-back .rb-mark{width:34%;opacity:.92;filter:drop-shadow(0 0 12px rgba(255,214,120,.45))}
+.rcard-back .rb-orn{position:absolute;inset:0;background:
+  radial-gradient(circle at 50% 50%,rgba(255,214,120,.14),transparent 46%);
+  pointer-events:none}
+.rcard-back .rb-tag{position:absolute;bottom:9%;font-family:var(--mono);font-size:8px;letter-spacing:.36em;color:rgba(255,235,190,.55)}
+
+@media (prefers-reduced-motion:reduce){
+  .pk-wrap.breathe,.pk-arrow{animation:none}
+  .rcard.flip-on .rcard-inner{transition-duration:.18s}
+  .fx-rays::before{animation:none}
+}
+
+/* 发牌：卡片从包里升起 */
+@keyframes cardDeal{0%{opacity:0;transform:translateY(34px) scale(.94)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.rcard.flip-on{animation:cardDeal .5s cubic-bezier(.2,.85,.3,1) both}
+.reveal{position:relative}

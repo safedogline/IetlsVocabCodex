@@ -550,8 +550,7 @@
     revealEl.innerHTML = '';
     actionsEl.innerHTML = '';
     var topic = pack.kind === 'topic' ? TOPICS[pack.topic] : null;
-    packStage.innerHTML = '<div class="pack-big" id="packBig">' + ART.pack(pack, topic) + '</div>' +
-      '<p class="pack-hint">' + (pack.kind === 'topic' ? '向右轻拖 · 撕开卡包' : '轻点开包') + '</p>';
+    packStage.innerHTML = buildPackScene(pack, topic);
     var budget = [];
     var cost = pack.cost;
     var canInk = state.ink >= cost;
@@ -582,27 +581,120 @@
     bindTear();
   }
 
+  /* 卡包撕口：一条锯齿缝，把包分成上下两半 */
+  function buildPackScene(pack, topic) {
+    var Z = [];
+    for (var i = 0; i <= 12; i += 1) {
+      Z.push([i / 12 * 100, 23.4 + (i % 2 ? 2.3 : -2.1) + (i % 3 ? 0.6 : -0.4)]);
+    }
+    function pts(arr) {
+      return arr.map(function (q) { return q[0].toFixed(2) + '% ' + q[1].toFixed(2) + '%'; }).join(', ');
+    }
+    var topClip = 'polygon(0% 0%, 100% 0%, 100% ' + Z[Z.length - 1][1].toFixed(2) + '%, ' + pts(Z.slice().reverse()) + ')';
+    var botClip = 'polygon(' + pts(Z) + ', 100% 100%, 0% 100%)';
+    var svg = ART.pack(pack, topic);
+    var fibers = '';
+    for (var f = 0; f < 9; f += 1) {
+      var fx = 6 + f * 11 + (f % 2 ? 3 : 0);
+      fibers += '<i class="pk-fiber" style="left:' + fx + '%;top:' + (21.2 + (f % 3) * 2.2).toFixed(1) + '%;height:' + (6 + (f % 4) * 4) + 'px;rotate:' + (f % 2 ? 14 : -18) + 'deg"></i>';
+    }
+    return '<div class="pk-scene">' +
+      '<div class="pk-glow"></div>' +
+      '<div class="pk-wrap breathe" id="packBig">' +
+        '<div class="pk-half pk-bot" style="clip-path:' + botClip + '">' + svg + '</div>' +
+        '<div class="pk-half pk-top" style="clip-path:' + topClip + '">' + svg + '</div>' +
+        fibers +
+        (pack.kind === 'topic' ? '<span class="pk-arrow" aria-hidden="true">→</span>' : '') +
+      '</div>' +
+      '<p class="pack-hint">' + (pack.kind === 'topic' ? '按住卡包向右轻拖 · 撕开封口' : '轻点开包') + '</p>' +
+    '</div>';
+  }
+
+  var TEAR_THRESHOLD = 0.55;
+
+  function commitTear() {
+    var wrap = document.getElementById('packBig');
+    if (!wrap || wrap.classList.contains('torn')) return;
+    wrap.classList.remove('peeling', 'breathe');
+    wrap.classList.add('torn');
+    var r = wrap.getBoundingClientRect();
+    if (window.FX) {
+      FX.sfx.tear();
+      FX.shreds(r, 'SSR', 34);
+      FX.dust(r.left + r.width / 2, r.top + r.height * 0.23, 'SSR', 26, 130);
+    }
+    setTimeout(function () {
+      var a = chooserActions.filter(function (b) { return !b.disabled; })[0];
+      if (!a) {
+        wrap.classList.remove('torn');
+        wrap.classList.add('breathe');
+        toast('墨滴不够：这一包要 ' + (currentPack ? currentPack.cost : 0) + '，去图鉴翻翻、或开个小包攒一点');
+        return;
+      }
+      a.act();
+    }, 300);
+  }
+
   function bindTear() {
-    var big = document.getElementById('packBig');
-    if (!big) return;
-    var sy = 0, sx = 0, dragging = false;
-    big.addEventListener('pointerdown', function (e) { dragging = true; sx = e.clientX; big.classList.add('dragging'); big.setPointerCapture(e.pointerId); });
-    big.addEventListener('pointermove', function (e) {
-      if (!dragging) return;
-      var dx = e.clientX - sx;
-      big.style.transform = 'translateX(' + Math.max(0, Math.min(90, dx)) + 'px) rotate(' + (Math.max(0, dx) * 0.06) + 'deg)';
+    var wrap = document.getElementById('packBig');
+    if (!wrap) return;
+    var top = wrap.querySelector('.pk-top');
+    var scene = wrap.parentNode;
+    var glow = (scene && scene.querySelector('.pk-glow')) || wrap.querySelector('.pk-glow');
+    var sx = 0, dx = 0, dragging = false, lastPeel = 0, suppress = false;
+    var fibers = wrap.querySelectorAll('.pk-fiber');
+
+    function paint(p) {
+      if (!top) return;
+      var W = wrap.offsetWidth || 190, H = wrap.offsetHeight || 269;
+      /* 左→右撕开封口：上半片向右上掀起，带一点倾斜与剪切，幅度随拖动线性增大 */
+      top.style.transform = 'translate(' + (p * W * 0.58).toFixed(1) + 'px,' + (-p * H * 0.17).toFixed(1) + 'px)' +
+        ' rotate(' + (p * 8.5).toFixed(2) + 'deg) skewX(' + (-p * 3).toFixed(2) + 'deg)';
+      if (glow) { glow.style.opacity = (p * 0.95).toFixed(2); glow.style.transform = 'scale(' + (1 + p * 0.5).toFixed(2) + ')'; }
+      wrap.classList.toggle('peeling', p > 0.02);
+      wrap.style.setProperty('--pkT', p.toFixed(3));
+      for (var i = 0; i < fibers.length; i += 1) {
+        fibers[i].style.transform = 'scaleY(' + (0.3 + p * 2.4).toFixed(2) + ')';
+      }
+    }
+
+    wrap.addEventListener('pointerdown', function (e) {
+      if (wrap.classList.contains('torn')) return;
+      if (typeof e.button === 'number' && e.button !== 0) return;
+      dragging = true; suppress = false; sx = e.clientX; dx = 0; lastPeel = 0;
+      wrap.classList.add('grabbing');
+      wrap.classList.remove('breathe');
+      try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
     });
-    big.addEventListener('pointerup', function (e) {
+    wrap.addEventListener('pointermove', function (e) {
       if (!dragging) return;
-      dragging = false; big.classList.remove('dragging');
-      var dx = e.clientX - sx;
-      big.style.transform = '';
-      if (dx > 60) { big.dataset.opened = '1'; openNow(currentPack, 1, 'auto'); }
+      dx = e.clientX - sx;
+      if (Math.abs(dx) > 6) suppress = true;
+      var p = Math.max(0, Math.min(1, dx / 100));
+      paint(p);
+      if (p - lastPeel > 0.13) { lastPeel = p; if (window.FX) FX.sfx.peel(p); }
+      e.preventDefault();
     });
-    big.addEventListener('pointercancel', function () { dragging = false; big.classList.remove('dragging'); big.style.transform = ''; });
+    function release(e) {
+      if (!dragging) return;
+      dragging = false;
+      wrap.classList.remove('grabbing');
+      var p = Math.max(0, Math.min(1, dx / 100));
+      if (p >= TEAR_THRESHOLD) { commitTear(); return; }
+      if (top) { top.style.transition = 'transform .32s cubic-bezier(.2,.9,.3,1)'; top.style.transform = ''; }
+      if (glow) { glow.style.transition = 'opacity .32s linear'; glow.style.opacity = '0'; }
+      wrap.classList.remove('peeling');
+      for (var i = 0; i < fibers.length; i += 1) fibers[i].style.transform = '';
+      setTimeout(function () { if (top) top.style.transition = ''; if (glow) glow.style.transition = ''; }, 340);
+      setTimeout(function () { if (!wrap.classList.contains('torn')) wrap.classList.add('breathe'); }, 340);
+    }
+    wrap.addEventListener('pointerup', release);
+    wrap.addEventListener('pointercancel', release);
+
     /* 点哪儿都算点：整个开包区（卡包本体 + 下面的提示文字）都能开，不必精确命中卡包 */
-    big.parentNode.addEventListener('click', function () {
-      if (big.dataset.opened) return;
+    wrap.parentNode.addEventListener('click', function () {
+      if (wrap.classList.contains('torn')) return;
+      if (suppress) { suppress = false; return; }
       var a = chooserActions.filter(function (b) { return !b.disabled; })[0];
       if (a) { a.act(); return; }
       var p = currentPack;
@@ -622,13 +714,25 @@
     if (n === 10) state.tenDone = (state.tenDone || 0) + 1;
     var out = doPull(pack, n === 10 ? 10 : pack.count, endless ? { endless: true } : null);
     currentResults = out;
-    /* 开包动画 */
-    packStage.classList.add('pack-open');
-    var flash = document.createElement('div');
-    flash.className = 'flash';
-    document.body.appendChild(flash);
-    setTimeout(function () { flash.remove(); }, 720);
-    setTimeout(function () { showReveal(pack, out); }, 420);
+    /* 开包动画：拖拽撕开的接上后半段；点按钮的直接播完整撕包 */
+    var wrap = document.getElementById('packBig');
+    var alreadyTorn = wrap && wrap.classList.contains('torn');
+    if (window.FX) {
+      FX.flash('rgba(255,241,208,.9)');
+      FX.sfx.whoosh();
+    }
+    if (!alreadyTorn) {
+      if (wrap) { wrap.classList.remove('peeling', 'breathe'); wrap.classList.add('torn'); }
+      if (window.FX && wrap) {
+        var rr = wrap.getBoundingClientRect();
+        FX.sfx.tear();
+        FX.shreds(rr, 'SSR', 30);
+        FX.dust(rr.left + rr.width / 2, rr.top + rr.height * 0.23, 'SSR', 22, 120);
+      }
+      setTimeout(function () { showReveal(pack, out); }, 430);
+    } else {
+      setTimeout(function () { showReveal(pack, out); }, 210);
+    }
   }
 
   /* ---------- 义项：一个词有几个意思，就是几张卡 ---------- */
@@ -817,6 +921,26 @@
     if (neededOverflow()) front.classList.add('is-clip');
   }
 
+  function mountCardBack(card) {
+    var inner = card.querySelector('.rcard-inner');
+    if (!inner || inner.querySelector('.rcard-back')) return;
+    var back = document.createElement('div');
+    back.className = 'rcard-back';
+    back.innerHTML = '<i class="rb-orn"></i><img class="rb-mark" src="icons/mark-128.png" alt=""><span class="rb-tag">VOCAB CODEX</span>';
+    inner.insertBefore(back, inner.firstChild);
+  }
+
+  function revealMoment(card, c) {
+    var host = overlay.querySelector('.overlay-body') || document.body;
+    var rect = card.getBoundingClientRect();
+    if (window.FX) {
+      FX.sfx.flip();
+      FX.cardReveal(host, rect, c.r, c.w);
+    }
+    if (c.r !== 'N') setTimeout(function () { burst(card, c.r); }, 60);
+    if (c.r === 'UR') toast('UR 至臻 · ' + c.w);
+  }
+
   function renderSolo() {
     var out = solo.out, n = out.results.length, i = solo.idx;
     if (document.hidden) {
@@ -877,13 +1001,38 @@
     solo.card = rail;
     solo.rail = rail;
     sizeSoloCards(rail);
+    /* 卡背 → 翻牌：第一张翻到正面的一刻播稀有度仪式 */
+    var dealt = [];
+    for (var ci = 0; ci < rail.children.length; ci += 1) {
+      var cc = rail.children[ci].querySelector('.rcard');
+      if (cc) dealt.push(cc);
+    }
+    dealt.forEach(function (card, k) {
+      mountCardBack(card);
+      card.classList.add('flip-on');
+      if (k === 0) {
+        setTimeout(function () {
+          card.classList.add('flipped');
+          revealMoment(card, c);
+        }, 230);
+      } else {
+        card.classList.add('flipped');
+      }
+    });
     requestAnimationFrame(function () {
       sizeSoloCards(rail);
-      /* 图片加载完再量一次，避免首帧高度误差；字号自适应也随之重算 */
+      /* 图片加载完再量一次，避免首帧高度误差；字号自适应也随之重算。
+         翻牌动画期间不量（3D 变换会让 getBoundingClientRect 失真），等翻完再量。 */
       setTimeout(function () {
         sizeSoloCards(rail);
-        for (var si = 0; si < rail.children.length; si += 1) fitCardText(rail.children[si]);
+        if (!rail.querySelector('.flip-on')) {
+          for (var si = 0; si < rail.children.length; si += 1) fitCardText(rail.children[si]);
+        }
       }, 320);
+      setTimeout(function () {
+        sizeSoloCards(rail);
+        for (var sj = 0; sj < rail.children.length; sj += 1) fitCardText(rail.children[sj]);
+      }, 1020);
     });
     /* 义项卡横排：不显示滚动条；手机在卡面上左右滑，PC 在卡面上滚轮上下＝左右切换 */
     if (senses.length > 1) bindRailSwitch(rail, senses.length);
@@ -896,8 +1045,6 @@
       if (downX !== null && Math.abs(e.clientX - downX) > 8) { e.stopPropagation(); }
       downX = null;
     }, true);
-    if (c.r !== 'N') setTimeout(function () { burst(rail, c.r); }, 80);
-    if (c.r === 'UR') toast('UR 至臻 · ' + c.w);
 
     if (endlessMode) {
       /* 无尽：结束 → 上一张 → 下一张（三个都是普通按钮，不突出任何一个） */
@@ -2083,6 +2230,14 @@ function initShell() {
         applyUI();
         if (!overlay.hidden && !revealWrap.hidden) renderSolo();
         if (!document.getElementById('cardModal').hidden) openDetail(solo.idx);
+      });
+    }
+    var sfxChip = document.getElementById('sfxChip');
+    if (sfxChip && window.FX) {
+      sfxChip.checked = FX.soundOn();
+      sfxChip.addEventListener('change', function () {
+        FX.setSound(sfxChip.checked);
+        if (sfxChip.checked) FX.sfx.flip();
       });
     }
     if (!inShell()) {

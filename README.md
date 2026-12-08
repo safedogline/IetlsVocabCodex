@@ -52,6 +52,20 @@ node tools/serve-cards.js        # 默认 http://127.0.0.1:38888/
   所以手机上可以「一直划、一直学」，不用点卡片。
 - 抽卡按钮从左到右是**上一张 · 全开 · 下一张**（无尽模式是**结束 · 上一张 · 下一张**），同一档普通按钮样式。
 
+### 开包特效（撕包 / 出货仪式 / 音效）
+
+参考 100bcards 的开包手感做的，全部本地生成，离线可用（`cards/fx.js`）：
+
+- **撕包**：卡包上有锯齿封口和 9 根卡纸纤维。**按住卡包从左往右拖**，上半片向右上掀起（平移 + 倾斜 + 剪切随拖动线性增大），
+  封口透出金色光，纤维拉长；拖过 55% 松手即撕开——纸屑飞散、包体下落、卡牌从卡背翻开。拖不够松手会回弹。
+  不想拖也行：直接点卡包或按开包按钮，同样补播撕包动画。
+- **卡背 → 翻牌**：每张卡先露卡背（深色菱纹 + 金色徽记），再 3D 翻到正面；每翻一张播一次翻牌声，稀有度越高音越亮。
+- **出货仪式**：SR 以上翻面瞬间，全屏闪光 + 旋转光柱（SSR 金色、UR 七彩）+ 稀有度横幅（「SSR 珍稀」「UR 至臻」）+ 光尘；
+  UR 额外撒彩纸 + 屏幕震动 + 提示。
+- **音效**：全部用 WebAudio 现场合成（撕纸噪声、撕开封条的低频、翻牌、出货和弦），不打包任何音频文件。
+  设置里可关（「开包音效」）。
+- 尊重系统「减少动态效果」：该开时自动降级，不闪不震。
+
 ![开包](docs/screenshots/game-reveal.png)
 ![收获](docs/screenshots/game-summary.png)
 
@@ -211,7 +225,7 @@ node ../tools/build-ico.js            # 由 cards/icons/mark-*.png 重打 ICO
 ## 目录
 
 ```
-cards/        游戏本体（index.html / game.js / art.js / data.js / senses.js / examples.js / icons.js / mark.svg）
+cards/        游戏本体（index.html / game.js / fx.js 开包特效与音效 / art.js / data.js / senses.js / examples.js / icons.js / mark.svg）
 float-rs/     透明桌面壳（Rust + wry + DirectComposition；src/assets.rs 是内联资源清单）
 tools/        数据管线：词库→卡片、义项拆分、图标映射与审计、例句、百科查询、插画工作表、内联打包、图标栅格化、静态服务器
 ielts/        词库与听力音频（数据源；运行时不需要，已内联进 exe）
