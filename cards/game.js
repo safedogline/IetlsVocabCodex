@@ -92,7 +92,7 @@
     return {
       v: 1, level: 1, xp: 0, ink: 300, ticket: 2, starTicket: 0,
       pity: 0, ssrPity: 0, pulls: 0, packs: 0, tenDone: 0,
-      own: {}, ach: {}, chal: { active: null, pass: {} }, born: Date.now()
+      own: {}, ach: {}, chal: { active: null, pass: {}, ans: 0, all: 0, best: 0, perfect: {} }, born: Date.now()
     };
   }
   var state;
@@ -102,8 +102,13 @@
   } catch (e) { state = fresh(); }
   if (!state || typeof state !== 'object') state = fresh();
   ['own', 'ach'].forEach(function (k) { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
-  if (!state.chal || typeof state.chal !== 'object') state.chal = { active: null, pass: {} };
+  if (!state.chal || typeof state.chal !== 'object') state.chal = { active: null, pass: {}, ans: 0, all: 0, best: 0, perfect: {} };
   if (!state.chal.pass || typeof state.chal.pass !== 'object') state.chal.pass = {};
+  if (!state.chal.perfect || typeof state.chal.perfect !== 'object') state.chal.perfect = {};
+  ['ans', 'all', 'best'].forEach(function (k) {
+    if (typeof state.chal[k] !== 'number' || !isFinite(state.chal[k]) || state.chal[k] < 0) state.chal[k] = 0;
+    state.chal[k] = Math.floor(state.chal[k]);
+  });
   Object.keys(state.chal.pass).forEach(function (id) { if (!byId[id]) delete state.chal.pass[id]; });
   if (typeof state.chal.active !== 'number' || state.chal.active < 0 || state.chal.active >= TOPICS.length) state.chal.active = null;
 
@@ -159,6 +164,15 @@
       out.chal.pass[id] = typeof v === 'number' && isFinite(v) ? Math.floor(v) : 1;
     });
     if (typeof chal.active === 'number' && chal.active >= 0 && chal.active < TOPICS.length) out.chal.active = Math.floor(chal.active);
+    ['ans', 'all', 'best'].forEach(function (k) {
+      var v = Number(chal[k]);
+      if (isFinite(v) && v > 0) out.chal[k] = Math.floor(v);
+    });
+    var perf = chal.perfect || {};
+    Object.keys(perf).forEach(function (k) {
+      if (!byId[k] && !(k.charAt(0) === 't' && byTopic[Number(k.slice(1))])) return;
+      if (perf[k]) out.chal.perfect[k] = 1;
+    });
     return out;
   }
   function encodeSave() {
@@ -330,20 +344,59 @@
 
   /* ---------- 成就 ---------- */
   var ACH = [
+    /* —— 开卷 / 收藏 —— */
     { id: 'first', name: '初次开卷', desc: '打开你的第一个卡包。', rew: 80, test: function () { return state.packs >= 1; } },
     { id: 'c10', name: '十指连心', desc: '图鉴里收下 10 张卡。', rew: 60, test: function () { return ownedCount() >= 10; } },
     { id: 'c50', name: '半架书香', desc: '收下 50 张卡。', rew: 140, test: function () { return ownedCount() >= 50; } },
     { id: 'c200', name: '小有收藏', desc: '收下 200 张卡。', rew: 320, test: function () { return ownedCount() >= 200; } },
     { id: 'c500', name: '半壁词山', desc: '收下 500 张卡。', rew: 700, test: function () { return ownedCount() >= 500; } },
     { id: 'c1000', name: '千词斩', desc: '收下 1000 张卡。', rew: 1500, test: function () { return ownedCount() >= 1000; } },
+    { id: 'c2000', name: '两千灯火', desc: '收下 2000 张卡。', rew: 3200, test: function () { return ownedCount() >= 2000; } },
+    { id: 'c3674', name: '整座词山', desc: '收齐全库 3674 张卡。', rew: 8888, test: function () { return CARDS.every(function (c) { return !!state.own[c.i]; }); } },
+    /* —— 稀有度 —— */
     { id: 'sr1', name: '第一缕金', desc: '抽到第一张 SR。', rew: 60, test: function () { return hasRarity('SR'); } },
     { id: 'sr50', name: '超稀有收藏家', desc: '拥有 50 张 SR 以上。', rew: 260, test: function () { return countR('SR') >= 50; } },
+    { id: 'sr300', name: '金线满架', desc: '拥有 300 张 SR 以上。', rew: 900, test: function () { return countR('SR') >= 300; } },
     { id: 'ssr1', name: '极稀有之瞳', desc: '抽到第一张 SSR。', rew: 200, test: function () { return hasRarity('SSR'); } },
-    { id: 'ur1', name: '至臻 · 十二峰', desc: '抽到第一张 UR「词王」。', rew: 1000, test: function () { return hasRarity('UR'); } },
+    { id: 'ssr20', name: '二十极稀有', desc: '拥有 20 张 SSR 以上。', rew: 700, test: function () { return countR('SSR') >= 20; } },
+    { id: 'ur1', name: '至臻 · 首位词王', desc: '抽到第一张 UR「词王」。', rew: 1000, test: function () { return hasRarity('UR'); } },
+    { id: 'ur10', name: '十位词王', desc: '抽出 10 张 UR。', rew: 2400, test: function () { return countR('UR') >= 10; } },
+    { id: 'ur50', name: '词王册', desc: '抽出 50 张 UR。', rew: 6000, test: function () { return countR('UR') >= 50; } },
+    /* —— 主题 / 十连 / 等级 —— */
     { id: 'topic1', name: '一主题全收', desc: '把任意一个主题的卡牌收全。', rew: 600, test: function () { return TOPICS.some(function (t, i) { return byTopic[i].every(function (c) { return !!state.own[c.i]; }); }); } },
+    { id: 'topic3', name: '三柜齐整', desc: '收全三个主题的卡牌。', rew: 1800, test: function () { return TOPICS.filter(function (t, i) { return byTopic[i].every(function (c) { return !!state.own[c.i]; }); }).length >= 3; } },
     { id: 'ten1', name: '十连之夜', desc: '完成一次十连开包。', rew: 120, test: function () { return state.tenDone >= 1; } },
+    { id: 'ten5', name: '十连老手', desc: '完成 5 次十连开包。', rew: 600, test: function () { return state.tenDone >= 5; } },
     { id: 'lv5', name: '夜巡者', desc: '收藏等级达到 5 级。', rew: 150, test: function () { return state.level >= 5; } },
     { id: 'lv10', name: '博物馆长', desc: '收藏等级达到 10 级。', rew: 400, test: function () { return state.level >= 10; } },
+    { id: 'lv20', name: '大馆长', desc: '收藏等级达到 20 级。', rew: 1500, test: function () { return state.level >= 20; } },
+    { id: 'packs50', name: '开包五十', desc: '累计开包 50 次。', rew: 500, test: function () { return state.packs >= 50; } },
+    { id: 'packs200', name: '开包两百', desc: '累计开包 200 次。', rew: 1800, test: function () { return state.packs >= 200; } },
+    { id: 'pulls1000', name: '千抽', desc: '累计抽卡 1000 次。', rew: 1500, test: function () { return state.pulls >= 1000; } },
+    /* —— 挑战：答题 —— */
+    { id: 'ch_first', name: '初次破题', desc: '挑战里第一次答对。', rew: 100, test: function () { return (state.chal.ans || 0) >= 1; } },
+    { id: 'ch_ans10', name: '小试牛刀', desc: '挑战累计答对 10 题。', rew: 200, test: function () { return (state.chal.ans || 0) >= 10; } },
+    { id: 'ch_ans50', name: '五十题', desc: '挑战累计答对 50 题。', rew: 600, test: function () { return (state.chal.ans || 0) >= 50; } },
+    { id: 'ch_ans200', name: '两百题', desc: '挑战累计答对 200 题。', rew: 2000, test: function () { return (state.chal.ans || 0) >= 200; } },
+    { id: 'ch_ans500', name: '五百题 · 铁壁', desc: '挑战累计答对 500 题。', rew: 5000, test: function () { return (state.chal.ans || 0) >= 500; } },
+    { id: 'ch_ans1000', name: '千题之光', desc: '挑战累计答对 1000 题。', rew: 10000, test: function () { return (state.chal.ans || 0) >= 1000; } },
+    /* —— 挑战：连对 —— */
+    { id: 'ch_streak10', name: '连对十题', desc: '一口气连对 10 题。', rew: 300, test: function () { return (state.chal.best || 0) >= 10; } },
+    { id: 'ch_streak20', name: '连对二十', desc: '一口气连对 20 题。', rew: 800, test: function () { return (state.chal.best || 0) >= 20; } },
+    { id: 'ch_streak30', name: '连对三十', desc: '一口气连对 30 题。', rew: 1600, test: function () { return (state.chal.best || 0) >= 30; } },
+    { id: 'ch_streak50', name: '连对五十', desc: '一口气连对 50 题。', rew: 3600, test: function () { return (state.chal.best || 0) >= 50; } },
+    /* —— 挑战：掌握 —— */
+    { id: 'ch_m1', name: '首个掌握', desc: '掌握第一个单词。', rew: 150, test: function () { return chalTotalPassed() >= 1; } },
+    { id: 'ch_m10', name: '掌握十字', desc: '掌握 10 个单词。', rew: 400, test: function () { return chalTotalPassed() >= 10; } },
+    { id: 'ch_m50', name: '掌握五十', desc: '掌握 50 个单词。', rew: 1200, test: function () { return chalTotalPassed() >= 50; } },
+    { id: 'ch_m100', name: '掌握一百', desc: '掌握 100 个单词。', rew: 2600, test: function () { return chalTotalPassed() >= 100; } },
+    { id: 'ch_m300', name: '掌握三百', desc: '掌握 300 个单词。', rew: 7000, test: function () { return chalTotalPassed() >= 300; } },
+    /* —— 挑战：通关 —— */
+    { id: 'ch_pack1', name: '首包通关', desc: '把一个卡包的单词全部掌握。', rew: 800, test: function () { return chalPacksDone() >= 1; } },
+    { id: 'ch_pack3', name: '三包通关', desc: '通关三个卡包。', rew: 2400, test: function () { return chalPacksDone() >= 3; } },
+    { id: 'ch_pack5', name: '五包通关', desc: '通关五个卡包。', rew: 4500, test: function () { return chalPacksDone() >= 5; } },
+    { id: 'ch_perfect', name: '零失误', desc: '一次挑战零错通关任意卡包。', rew: 3000, test: function () { return chalPerfectCount() >= 1; } },
+    { id: 'ch_acc90', name: '九成准头', desc: '累计答对 50 题且正确率 ≥ 90%。', rew: 2000, test: function () { return (state.chal.ans || 0) >= 50 && (state.chal.ans || 0) / (state.chal.all || 1) >= 0.9; } },
   ];
   function hasRarity(r) { return Object.keys(state.own).some(function (id) { return byId[id] && byId[id].r === r; }); }
   function countR(min) {
@@ -1233,11 +1286,20 @@
       stat('LV.' + state.level, '收藏等级');
     var box = document.getElementById('achList');
     box.innerHTML = '';
+    var got = 0;
+    ACH.forEach(function (a) { if (state.ach[a.id]) got++; });
+    var head = document.getElementById('achCount');
+    if (head) head.textContent = '已解锁 ' + got + ' / ' + ACH.length;
     ACH.forEach(function (a) {
       var done = !!state.ach[a.id];
       var el = document.createElement('div');
-      el.className = 'ach' + (done ? ' done' : '');
-      el.innerHTML = '<div class="ach-mark">' + (done ? '✓' : '·') + '</div><div><h3>' + a.name + '</h3><p>' + a.desc + '</p><div class="rew">+ ' + a.rew + ' 墨滴</div></div>';
+      el.className = 'ach' + (done ? ' done' : ' locked');
+      var badge = (window.ACH_ART && window.ACH_ART.has(a.id))
+        ? window.ACH_ART.icon(a.id, { size: 58, locked: !done })
+        : '<div class="ach-mark">' + (done ? '✓' : '·') + '</div>';
+      el.innerHTML = '<div class="ach-badge">' + badge + (done ? '<i class="ach-seal">✓</i>' : '') + '</div>' +
+        '<div class="ach-body"><h3>' + a.name + '</h3><p>' + a.desc + '</p>' +
+        '<div class="rew">' + (done ? '已解锁' : '未解锁') + ' · + ' + a.rew + ' 墨滴</div></div>';
       box.appendChild(el);
     });
   }
@@ -1253,6 +1315,12 @@
     return n;
   }
   function chalTotalPassed() { return chalCount(CARDS); }
+  function chalPacksDone() {
+    var n = 0;
+    TOPICS.forEach(function (t, i) { if (byTopic[i].length && chalCount(byTopic[i]) === byTopic[i].length) n++; });
+    return n;
+  }
+  function chalPerfectCount() { return Object.keys(state.chal.perfect || {}).length; }
   function chalRemain(t) {
     return byTopic[t].filter(function (c) { return !chalPassed(c.i); });
   }
@@ -1307,6 +1375,8 @@
     CH.right = 0;
     CH.wrong = 0;
     CH.round = 0;
+    CH.combo = 0;
+    CH.wrongRun = 0;
     CH.answered = false;
     state.chal.active = t;
     save();
@@ -1333,12 +1403,18 @@
     CH.sel = idx;
     if (opt.correct) {
       CH.right++;
+      CH.combo = (CH.combo || 0) + 1;
+      state.chal.ans = (state.chal.ans || 0) + 1;
+      state.chal.all = (state.chal.all || 0) + 1;
+      if (CH.combo > (state.chal.best || 0)) state.chal.best = CH.combo;
       entry.streak = (entry.streak || 0) + 1;
       CH.streak = entry.streak;
       CH.queue.shift();
       if (entry.streak >= 3) {
         state.chal.pass[CH.cur.i] = Date.now();
         CH.done++;
+        var tp = byTopic[CH.pack] || [];
+        if (CH.wrongRun === 0 && tp.length && chalCount(tp) === tp.length) state.chal.perfect['t' + CH.pack] = 1;
         save();
         toast('挑战成功 · ' + CH.cur.w);
       } else {
@@ -1346,11 +1422,16 @@
       }
     } else {
       CH.wrong++;
+      CH.wrongRun = (CH.wrongRun || 0) + 1;
+      CH.combo = 0;
+      state.chal.all = (state.chal.all || 0) + 1;
       entry.streak = 0;
       CH.streak = 0;
       CH.queue.shift();
       CH.queue.splice(Math.min(4, CH.queue.length), 0, entry);
     }
+    save();
+    checkAchievements();
     renderChallenge();
   }
   function chalContinue() {
@@ -1375,7 +1456,9 @@
     var head = document.getElementById('chalHeadline');
     if (head) {
       var total = chalTotalPassed();
-      var line = '<span>总进度 ' + total + ' / ' + CARDS.length + ' · ' + (total / CARDS.length * 100).toFixed(1) + '%</span>';
+      var line = '<span>总进度 ' + total + ' / ' + CARDS.length + ' · ' + (total / CARDS.length * 100).toFixed(1) + '%</span>' +
+        '<span>累计答对 ' + (state.chal.ans || 0) + ' · 最高连对 ' + (state.chal.best || 0) + '</span>' +
+        '<span>通关包 ' + chalPacksDone() + ' · 零失误 ' + chalPerfectCount() + '</span>';
       if (CH.pack >= 0) {
         var tp = TOPICS[CH.pack];
         var pc = byTopic[CH.pack];
@@ -1445,6 +1528,7 @@
         '<button class="btn btn-ghost" id="chalExit">← 换卡包</button>' +
         '<span class="chal-tag">' + esc(tp.n) + ' · 剩余 ' + CH.queue.length + ' 词</span>' +
         '<span class="chal-meter">已掌握 ' + CH.done + ' / ' + CH.total + '</span>' +
+        '<span class="chal-meter">连对 ' + (CH.combo || 0) + (CH.wrongRun ? ' · 本局失误 ' + CH.wrongRun : ' · 零失误中') + '</span>' +
       '</div>' +
       chalBar() +
       '<div class="chal-card">' +

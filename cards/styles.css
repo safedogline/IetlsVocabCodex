@@ -1,4 +1,4 @@
-﻿/* 词灵图鉴 · 夜间博物馆 */
+/* 词灵图鉴 · 夜间博物馆 */
 :root{
   --ui:1;
   --bg:#0b0d11;
@@ -214,14 +214,25 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
 .stat{border:1px solid var(--line);border-radius:4px;padding:14px 16px;background:linear-gradient(180deg,rgba(239,231,214,.03),transparent)}
 .stat b{display:block;font-family:var(--serif);font-size:1.625rem;color:var(--gold2);line-height:1.2}
 .stat span{font-size:0.6875rem;color:var(--dim);letter-spacing:.1em;font-family:var(--mono)}
-.ach-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.ach{border:1px solid var(--line);border-radius:4px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start;background:rgba(239,231,214,.02)}
+.ach-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:12px}
+.ach{border:1px solid var(--line);border-radius:4px;padding:12px 14px;display:flex;gap:12px;align-items:center;background:rgba(239,231,214,.02)}
 .ach.done{border-color:rgba(211,173,95,.35);background:rgba(211,173,95,.06)}
+.ach.locked{border-color:rgba(239,231,214,.08)}
+.ach-badge{position:relative;width:58px;height:58px;flex:0 0 auto;border-radius:10px;overflow:visible;line-height:0}
+.ach-badge-svg{display:block;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.ach.done .ach-badge-svg{box-shadow:0 0 0 1px rgba(255,240,200,.35),0 3px 14px rgba(211,173,95,.35)}
+.ach.locked .ach-badge-svg{filter:saturate(.35) brightness(.85)}
+.ach-seal{position:absolute;right:-5px;bottom:-5px;width:19px;height:19px;border-radius:50%;background:var(--gold2);color:#221a08;font-style:normal;font-size:.6875rem;display:grid;place-items:center;border:2px solid var(--bg,#12110d);font-family:var(--mono)}
+.ach-body{min-width:0;flex:1}
 .ach-mark{width:26px;height:26px;flex:0 0 auto;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-size:0.6875rem;color:var(--dim);font-family:var(--mono)}
 .ach.done .ach-mark{background:var(--gold2);color:#221a08;border-color:transparent}
 .ach h3{font-size:0.9063rem;margin-bottom:2px}
-.ach p{margin:0;font-size:0.75rem;color:var(--dim);line-height:1.55}
+.ach p{margin:0;font-size:0.72rem;color:var(--dim);line-height:1.5}
 .ach .rew{font-family:var(--mono);font-size:0.625rem;color:var(--gold);margin-top:4px}
+.ach.locked .rew{color:var(--dim)}
+.ach-bar{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.ach-bar-title{font-family:var(--serif);font-size:1rem;letter-spacing:.08em;color:var(--gold2)}
+.ach-count{font-family:var(--mono);font-size:.6875rem;color:var(--dim);letter-spacing:.08em}
 .footnote{margin-top:36px;border-top:1px solid var(--line);padding-top:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .footnote p{margin:0;font-size:0.6875rem}
 
@@ -523,6 +534,8 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
   .ach h3{font-size:.95rem}
   .ach p{font-size:.8rem}
   .ach-mark{width:22px;height:22px;font-size:.7rem}
+  .ach-badge{width:48px;height:48px}
+  .ach-badge-svg{width:48px;height:48px}
   .footnote{margin-top:18px;padding-top:14px;gap:10px}
   .footnote p{font-size:.7rem}
   .overlay{padding:10px}
