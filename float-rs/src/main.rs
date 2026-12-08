@@ -345,8 +345,30 @@ fn mime_for(path: &Path) -> &'static str {
     }
 }
 
-fn percent_decode(input: &str) -> String {
-    let bytes = input.as_bytes();
+/// 允许对外提供的静态类型（白名单）
+fn ext_servable(path: &Path) -> bool {
+    matches!(
+        path.extension().and_then(|v| v.to_str()).unwrap_or("").to_ascii_lowercase().as_str(),
+        "html" | "js" | "mjs" | "css" | "json" | "svg" | "png" | "jpg" | "jpeg" | "webp" | "ico" | "mp3" | "woff2" | "woff" | "ttf"
+    )
+}
+
+/// 允许对外提供的路径：只放行游戏本体（cards/ 与发音 mp3），其余一律 404
+fn servable_path(relative: &str) -> bool {
+    if relative == "/cards/index.html" || relative == "/cards" {
+        return true;
+    }
+    if relative.starts_with("/cards/") || relative.starts_with("/ielts/listening/") {
+        return true;
+    }
+    // 首页用相对路径引用的单层资源，如 /game.js /styles.css
+    if relative.starts_with('/') && relative.len() > 2 && !relative[1..].contains('/') {
+        return ext_servable(Path::new(relative));
+    }
+    false
+}
+
+fn percent_decode(input: &str) -> String {    let bytes = input.as_bytes();
     let mut output = Vec::with_capacity(bytes.len());
     let mut index = 0;
     while index < bytes.len() {
@@ -372,6 +394,7 @@ fn header(name: &str, value: &str) -> Header {
 fn headers() -> Vec<Header> {
     vec![
         header("X-Content-Type-Options", "nosniff"),
+        header("X-Frame-Options", "DENY"),
         header("Referrer-Policy", "no-referrer"),
         header(
             "Content-Security-Policy",
@@ -407,11 +430,31 @@ fn serve(server: Server, root: Option<PathBuf>) {
                 let _ = request.respond(Response::from_data(b"ielts-float-health".to_vec()));
                 continue;
             }
+            // Host 校验：只接受本机名，防 DNS rebinding 借本地端口读文件
+            let host_ok = request
+                .headers()
+                .iter()
+                .find(|h| h.field.equiv("Host"))
+                .map(|h| {
+                    let value = h.value.as_str().to_ascii_lowercase();
+                    let name = value.split(':').next().unwrap_or("");
+                    name == "127.0.0.1" || name == "localhost" || name == "[::1]"
+                })
+                .unwrap_or(false);
+            if !host_ok {
+                let _ = request.respond(Response::from_string("misdirected").with_status_code(421));
+                continue;
+            }
+            // 路径白名单：不把 exe 所在目录的任意文件（源码、存档、桌面文件）暴露到本地端口
+            if !servable_path(&relative) {
+                let _ = request.respond(Response::from_string("not found").with_status_code(404));
+                continue;
+            }
             // 1) 磁盘优先：开发时改了页面，刷新就能看到
             if let Some(canonical_root) = canonical_root.as_ref() {
                 let candidate = canonical_root.join(relative.trim_start_matches('/'));
                 if let Ok(path) = candidate.canonicalize() {
-                    if path.starts_with(canonical_root) && path.is_file() {
+                    if path.starts_with(canonical_root) && path.is_file() && ext_servable(&path) {
                         if let Ok(file) = fs::File::open(&path) {
                             let mut response = Response::from_file(file);
                             response.add_header(header("Content-Type", mime_for(&path)));

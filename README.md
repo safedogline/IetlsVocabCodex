@@ -184,6 +184,11 @@ node tools/baike.js 封建主义     # 查百科（百度百科 abstract → wap
 - 公网硬化已做：CSP（`default-src 'self'`，禁 object/base/form-action，`img/media` 只放 self/data/blob）、
   `referrer no-referrer`、存档解码上限 512 KB、存档字段白名单（成就 id 按 `ACH` 表校验、未知卡 id 丢弃）、
   存档码走 `decodeURIComponent + atob + UTF-8` 且异常全部吞掉 —— 坏存档不炸页面，也不写脏数据。
+- 2026-12 渗透测试整改（报告见 [`docs/security-hardening.md`](docs/security-hardening.md)）：
+  符号链接逃逸（`realpath` 二次校验）、慢速攻击（`headersTimeout`/`requestTimeout`/`connectionsCheckingInterval`）、
+  按 IP 限速（`RATE_MAX`/`RATE_WINDOW_MS`，超限 429）、请求路径不再回显、`url.parse` 换手工解析、
+  可选 `ALLOWED_HOSTS` 防 DNS rebinding、exe 内置端口只放行 `cards/` 与静态类型白名单 + 本机 Host 校验。
+  复测脚本：`node tools/_pentest.js`（27 个用例：遍历/回溯/ADS/NUL/写方法/XSS/编码畸变）。
 
 ## 桌面壳
 
