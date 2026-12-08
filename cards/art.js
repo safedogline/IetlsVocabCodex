@@ -43,7 +43,32 @@ window.CARD_ART = (function () {
   function n(v) { return Math.round(v * 100) / 100; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  var RCOLOR = { N: '#7f8a93', R: '#3f6f9e', SR: '#c08a2e', SSR: '#b4508c', UR: '#d9b24c' };
+  /* HSL 微调：给 UR 卡做真正的「彩色」，SSR 做「金色」 */
+  function hueShift(hex, deg) {
+    var r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), h = 0, s = 0, l = (mx + mn) / 2;
+    if (mx !== mn) {
+      var d = mx - mn;
+      s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) h = (g - b) / d + (g < b ? 6 : 0);
+      else if (mx === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h /= 6;
+    }
+    h = ((h + deg / 360) % 1 + 1) % 1;
+    function f(p, q, t) {
+      if (t < 0) t += 1; if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    }
+    var q2 = l < 0.5 ? l * (1 + s) : l + s - l * s, p2 = 2 * l - q2;
+    var rr = Math.round(f(p2, q2, h + 1 / 3) * 255), gg = Math.round(f(p2, q2, h) * 255), bb = Math.round(f(p2, q2, h - 1 / 3) * 255);
+    return '#' + [rr, gg, bb].map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+  }
+
+  var RCOLOR = { N: '#7f8a93', R: '#3f6f9e', SR: '#8b6fc9', SSR: '#c9992e', UR: '#c9306e' };
   var RSHORT = { N: 'N', R: 'R', SR: 'SR', SSR: 'SSR', UR: 'UR' };
 
   /* ---------- 语义符号（坐标系：x -52..52，y -108..0，基线 y=0） ---------- */
@@ -337,20 +362,53 @@ window.CARD_ART = (function () {
     var motif = card.mo || topic.motif;
     var rare = card.r || 'N';
     var rc = RCOLOR[rare] || RCOLOR.N;
+    var isUR = rare === 'UR', isSSR = rare === 'SSR';
+    if (isSSR) {
+      /* SSR：整张卡改为金色调（金纸 + 金线 + 金晕） */
+      pal = ['#5d4310', '#b3892a', '#efcf82', '#f9eed4'];
+      ink = pal[0]; mid = pal[1]; acc = pal[2]; paper = pal[3];
+    } else if (isUR) {
+      /* UR：保留主题色的同时把色相拉开，做出彩色卡 */
+      ink = dark(hueShift(pal[0], 20), 0.06);
+      mid = hueShift(pal[1], 0);
+      acc = hueShift(pal[2], 120);
+      paper = '#fff7ea';
+    }
 
     var skyTop = dark(ink, 0.35);
     var skyBottom = mix(ink, acc, 0.22);
     var orb = mix(acc, '#fff', 0.62);
     var orb2 = mix(acc, '#fff', 0.3);
     var ground = mix(paper, acc, 0.08);
+    if (isUR) {
+      skyTop = dark(hueShift(pal[1], 215), 0.52);
+      skyBottom = mix(hueShift(pal[2], 85), '#ffe9b8', 0.2);
+      orb = light(hueShift(pal[2], 15), 0.45);
+      orb2 = light(hueShift(pal[1], 195), 0.2);
+      ground = mix(hueShift(pal[2], 290), '#f5dfae', 0.45);
+    } else if (isSSR) {
+      skyTop = dark('#6a4a10', 0.2);
+      skyBottom = mix('#c9992e', '#fff8e6', 0.45);
+      orb = light('#efcf82', 0.3);
+      orb2 = light('#d8ae52', 0.25);
+      ground = mix('#f9eed4', '#c9992e', 0.12);
+    }
     var sunX = 150 + (rand() * 26 - 13);
     var sunR = 92 + rand() * 10;
     var sunY = 150;
 
+    var skyStops;
+    if (isUR) {
+      /* UR：天空就是一条彩带（洋红→琥珀→金→翠→湖蓝→紫） */
+      skyStops = '<stop offset="0" stop-color="#ff5f8f"/><stop offset=".28" stop-color="#ffb04a"/>' +
+        '<stop offset=".48" stop-color="#ffe45c"/><stop offset=".68" stop-color="#4fdc93"/>' +
+        '<stop offset=".86" stop-color="#4fb0ff"/><stop offset="1" stop-color="#9a6bff"/>';
+    } else {
+      skyStops = '<stop offset="0" stop-color="' + skyTop + '"/><stop offset="1" stop-color="' + skyBottom + '"/>';
+    }
     var defs =
       '<defs>' +
-      '<linearGradient id="sky' + uid + '" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="' + skyTop + '"/><stop offset="1" stop-color="' + skyBottom + '"/></linearGradient>' +
+      '<linearGradient id="sky' + uid + '" x1="0" y1="0" x2=".35" y2="1">' + skyStops + '</linearGradient>' +
       '<radialGradient id="orb' + uid + '" cx=".42" cy=".36" r=".72">' +
       '<stop offset="0" stop-color="' + light(orb, 0.25) + '"/><stop offset=".62" stop-color="' + orb + '"/><stop offset="1" stop-color="' + orb2 + '"/></radialGradient>' +
       '<radialGradient id="vig' + uid + '" cx=".5" cy=".46" r=".78">' +
@@ -358,8 +416,8 @@ window.CARD_ART = (function () {
       '<pattern id="ht' + uid + '" width="5.2" height="5.2" patternUnits="userSpaceOnUse">' +
       '<circle cx="2.6" cy="2.6" r="1.15" fill="' + dark(acc, 0.15) + '" opacity=".5"/></pattern>' +
       '<radialGradient id="halo' + uid + '" cx=".5" cy=".5" r=".5">' +
-      '<stop offset="0" stop-color="' + paper + '" stop-opacity=".9"/>' +
-      '<stop offset=".62" stop-color="' + paper + '" stop-opacity=".78"/>' +
+      '<stop offset="0" stop-color="' + (isUR ? light(hueShift(pal[2], 85), 0.5) : (isSSR ? '#fdf3d9' : paper)) + '" stop-opacity=".9"/>' +
+      '<stop offset=".62" stop-color="' + (isUR ? light(hueShift(pal[2], 85), 0.5) : (isSSR ? '#fdf3d9' : paper)) + '" stop-opacity=".78"/>' +
       '<stop offset="1" stop-color="' + paper + '" stop-opacity="0"/></radialGradient>' +
       '<clipPath id="arch' + uid + '"><path d="M30 250 V148 A124 124 0 0 1 270 148 V250 Z"/></clipPath>' +
       (detail ? '<filter id="grain' + uid + '" x="0" y="0" width="100%" height="100%">' +
@@ -429,23 +487,43 @@ window.CARD_ART = (function () {
     frame += '<text x="262" y="' + (sealY + 3.6) + '" text-anchor="middle" font-family="Georgia,serif" font-size="' + (rare === 'SSR' ? 10 : 11) + '" font-weight="700" fill="' + paper + '" letter-spacing=".5">' + RSHORT[rare] + '</text>';
 
     if (rare === 'SR' || rare === 'SSR' || rare === 'UR') {
-      var bw = rare === 'UR' ? 2.2 : 1.2;
-      frame += '<rect x="9" y="9" width="282" height="258" fill="none" stroke="' + rc + '" stroke-width="' + bw + '" opacity=".9"/>';
-      frame += cornerTicks(rc, 18);
+      var bw = rare === 'UR' ? 2.4 : (rare === 'SSR' ? 2 : 1.2);
+      frame += '<rect x="9" y="9" width="282" height="258" fill="none" stroke="' + (rare === 'UR' ? 'url(#rb' + uid + ')' : rc) + '" stroke-width="' + bw + '" opacity=".95"/>';
+      frame += cornerTicks(rare === 'UR' ? '#e0a24a' : rc, 18);
     }
     if (rare === 'SSR') {
-      frame += '<rect x="12" y="12" width="276" height="252" fill="url(#holo' + uid + ')" opacity=".1" style="mix-blend-mode:screen"/>';
-      frame += '<defs><linearGradient id="holo' + uid + '" x1="0" y1="0" x2="1" y2="1">' +
-        '<stop offset="0" stop-color="#7de3ff"/><stop offset=".35" stop-color="#ff9ad5"/><stop offset=".7" stop-color="#ffe27a"/><stop offset="1" stop-color="#9b8cff"/></linearGradient></defs>';
-      frame += sparkles(uid, rand, paper, 7);
+      /* 金色卡：斜向金箔纹样 + 金色描边 + 金屑 */
+      frame += '<defs><linearGradient id="au' + uid + '" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="#f6e3a8"/><stop offset=".3" stop-color="#d8ae52"/><stop offset=".55" stop-color="#f9efc4"/>' +
+        '<stop offset=".8" stop-color="#c9992e"/><stop offset="1" stop-color="#f2dc9a"/></linearGradient>' +
+        '<pattern id="aup' + uid + '" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+        '<path d="M0 6 H12 M6 0 V12" stroke="#c9992e" stroke-width=".6" opacity=".35"/>' +
+        '<circle cx="6" cy="6" r="1.1" fill="#e8c56a" opacity=".5"/></pattern></defs>';
+      frame += '<rect x="11" y="11" width="278" height="254" fill="url(#aup' + uid + ')" opacity=".55"/>';
+      frame += '<rect x="11" y="11" width="278" height="254" fill="url(#au' + uid + ')" opacity=".10"/>';
+      frame += '<rect x="15" y="15" width="270" height="246" fill="none" stroke="url(#au' + uid + ')" stroke-width="1.6" opacity=".85"/>';
+      frame += sparkles(uid, rand, '#f4dc9a', 8);
     }
     if (rare === 'UR') {
+      /* 彩色卡：彩虹描边 + 七彩光纹 + 多色星屑 */
+      frame += '<defs><linearGradient id="rb' + uid + '" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="#ff6b8b"/><stop offset=".2" stop-color="#ffb24d"/><stop offset=".4" stop-color="#ffe95c"/>' +
+        '<stop offset=".6" stop-color="#5ce39a"/><stop offset=".8" stop-color="#59b8ff"/><stop offset="1" stop-color="#b079ff"/></linearGradient>' +
+        '<linearGradient id="rbv' + uid + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#ff6b8b" stop-opacity=".26"/><stop offset=".35" stop-color="#ffe95c" stop-opacity=".14"/>' +
+        '<stop offset=".7" stop-color="#59b8ff" stop-opacity=".16"/><stop offset="1" stop-color="#b079ff" stop-opacity=".28"/></linearGradient></defs>';
+      var HUE = ['#ff6b8b', '#ffa24d', '#ffe95c', '#7ce39a', '#59b8ff', '#b079ff'];
       var rays = '';
-      for (var j = 0; j < 24; j++) {
-        rays += '<path d="M150 150 L' + n(150 + 260 * Math.cos(j * Math.PI / 12)) + ' ' + n(150 + 260 * Math.sin(j * Math.PI / 12)) + '" stroke="#e8c86a" stroke-width=".8" opacity=".12"/>';
+      for (var j = 0; j < 30; j++) {
+        rays += '<path d="M150 150 L' + n(150 + 260 * Math.cos(j * Math.PI / 15)) + ' ' + n(150 + 260 * Math.sin(j * Math.PI / 15)) + '" stroke="' + HUE[j % 6] + '" stroke-width="1" opacity=".16"/>';
       }
       frame += '<g clip-path="url(#arch' + uid + ')">' + rays + '</g>';
-      frame += '<path d="M262 19 l3.2 7.4 8 .7 -6 5.4 1.8 8 -7.4 -4.2 -7.4 4.2 1.8 -8 -6 -5.4 8 -.7 z" fill="#e8c86a" opacity=".9"/>';
+      frame += '<rect x="12" y="12" width="276" height="252" fill="url(#rbv' + uid + ')" opacity=".85" style="mix-blend-mode:screen"/>';
+      for (var k2 = 0; k2 < 10; k2++) {
+        var sx = n(34 + rand() * 232), sy = n(26 + rand() * 210), sr = n(1.6 + rand() * 2.6), scol = HUE[k2 % 6];
+        frame += '<path d="M' + sx + ' ' + (sy - sr) + ' L' + (sx + sr * 0.28) + ' ' + (sy - sr * 0.28) + ' L' + (sx + sr) + ' ' + sy + ' L' + (sx + sr * 0.28) + ' ' + (sy + sr * 0.28) + ' L' + sx + ' ' + (sy + sr) + ' L' + (sx - sr * 0.28) + ' ' + (sy + sr * 0.28) + ' L' + (sx - sr) + ' ' + sy + ' L' + (sx - sr * 0.28) + ' ' + (sy - sr * 0.28) + ' Z" fill="' + scol + '" opacity=".9"/>';
+      }
+      frame += '<path d="M262 19 l3.2 7.4 8 .7 -6 5.4 1.8 8 -7.4 -4.2 -7.4 4.2 1.8 -8 -6 -5.4 8 -.7 z" fill="#ffe95c" opacity=".95"/>';
     }
 
     return '<svg class="art-svg" viewBox="0 0 300 276" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc((card.w || '') + ' 插画') + '">' + defs + bg + art + frame + '</svg>';

@@ -30,9 +30,9 @@
     return ALL;
   }
   function pickRarity(pack) {
-    var odds = pack.kind === 'topic' ? { N: 0.56, R: 0.30, SR: 0.11, SSR: 0.03 }
-      : pack.kind === 'star' ? { R: 0.45, SR: 0.39, SSR: 0.15, UR: 0.01 }
-        : { N: 0.40, R: 0.34, SR: 0.20, SSR: 0.06 };
+    var odds = pack.kind === 'topic' ? { N: 0.558, R: 0.30, SR: 0.11, SSR: 0.03, UR: 0.002 }
+      : pack.kind === 'star' ? { R: 0.44, SR: 0.39, SSR: 0.15, UR: 0.02 }
+        : { N: 0.40, R: 0.34, SR: 0.20, SSR: 0.055, UR: 0.005 };
     var r = Math.random(), acc = 0;
     for (var k in odds) { acc += odds[k]; if (r < acc) return k; }
     return 'N';
@@ -361,7 +361,7 @@
     { id: 'ssr20', name: '二十极稀有', desc: '拥有 20 张 SSR 以上。', rew: 700, test: function () { return countR('SSR') >= 20; } },
     { id: 'ur1', name: '至臻 · 首位词王', desc: '抽到第一张 UR「词王」。', rew: 1000, test: function () { return hasRarity('UR'); } },
     { id: 'ur10', name: '十位词王', desc: '抽出 10 张 UR。', rew: 2400, test: function () { return countR('UR') >= 10; } },
-    { id: 'ur50', name: '词王册', desc: '抽出 50 张 UR。', rew: 6000, test: function () { return countR('UR') >= 50; } },
+    { id: 'ur50', name: '词王册', desc: '集齐 20 张 UR（全库共 37 张）。', rew: 6000, test: function () { return countR('UR') >= 20; } },
     /* —— 主题 / 十连 / 等级 —— */
     { id: 'topic1', name: '一主题全收', desc: '把任意一个主题的卡牌收全。', rew: 600, test: function () { return TOPICS.some(function (t, i) { return byTopic[i].every(function (c) { return !!state.own[c.i]; }); }); } },
     { id: 'topic3', name: '三柜齐整', desc: '收全三个主题的卡牌。', rew: 1800, test: function () { return TOPICS.filter(function (t, i) { return byTopic[i].every(function (c) { return !!state.own[c.i]; }); }).length >= 3; } },
@@ -467,7 +467,7 @@
     document.getElementById('featuredCost').textContent = packById('featured').cost;
     document.getElementById('heroMeta').innerHTML =
       '已收录 <b class="mono">' + ownedCount() + '</b> / 3674 张' +
-      '<span>22 个主题卡包</span><span>5 档稀有度</span><span>UR 仅出星光包</span>';
+      '<span>22 个主题卡包</span><span>5 档稀有度</span><span>UR 占 1% · 彩色卡</span>';
   }
 
   /* ---------- 无尽模式 ---------- */
