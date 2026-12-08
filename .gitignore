@@ -71,3 +71,12 @@ float-rs/*.exe
 /tools/art/sheet-*.tsv
 /tools/art/choices-*.tsv
 /tools/art/_run.log
+
+# 只发布程序本身：历史壳工程、打包产物、审计中间件不进仓库
+/release/
+/desktop-rs/
+/tools/_aud*
+/tools/_words.tsv
+/tools/_audio.tsv.js
+/tools/logo-sheet.ps1
+docs/screenshots/logo-sheet.png
