@@ -10,7 +10,7 @@
 | `fx.js` | 开包与出货特效 |
 | `art.js` | 卡面插画（纯 SVG，按主题生成） |
 | `data.js` | 3674 个词：释义、主题、稀有度、音标、听力 |
-| `senses.js` | 7998 个义项：义项中文 + 图标 |
+| `senses.js` | 7910 个义项：义项中文 + 图标 |
 | `examples.js` | 义项例句（英 / 中） |
 | `icons.js` | 图标数据（OpenMoji symbol 压缩为 path） |
 | `mark.svg` | 品牌徽标 |
