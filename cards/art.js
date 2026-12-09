@@ -336,14 +336,17 @@ window.CARD_ART = (function () {
   }
 
   /* ---------- 卡面 ---------- */
-  var ICONS = (typeof window !== 'undefined' && window.CARD_ICONS) || null;
+  /* 图标包是启动后懒加载的，所以每次都现取（别在模块初始化时缓存） */
+  function iconLib() { return (typeof window !== 'undefined' && window.CARD_ICONS) || null; }
   function iconHex(card, opts) {
     /* 一义一图：调用方可以指定该义项自己的图标 */
     if (opts && opts.hex) return opts.hex;
+    var ICONS = iconLib();
     if (!ICONS || !ICONS.forWord) return null;
     return ICONS.forWord(card.w) || null;
   }
   function iconSecond(card) {
+    var ICONS = iconLib();
     if (!ICONS || !ICONS.secondFor) return null;
     return ICONS.secondFor(card.w) || null;
   }

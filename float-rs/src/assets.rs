@@ -5,6 +5,7 @@ pub static FILES: &[(&str, &[u8])] = &[
     ("/cards/_sheet.js", include_bytes!("../../cards/_sheet.js")),
     ("/cards/ach-art.js", include_bytes!("../../cards/ach-art.js")),
     ("/cards/art.js", include_bytes!("../../cards/art.js")),
+    ("/cards/boot.js", include_bytes!("../../cards/boot.js")),
     ("/cards/data.js", include_bytes!("../../cards/data.js")),
     ("/cards/examples.js", include_bytes!("../../cards/examples.js")),
     ("/cards/fx.js", include_bytes!("../../cards/fx.js")),

@@ -749,10 +749,10 @@
 
   /* ---------- 义项：一个词有几个意思，就是几张卡 ---------- */
   var SENSES = window.CARD_SENSES || {};
-  var EXS = window.CARD_EXAMPLES || {};
 
   /* 例句按义项取；没有义项例句时退回整词例句 */
   function exFor(c, idx) {
+    var EXS = window.CARD_EXAMPLES || {}; /* 例句包懒加载，现取 */
     var arr = EXS[String(c.w).toLowerCase()];
     if (arr && arr[idx] && arr[idx][0]) return { en: arr[idx][0], cn: arr[idx][1] || '' };
     return c.ex ? { en: c.ex, cn: c.ez || '' } : null;
@@ -2251,6 +2251,28 @@ function initShell() {
   }
 
   /* ---------- 启动 ---------- */
+  /* ---------- 启动收尾：数据都画完了才淡出 splash ---------- */
+  var BOOT_T0 = (window.__bootAt != null) ? window.__bootAt : ((window.performance && performance.now) ? performance.now() : Date.now());
+  function finishBoot() {
+    var el = document.getElementById('boot');
+    if (!el || el.classList.contains('done')) return;
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    var wait = Math.max(0, 560 - (now - BOOT_T0)); /* 最短停留，避免一闪而过 */
+    setTimeout(function () {
+      el.classList.add('done');
+      document.documentElement.classList.remove('booting');
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 720);
+    }, wait);
+  }
+  /* 懒加载的大资源到货后，把用到它们的视图重画一遍 */
+  document.addEventListener('codex-asset', function (e) {
+    var k = e && e.detail;
+    try {
+      if (k === 'icons') { renderHome(); renderBinder(); }
+      else if (k === 'ach-art') { if (!document.getElementById('view-trophy').hidden) renderTrophy(); }
+    } catch (err) { /* 单视图失败不影响主流程 */ }
+  });
+
   function boot() {
     renderHome();
     refreshHud();
@@ -2417,6 +2439,13 @@ function initShell() {
     });
     onRoute();
     if (!state.ach.first && state.packs === 0) toast('欢迎来到词灵图鉴 · 先开一包试试');
+    /* 画完了：等字体就绪（最多 1.5s）再淡出启动页，并开始后台加载大资源 */
+    var fp = (document.fonts && document.fonts.ready) ? document.fonts.ready : null;
+    var cap = new Promise(function (r) { setTimeout(r, 1500); });
+    (fp ? Promise.race([fp, cap]) : cap).then(function () {
+      requestAnimationFrame(function () { requestAnimationFrame(finishBoot); });
+    });
+    if (window.__loadLazyAssets) setTimeout(window.__loadLazyAssets, 0);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

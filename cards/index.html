@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="booting">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,8 +10,69 @@
 <meta name="apple-mobile-web-app-title" content="词灵图鉴">
 <meta name="description" content="把 3674 个雅思核心词做成卡牌：22 个主题卡包、程序化版画插画、开包与图鉴。">
 <link rel="stylesheet" href="styles.css">
+<style id="bootCSS">
+/* 启动过渡：纯 CSS 立即绘制，不依赖任何脚本/字体 */
+html.booting{overflow:hidden}
+#boot{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(1100px 720px at 50% 30%,#161b23 0%,#0b0d11 62%,#07080b 100%);
+  color:#efe7d6;font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,"Times New Roman","SimSun",serif;
+  transition:opacity .6s ease,visibility .6s ease;will-change:opacity}
+#boot.done{opacity:0;visibility:hidden;pointer-events:none}
+#boot::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+#boot .in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:9px;padding:24px}
+#boot .mk{width:62px;height:62px;opacity:0;transform:translateY(7px);animation:bootIn .8s .05s cubic-bezier(.2,.7,.3,1) forwards}
+#boot .mk img{width:100%;height:100%;display:block;filter:drop-shadow(0 0 16px rgba(211,173,95,.4))}
+#boot .cn{font-size:clamp(1.25rem,4.6vw,1.6rem);letter-spacing:.18em;font-weight:700;opacity:0;
+  background:linear-gradient(100deg,#e8c884 18%,#fff6e2 40%,#e8c884 62%);background-size:230% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:bootIn .7s .18s ease forwards,bootShine 2.8s .8s linear infinite}
+#boot .en{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.6rem;letter-spacing:.44em;color:#98a1ab;
+  opacity:0;transform:translateY(6px);animation:bootIn .7s .3s ease forwards}
+#boot .deck{position:relative;width:78px;height:100px;margin:14px 0 4px;opacity:0;animation:bootIn .7s .4s ease forwards}
+#boot .deck i{position:absolute;left:11px;top:9px;width:56px;height:82px;border-radius:6px;transform-origin:50% 88%;
+  background:linear-gradient(168deg,#fbf4e4,#efe1c2 62%,#e6d5b1);
+  border:1px solid rgba(211,173,95,.62);box-shadow:0 12px 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.5)}
+#boot .deck i::before{content:"";position:absolute;inset:6px;border:1px solid rgba(36,28,7,.16);border-radius:4px}
+#boot .deck i::after{content:"";position:absolute;left:50%;top:41%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;
+  background:radial-gradient(circle at 35% 32%,#f0d79a,#a9852f 70%,#6d5318)}
+#boot .deck .c1{z-index:3;animation:deckL 2.9s cubic-bezier(.4,0,.2,1) infinite}
+#boot .deck .c2{z-index:2;animation:deckC 2.9s cubic-bezier(.4,0,.2,1) infinite}
+#boot .deck .c3{z-index:1;animation:deckR 2.9s cubic-bezier(.4,0,.2,1) infinite .08s}
+#boot .bar{width:170px;height:2px;border-radius:2px;background:rgba(211,173,95,.16);overflow:hidden;margin-top:10px}
+#boot .bar i{display:block;width:44%;height:100%;border-radius:2px;
+  background:linear-gradient(90deg,rgba(240,215,154,0),#f0d79a 45%,#fff6e2 55%,rgba(240,215,154,0));
+  animation:bootBar 1.25s cubic-bezier(.45,0,.55,1) infinite}
+#boot .hint{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:.72rem;color:#8f98a3;
+  letter-spacing:.1em;min-height:1.2em;opacity:0;animation:bootIn .6s .55s ease forwards}
+@keyframes bootIn{to{opacity:1;transform:none}}
+@keyframes bootShine{to{background-position:-230% 0}}
+@keyframes deckL{0%,70%,100%{transform:translate(0,0) rotate(0)}12%,52%{transform:translate(-31px,5px) rotate(-17deg)}}
+@keyframes deckC{0%,70%,100%{transform:translate(0,-1px)}12%,52%{transform:translate(0,-12px)}}
+@keyframes deckR{0%,70%,100%{transform:translate(0,0) rotate(0)}12%,52%{transform:translate(31px,5px) rotate(17deg)}}
+@keyframes bootBar{0%{transform:translateX(-105%)}100%{transform:translateX(240%)}}
+@media (prefers-reduced-motion:reduce){
+  #boot .mk,#boot .cn,#boot .en,#boot .deck,#boot .hint{animation:bootIn .01s forwards}
+  #boot .deck i,#boot .bar i{animation:none}
+  #boot .cn{background:none;color:#f0d79a;-webkit-text-fill-color:#f0d79a}
+}
+</style>
+
 </head>
 <body>
+<!-- 启动过渡：先画出来，数据就绪后淡出（见 game.js finishBoot） -->
+<div id="boot" role="status" aria-live="polite" aria-label="正在加载">
+  <div class="in">
+    <div class="mk"><img src="mark.svg" alt=""></div>
+    <div class="cn">词灵图鉴</div>
+    <div class="en">VOCAB CODEX</div>
+    <div class="deck" aria-hidden="true"><i class="c3"></i><i class="c2"></i><i class="c1"></i></div>
+    <div class="bar" aria-hidden="true"><i></i></div>
+    <div class="hint" id="bootHint">正在唤醒词灵…</div>
+  </div>
+</div>
+<noscript><style>#boot{display:none}</style></noscript>
+<script src="boot.js"></script>
 <div class="grain" aria-hidden="true"></div>
 
 <header class="topbar">
@@ -242,12 +303,31 @@
 <div class="toasts" id="toasts"></div>
 
 <script src="data.js"></script>
-<script src="icons.js"></script>
 <script src="senses.js"></script>
-<script src="examples.js"></script>
-<script src="ach-art.js"></script>
 <script src="art.js"></script>
 <script src="fx.js"></script>
 <script src="game.js"></script>
+<script>
+/* 首屏之后再拉三块大资源（图标 2.0MB / 例句 1.1MB / 成就徽章），逐个加载并按需重渲染 */
+(function () {
+  var list = [['icons.js', 'icons'], ['examples.js', 'examples'], ['ach-art.js', 'ach-art']];
+  var i = 0;
+  function next() {
+    if (i >= list.length) return;
+    var it = list[i++];
+    var s = document.createElement('script');
+    s.src = it[0];
+    s.async = false;
+    s.onload = function () {
+      try { document.dispatchEvent(new CustomEvent('codex-asset', { detail: it[1] })); } catch (e) {}
+      next();
+    };
+    s.onerror = function () { next(); };
+    document.body.appendChild(s);
+  }
+  function start() { setTimeout(next, 140); }
+  if (window.requestAnimationFrame) requestAnimationFrame(start); else start();
+})();
+</script>
 </body>
 </html>
