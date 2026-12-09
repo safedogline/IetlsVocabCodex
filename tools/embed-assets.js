@@ -16,6 +16,16 @@ for (const name of fs.readdirSync(path.join(ROOT, 'cards'))) {
   include.push('/cards/' + name);
 }
 
+const artDir = path.join(ROOT, 'cards', 'art');
+if (fs.existsSync(artDir)) {
+  for (const name of fs.readdirSync(artDir)) {
+    const full = path.join(artDir, name);
+    if (!fs.statSync(full).isFile()) continue;
+    if (!/\.webp$/i.test(name)) continue;
+    include.push('/cards/art/' + name);
+  }
+}
+
 const iconDir = path.join(ROOT, 'cards', 'icons');
 if (fs.existsSync(iconDir)) {
   for (const name of fs.readdirSync(iconDir)) {

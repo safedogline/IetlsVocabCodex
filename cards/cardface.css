@@ -1,13 +1,14 @@
-/* 词灵图鉴 · 新卡面（生产卡 1000×1520）作用域样式
-   由 tools/build-cardface.js 从 docs/card-tiers/layout.css 生成，勿手改。
-   用法：<div class="cf t-UR" style="--cf-s:.25">…；缩放：transform:scale(var(--cf-s)) */
+/* 词灵图鉴 · 卡面（生产稿 1000×1520）作用域样式
+   由 tools/build-cardface.js 从 docs/card-tiers/layout.css 原样生成，勿手改。
+   宿主：<div class="cf t-UR" style="--cf-s:.25">…</div>
+   缩放：transform:scale(var(--cf-s))，因此 1000×1520 生产稿在任何尺寸下等比一致。 */
 .cf{ position:relative; width:1000px; height:1520px; flex:none; overflow:hidden;
      transform:scale(var(--cf-s,.25)); transform-origin:top left; border-radius:36px;
-     -webkit-font-smoothing:antialiased; text-rendering:geometricPrecision; color:#2d2822; }
+     -webkit-font-smoothing:antialiased; text-rendering:geometricPrecision; }
 .cf .card-shell{ position:relative; width:1000px; height:1520px; flex:none; border-radius:36px; }
 .cf .card{ width:1000px; height:1520px; border-radius:36px; overflow:hidden; position:relative; }
-.cf .art-inner > svg, .cf .art-inner > img{ display:block; width:100%; height:100%; object-fit:contain; }
-.cf .art-inner > svg{ height:100%; }
+/* 唯一附加规则：程序化 SVG 兜底插画也要铺满（生产稿只用 <img>，不需要额外规则） */
+.cf .art-inner > svg{ display:block; width:100%; height:100%; }
 .cf{--serif-en: Georgia, "Times New Roman", serif;
   --serif-cn: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
   --sans: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;}
@@ -219,19 +220,113 @@
 .cf.t-ur .filigree{color:#dfe9f5; opacity:.55; filter:drop-shadow(0 0 4px rgba(200,230,255,.15));}
 .cf.t-sr .filigree{opacity:.44;}
 .cf.t-ssr .filigree{opacity:.62; filter:drop-shadow(0 0 5px rgba(240,216,154,.25));}
-
-/* ---------------------------------------------------------------------------
-   实装修正（服务"缩到 190–250px 仍可读"，覆盖上面同源规则）
-   --------------------------------------------------------------------------- */
-.cf .footer{ bottom:32px; height:36px; font-size:36px; }
-.cf .ipa{ font-size:84px; }
-.cf .pos{ font-size:64px; }
-.cf .example{ display:flex; flex-direction:column; justify-content:center; }
-.cf .ex-en{ -webkit-line-clamp:3; }
-.cf .ex-cn{ -webkit-line-clamp:3; }
-.cf.t-ur .card-shell{ border-width:7px; }
-/* 紧凑档（宽 < 210px，进游戏卡池/小窗）：不塞例句，释义放大填满下半区 */
-.cf.cf-compact .example,
-.cf.cf-compact .rule.dashed{ display:none; }
-.cf.cf-compact .meaning-row{ top:1150px; }
-.cf.cf-compact .meaning{ font-size:104px; max-width:900px; }
+.cf.t-r .ac{width:44px; height:44px;}
+.cf.t-sr .ac{width:52px; height:52px; border-width:4px;}
+.cf.t-ssr .ac{width:58px; height:58px; border-width:4px;}
+.cf.t-ur .ac{width:64px; height:64px; border-width:4px;}
+.cf.t-r .frame-gem{width:18px; height:18px;}
+.cf.t-sr .frame-gem{width:24px; height:24px; top:-13px;}
+.cf.t-ssr .frame-gem{width:28px; height:28px; top:-15px;}
+.cf.t-ur .frame-gem{width:34px; height:34px; top:-18px;}
+.cf.t-r .filigree{opacity:.22;}
+.cf.t-ur .rarity-medallion{width:106px; height:106px; right:49px; top:43px;}
+.cf.t-ur .rar-letter{font:700 46px/1 var(--serif-en);}
+.cf.t-sr .card::after{border-style:double; border-width:2px;}
+.cf.t-sr .filigree{opacity:.78; filter:drop-shadow(0 0 3px rgba(180,80,110,.22));}
+.cf.t-ur .card .brand::before{content:""; display:inline-block; width:44px; height:30px; margin-right:12px; vertical-align:-4px; background:linear-gradient(135deg,#f8fbff,#b9c8dc 55%,#7fe7ff); clip-path:polygon(0 100%,0 18%,24% 52%,50% 0,76% 52%,100% 18%,100% 100%);}
+.cf.t-ur .frame-gem{background:conic-gradient(from 210deg,#ff5c9e,#ffd86b,#6dffd0,#5cc8ff,#b46bff,#ff5c9e);}
+.cf.t-ur .card-shell::before{content:""; position:absolute; inset:0; z-index:20; pointer-events:none;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.95),rgba(160,182,210,.78) 22%,rgba(120,145,180,.22) 36%,transparent 37%) left top/88px 88px no-repeat,
+    linear-gradient(225deg,rgba(255,255,255,.95),rgba(160,182,210,.78) 22%,rgba(120,145,180,.22) 36%,transparent 37%) right top/88px 88px no-repeat,
+    linear-gradient(45deg,rgba(255,255,255,.88),rgba(160,182,210,.68) 22%,rgba(120,145,180,.18) 36%,transparent 37%) left bottom/88px 88px no-repeat,
+    linear-gradient(315deg,rgba(255,255,255,.88),rgba(160,182,210,.68) 22%,rgba(120,145,180,.18) 36%,transparent 37%) right bottom/88px 88px no-repeat;}
+.cf.t-ur .card-shell::after{content:""; position:absolute; inset:9px; border:1px solid rgba(225,235,248,.28); border-radius:28px; z-index:19; pointer-events:none; box-shadow:inset 0 0 0 1px rgba(0,0,0,.45);}
+.cf.t-ssr .ex-cn,
+.cf.t-ur .ex-cn{color:#f7efe2; opacity:1; font-weight:500; text-shadow:0 1px 2px rgba(0,0,0,.45);}
+.cf.t-ssr{--bg:#f1d99a; --ink:#2b1d0a; --muted:#6b4a1a;
+  --frame:#7a4c08; --frame2:#f0d184; --accent:#a36b18;
+  --edge:rgba(90,55,10,.55); --edge-soft:rgba(120,80,20,.25);
+  --rule:rgba(90,55,10,.22);
+  --tab-bg:#5c3a09; --tab-ink:#fff4d4;
+  --panel:#f7e6bd; --example-bg:rgba(255,250,235,.62); --ex-ink:#2b1d0a;
+  --num-bg:rgba(120,80,20,.08);
+  --medal:radial-gradient(circle at 34% 28%,#fffdf4,#e6c475 55%,#8a5c13);
+  --medal-ink:#2b1d0a; --medal-edge:#f0d184;}
+.cf.t-ssr .card{background:
+    radial-gradient(circle at 50% 0%,rgba(255,252,235,.90),transparent 52%),
+    radial-gradient(circle at 12% 88%,rgba(255,238,170,.55),transparent 38%),
+    linear-gradient(135deg,#fff8df 0%,#f6e3ad 28%,#e4c06a 55%,#c99a3b 78%,#a57720 100%);}
+.cf.t-ssr .card::before{border-color:rgba(110,70,15,.78);}
+.cf.t-ssr .card::after{border-color:rgba(110,70,15,.28);}
+.cf.t-ssr .filigree{color:rgba(110,70,15,.44);}
+.cf.t-ssr .ex-cn{color:#2b1d0a; opacity:1; text-shadow:none;}
+.cf.t-ssr .art-frame{box-shadow:0 0 0 6px rgba(255,248,220,.72),0 0 0 7px rgba(120,80,20,.40),0 26px 50px rgba(120,80,20,.18);}
+.cf.t-ur{--bg:#e9e2ff; --ink:#211b38; --muted:#5e5278;
+  --frame:#3b2a63; --frame2:#b8a4ea; --accent:#6d4fc4;
+  --edge:rgba(60,45,100,.55); --edge-soft:rgba(80,60,130,.22);
+  --rule:rgba(70,55,110,.25);
+  --tab-bg:#2b2048; --tab-ink:#f7f1ff;
+  --panel:#f7f3ff; --example-bg:rgba(255,255,255,.66); --ex-ink:#211b38;
+  --num-bg:rgba(90,60,160,.10);
+  --medal:conic-gradient(from 210deg,#ff9ecb,#ffe08a,#8ef7dc,#8ed6ff,#c9a6ff,#ff9ecb);
+  --medal-ink:#211b38; --medal-edge:#dcd0ff;}
+.cf.t-ur .card{background:
+    radial-gradient(circle at 18% 16%,rgba(255,130,200,.62),transparent 38%),
+    radial-gradient(circle at 82% 18%,rgba(110,220,255,.62),transparent 40%),
+    radial-gradient(circle at 28% 82%,rgba(255,225,120,.52),transparent 40%),
+    radial-gradient(circle at 78% 84%,rgba(160,120,255,.50),transparent 42%),
+    linear-gradient(135deg,#fbf4ff 0%,#e3f8ff 30%,#ffeaf4 55%,#fff7d4 78%,#eee6ff 100%);
+  clip-path:polygon(30px 8px,calc(100% - 30px) 8px,calc(100% - 8px) 30px,calc(100% - 8px) calc(100% - 30px),calc(100% - 30px) calc(100% - 8px),30px calc(100% - 8px),8px calc(100% - 30px),8px 30px);}
+.cf.t-ur .card-shell{border-color:rgba(255,255,255,.88);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.60),inset 0 0 0 5px rgba(120,90,180,.30),inset 0 0 0 6px rgba(255,255,255,.65);
+  background:conic-gradient(from 0deg,#ffb3d1,#ffe18a,#8ff7df,#8fd8ff,#c5a7ff,#ffb3d1);}
+.cf.t-ur .card::before{border-color:rgba(80,55,130,.58); box-shadow:inset 0 0 0 1px rgba(255,255,255,.55); background:none;}
+.cf.t-ur .card::after{border-color:rgba(80,55,130,.28);}
+.cf.t-ur .filigree{color:rgba(80,55,130,.40); filter:drop-shadow(0 0 5px rgba(120,90,190,.12));}
+.cf.t-ur .art-frame{box-shadow:0 0 0 7px rgba(255,252,255,.92),0 0 0 8px rgba(120,90,180,.42),0 0 30px rgba(170,140,255,.22),0 26px 54px rgba(80,50,130,.20);}
+.cf.t-ur .ex-cn{color:#211b38; opacity:1; text-shadow:none;}
+.cf.t-ur .frame-gem{background:conic-gradient(from 210deg,#ff9ecb,#ffe08a,#8ff7df,#8fd8ff,#c5a7ff,#ff9ecb);}
+.cf.t-ssr{--bg:#f6eedc; --ink:#2f2a22; --muted:#786b55;
+  --frame:#b09362; --frame2:#e8d6b0; --accent:#b09362;
+  --edge:rgba(100,80,50,.42); --edge-soft:rgba(130,105,70,.20);
+  --rule:rgba(100,80,50,.20);
+  --tab-bg:#6a583c; --tab-ink:#fffaf0;
+  --panel:#faf3e4; --example-bg:rgba(255,255,250,.58); --ex-ink:#2f2a22;
+  --num-bg:rgba(120,95,55,.07);
+  --medal:radial-gradient(circle at 34% 28%,#fffef9,#e8d6b0 58%,#b09362);
+  --medal-ink:#2f2a22; --medal-edge:#e8d6b0;}
+.cf.t-ssr .card{background:
+    radial-gradient(circle at 50% 0%,rgba(255,255,250,.96),transparent 56%),
+    radial-gradient(circle at 12% 88%,rgba(255,250,235,.62),transparent 40%),
+    linear-gradient(135deg,#fffdf8 0%,#fbf4e4 30%,#f3e7cc 58%,#e9d8b5 80%,#ddcaa4 100%);}
+.cf.t-ssr .card::before{border-color:rgba(110,90,55,.62);}
+.cf.t-ssr .card::after{border-color:rgba(110,90,55,.22);}
+.cf.t-ssr .filigree{color:rgba(110,90,55,.32);}
+.cf.t-ssr .ex-cn{color:#2f2a22; opacity:1; text-shadow:none;}
+.cf.t-ssr .art-frame{box-shadow:0 0 0 6px rgba(255,253,245,.78),0 0 0 7px rgba(130,105,65,.30),0 26px 50px rgba(130,105,65,.14);}
+.cf.t-ssr .example{background:linear-gradient(135deg,rgba(255,250,236,.74) 0%,rgba(244,225,184,.54) 55%,rgba(220,188,128,.32) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.34);}
+.cf.t-ur .example{background:linear-gradient(135deg,rgba(255,215,238,.58) 0%,rgba(210,244,255,.55) 38%,rgba(235,220,255,.55) 68%,rgba(255,246,205,.46) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.42);}
+.cf .art-frame{left:210px; top:170px; width:580px; height:580px; padding:10px;}
+.cf .art-no{top:12px; left:12px; padding:3px 8px; font:700 30px/1 var(--serif-en); letter-spacing:.4px;}
+.cf .phon-row{top:762px; gap:8px;}
+.cf .ipa{font-size:42px; line-height:1;}
+.cf .pos{font-size:36px; line-height:1; letter-spacing:1px;}
+.cf .pos::before{margin-right:4px;}
+.cf .word{top:810px; font-size:100px; line-height:1.02;}
+.cf .word.long{font-size:78px; letter-spacing:-1px;}
+.cf .rule.solid{top:918px;}
+.cf .meaning-row{top:928px;}
+.cf .meaning{font-size:92px; line-height:1.08; max-width:860px; white-space:normal; overflow:visible; text-overflow:clip;}
+.cf .meaning.long{font-size:76px; letter-spacing:0;}
+.cf .rule.dashed{top:1052px;}
+.cf .example{top:1064px; height:382px; padding:6px 24px; overflow:hidden;}
+.cf .ex-en{font-size:56px; line-height:1.16; display:block; overflow:visible; -webkit-line-clamp:unset; -webkit-box-orient:initial;}
+.cf .ex-cn{font-size:48px; line-height:1.2; display:block; overflow:visible; -webkit-line-clamp:unset; -webkit-box-orient:initial; margin-top:4px;}
+.cf .footer{font-size:38px; bottom:8px;}
+.cf .meaning{overflow:hidden; text-overflow:clip; white-space:nowrap;}
+.cf .footer{bottom:24px; height:38px; font-size:36px;}
+.cf .example{padding-left:34px; padding-right:34px;}
+.cf .meaning{font-size:86px;}

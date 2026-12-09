@@ -7,7 +7,8 @@
 (function () {
   'use strict';
 
-  var RAR_SUB = { N: '常见', R: '稀有', SR: '超稀有', SSR: '极稀有', UR: '至臻' };
+  /* 生产稿的稀有度副标（英文，模板原样） */
+  var RAR_SUB = { N: 'COMMON', R: 'RARE', SR: 'SUPER RARE', SSR: 'LEGENDARY', UR: 'ULTRA RARE' };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
@@ -56,18 +57,29 @@
 
   function tierClass(r) { return 't-' + String(r || 'N').toLowerCase(); }
 
+  /* 插画：优先用 GPT 生成的义项插画（cards/art/<id>-<n>.webp），没有才退回程序化 SVG */
+  function artOf(c, sense, idx) {
+    var imgs = window.CARD_ART_IMAGES || {};
+    var id = String(c.i || '');
+    var key = id + '-' + (idx + 1);
+    var src = imgs[key] || imgs[id] || '';
+    if (src) return '<img src="' + esc(src) + '" alt="" decoding="async">';
+    return window.CARD_ART ? window.CARD_ART.card(c, topicOf(c), { detail: true, hex: sense.h || null, sense: idx }) : '';
+  }
+
   function faceHTML(c, sense, idx, opts) {
     opts = opts || {};
     var topic = topicOf(c);
     var arr = sensesOf(c);
     var total = opts.total || arr.length;
     var rar = c.r || 'N';
-    var art = window.CARD_ART ? window.CARD_ART.card(c, topic, { detail: true, hex: sense.h || null, sense: idx }) : '';
+    var art = artOf(c, sense, idx);
     var ex = exOf(c, idx);
-    var wordCls = String(c.w).length >= 11 ? ' long' : '';
-    var meanCls = String(sense.m).length >= 7 ? ' long' : '';
-    var no = idx + 1;
-    var globalNo = c.i ? String(c.i) : '';
+    var wordCls = String(c.w).length > 9 ? ' long' : '';
+    var meanCls = String(sense.m).length > 8 ? ' long' : '';
+    /* 生产稿：多义项时插画左上角显示 1/3 这类义项序号，单义项留空 */
+    var senseLabel = total > 1 ? (idx + 1) + '/' + total : '';
+    var ipa = c.uk ? '/' + String(c.uk).normalize('NFC').replace(/\u200d/g, '') + '/' : '';
 
     return '<div class="cf ' + tierClass(rar) + '" style="--cf-s:' + (opts.scale || 0.25) + '">' +
       '<div class="card-shell"><div class="card">' +
@@ -76,12 +88,12 @@
       '<div class="brand">VOCAB <b>CODEX</b></div>' +
       '<div class="rarity-medallion"><span class="rar-letter">' + esc(rar) + '</span>' +
         '<span class="rar-sub">' + esc(RAR_SUB[rar] || '') + '</span></div>' +
-      '<div class="art-frame"><span class="art-no">' + no + (total > 1 ? '/' + total : '') + '</span>' +
+      '<div class="art-frame"><span class="art-no">' + esc(senseLabel) + '</span>' +
         '<div class="art-inner">' + art + '<span class="art-sheen"></span></div>' +
         '<i class="ac tl"></i><i class="ac tr"></i><i class="ac bl"></i><i class="ac br"></i>' +
         '<span class="frame-gem"></span></div>' +
-      '<div class="phon-row"><span class="ipa">' + esc(c.uk || c.us || '') + '</span>' +
-        (c.p ? '<span class="pos">' + esc(String(c.p).replace(/\.$/, '')) + '</span>' : '') + '</div>' +
+      '<div class="phon-row"><span class="ipa">' + esc(ipa) + '</span>' +
+        (c.p ? '<span class="pos">' + esc(c.p) + '</span>' : '') + '</div>' +
       '<div class="word' + wordCls + '">' + esc(c.w) + '</div>' +
       '<div class="rule solid"></div>' +
       '<div class="meaning-row"><span class="meaning' + meanCls + '">' + esc(sense.m) + '</span></div>' +
@@ -89,8 +101,7 @@
         '<div class="example"><div class="ex-en">' + markWord(ex.en, c.w) + '</div>' +
         (ex.cn ? '<div class="ex-cn">' + esc(ex.cn) + '</div>' : '') + '</div>' : '') +
       '<div class="footer"><span class="tag">' + esc(rar) + ' · ' + esc(topic.n) + '</span>' +
-        '<span class="right"><span class="star">✦</span><span class="tag-right">NO.' +
-        esc(globalNo) + '</span></span></div>' +
+        '<span class="right"><span class="star">✦</span><span class="tag-right">VOCAB CODEX</span></span></div>' +
       '</div></div></div>';
   }
 
@@ -111,10 +122,7 @@
     host.style.height = Math.round(width * 1.52) + 'px';
     host.innerHTML = faceHTML(c, sense, idx, Object.assign({}, opts, { scale: s }));
     var cf = host.querySelector('.cf');
-    if (cf) {
-      cf.style.setProperty('--cf-s', s);
-      if (width < 210) cf.classList.add('cf-compact');
-    }
+    if (cf) cf.style.setProperty('--cf-s', s);
     fit(host);
     return cf;
   }

@@ -333,6 +333,15 @@
   /* ---------- 装备/稀有度 ---------- */
   function rcolor(r) { return (RAR[r] && RAR[r].color) || '#888'; }
   function rshort(r) { return (RAR[r] && RAR[r].short) || r; }
+
+  /* 义项插画：优先真实插画 cards/art/<卡 id>-<义项序号>.webp，没有才退回程序化 SVG */
+  function artArt(c, sense, idx) {
+    var imgs = window.CARD_ART_IMAGES || {};
+    var key = String(c.i) + '-' + (Number(idx) + 1);
+    var src = imgs[key] || imgs[String(c.i)] || '';
+    if (src) return '<img class="art-img" src="' + esc(src) + '" alt="" decoding="async" loading="lazy">';
+    return ART.card(c, topicOf(c), { detail: true, hex: (sense && sense.h) || null, sense: idx });
+  }
   function topicOf(card) { return TOPICS[card.t]; }
 
   /* ---------- 抽卡 ---------- */
@@ -832,7 +841,7 @@
     return '<div class="rcard ' + (extraCls || '') + (isNew ? ' new' : ' dupe') + '" data-sense="' + idx + '">' +
       '<div class="rcard-inner">' +
       '<div class="rcard-face rcard-front" style="--paper:' + topic.pal[3] + '">' +
-      '<div class="rcard-art">' + ART.card(c, topic, { detail: true, hex: sense.h || null, sense: idx }) + '</div>' +
+      '<div class="rcard-art">' + artArt(c, sense, idx) + '</div>' +
       '<div class="rcard-body">' +
       '<div class="rcard-text">' +
       '<div class="rcard-ipa">' + esc(c.uk || c.us || '') + '</div>' +
@@ -1422,7 +1431,7 @@
     cell.className = 'cell';
     var b = document.createElement('button');
     b.className = 'thumb' + (owned ? '' : ' sealed') + (state.chal.pass[c.i] ? ' trial' : '');
-    b.innerHTML = (owned ? ART.card(c, topic, { hex: senses[0].h || null, sense: 0 }) : ART.back(topic)) +
+    b.innerHTML = (owned ? artArt(c, senses[0], 0) : ART.back(topic)) +
       '<div class="thumb-name"><span>' + (owned ? esc(c.w) : '未收录') + '</span><em>' + rshort(c.r) + '</em></div>' +
       (senses.length > 1 ? '<div class="thumb-senses">' + senses.length + ' 义</div>' : '') +
       (owned ? '' : '<div class="seal-label"><b>' + esc(c.w) + '</b></div>');
@@ -1477,7 +1486,7 @@
       '<div class="detail-art">' +
       (USE_FACE && window.CARDFACE
         ? '<div class="cf-host cf-detail" data-cf="' + esc(c.w) + '|' + si + '|0|' + senses.length + '"></div>'
-        : ART.card(c, topic, { detail: true, hex: cur.h || null, sense: si }) +
+        : artArt(c, cur, si) +
           '<div class="detail-sense">' + (senses.length > 1 ? '<i>' + (si + 1) + '/' + senses.length + '</i>' : '') + esc(cur.m) + '</div>' +
           '<div class="rar-line"><span style="color:' + rcolor(rar) + '">' + rshort(rar) + ' · ' + (RAR[rar] ? RAR[rar].label : '') + '</span><span class="dim">' + topic.n + ' / ' + (c.i) + '</span></div>') +
       '</div>' +
