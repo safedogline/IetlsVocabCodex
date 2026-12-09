@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新卡面预览 · 词灵图鉴</title>
+<link rel="stylesheet" href="cardface.css">
+<style>
+  :root{ color-scheme:dark }
+  body{ margin:0; background:#0b0d12; color:#e9e6df; font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif;
+        padding:24px 28px 48px; }
+  h1{ font-size:17px; letter-spacing:2px; color:#d9c18b; margin:0 0 4px; font-weight:700 }
+  p.sub{ margin:0 0 18px; color:#8d94a3; font-size:12px; letter-spacing:1px }
+  .row{ display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap; margin-bottom:18px }
+  .item{ text-align:center }
+  .item .cap{ margin-top:6px; font-size:11px; color:#8d94a3; letter-spacing:1px }
+  .slot{ filter:drop-shadow(0 14px 30px rgba(0,0,0,.55)) }
+</style>
+</head>
+<body>
+<h1>生产模版卡面 · 250px / 190px 两档对照</h1>
+<p class="sub">1000×1520 生产稿等比缩放；框、切角、彩边、角花、徽章与 docs/card-tiers/renders/prod 同源</p>
+<div class="row" id="row250"></div>
+<div class="row" id="row190"></div>
+<div class="row" id="rowBig"></div>
+
+<script src="data.js?v=1"></script>
+<script src="senses.js?v=1"></script>
+<script src="examples.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="cardface.js?v=3"></script>
+<script src="cardface-preview.js?v=4"></script>
+</body>
+</html>

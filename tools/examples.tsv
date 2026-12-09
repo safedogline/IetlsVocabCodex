@@ -402,7 +402,7 @@ astronaut	0	The astronaut floated outside the station.	宇航员飘在空间站�
 astronomy	0	He studied astronomy for years.	他研究天文学多年。
 asylum	0	He applied for asylum after his political party was banned.	他的政党被禁后他申请庇护。
 asylum	1	The building once served as an asylum for the mentally ill.	这座建筑曾用作精神病院。
-athlete	0	The young athlete trains for six hours every single day.	运动员
+athlete	0	The young athlete trains for six hours every single day.	这名年轻运动员每天都要训练六个小时。
 atlas	0	A worn road atlas lay open on the back seat of the car.	一本破旧的道路地图册摊开在汽车后座上。
 atlas	1	The library keeps a large historical atlas showing borders of former empires.	图书馆收藏着一本大型历史地图集，标出昔日帝国的边界。
 atmosphere	0	The atmosphere protects the earth from harmful radiation.	大气层保护地球免受有害辐射。
@@ -499,7 +499,7 @@ badge	0	A silver badge glinted on her blazer, marking forty years of service to 
 badge	1	Visitors must wear a security badge at all times while inside the research building.	访客进入研究大楼期间必须始终佩戴安全证章。
 badge	2	For many graduates, the degree is a badge of hard work rather than genius.	对许多毕业生来说，学位是勤奋而非天赋的标志。
 badge	3	In some cultures, a ring on that finger is a badge of loyalty and commitment.	在某些文化里，戴在那个手指上的戒指是忠诚与承诺的象征。
-badminton	0	We play badminton at the sports centre every Tuesday evening.	羽毛球
+badminton	0	We play badminton at the sports centre every Tuesday evening.	我们每周二晚上都在体育中心打羽毛球。
 baggage	0	She collected her baggage from the carousel and hurried to meet her sister.	她从行李转盘取回行李，匆匆去见妹妹。
 bait	0	He tried to bait his opponent with insulting remarks during the debate.	在辩论中，他试图用侮辱性的话使对手上当发火。
 bait	1	The fisherman put a small worm on the hook as bait.	渔夫把一条小虫放在鱼钩上当诱饵。
@@ -539,9 +539,9 @@ basic	0	Clean water and safe food are basic needs that no government can afford 
 basic	1	The course starts with basic grammar, then moves on to writing longer academic essays.	课程从基础语法开始，然后过渡到撰写较长的学术论文。
 basin	0	She filled the basin with warm water and gently washed the delicate woollen scarf by hand.	她往盆里倒满温水，轻轻地用手洗那条精致的羊毛围巾。
 basin	1	This fertile basin between two mountain ranges produces most of the country's grain and vegetables.	两条山脉之间的这个肥沃盆地出产了这个国家大部分的粮食和蔬菜。
-bat	0	He swung the bat and sent the table tennis ball spinning back.	球拍
-bat	1	The baseball player raised his bat slowly and waited for the perfect pitch.	球棒
-bat	2	The cricketer oiled his bat to keep the willow in good condition.	球板
+bat	0	He swung the bat and sent the table tennis ball spinning back.	他挥动球拍，把乒乓球旋转着打了回去。
+bat	1	The baseball player raised his bat slowly and waited for the perfect pitch.	那名棒球运动员慢慢举起球棒，等待一个好球。
+bat	2	The cricketer oiled his bat to keep the willow in good condition.	板球运动员给他的球板上了油，让柳木保持良好状态。
 bath	0	After a long hike in the hills, she took a hot bath to relax her aching muscles.	在山里长途徒步之后，她洗了个热水澡来放松酸痛的肌肉。
 bath	1	The old bathroom still contains a cast-iron bath that the owners refuse to replace.	旧浴室里仍有一个铸铁浴缸，房主不肯更换。
 battery	0	The battery in my phone died just before the important online meeting.	我手机里的电池在重要的线上会议前刚好没电了。
@@ -621,7 +621,7 @@ bibliography	0	The bibliography at the end lists every source cited in the essay
 bid	0	She made a bid of five hundred pounds for the antique chair.	她为那把古董椅子出价五百英镑。
 bid	1	Several construction companies submitted bids to build the new bridge.	几家建筑公司提交了建造新桥的投标。
 bilateral	0	The two countries signed a bilateral agreement to increase trade and tourism.	两国签署了一项双边协议，以促进贸易和旅游。
-billiards	0	They played billiards in the quiet hotel lounge after dinner.	台球
+billiards	0	They played billiards in the quiet hotel lounge after dinner.	晚饭后，他们在安静的酒店休息室里打台球。
 billion	0	The company is worth ten billion dollars.	这家公司值一百亿美元。
 billion	1	He has billions of reasons to worry.	他有大量担心的理由。
 binary	0	Computers store every image and sound as binary numbers, using only zeros and ones.	计算机用二进制数字存储所有图像和声音，只用零和一。
@@ -719,8 +719,8 @@ bother	2	Sorry for the bother, but could you move your suitcase so I can reach m
 bother	3	He went to great bother to prepare a vegetarian meal for his guests from abroad.	他费了很大劲为来自国外的客人准备了一顿素食。
 bough	0	A bird built its nest on a high bough of the old oak.	一只鸟在老橡树的一根高枝上筑了巢。
 bounce	0	The ball bounced off the wall and back into his hands.	（使）反弹
-bounce	1	The rubber ball bounced up high and hit the classroom ceiling.	弹起
-bounce	2	The excited crowd bounced in time with the loud music.	跳动
+bounce	1	The rubber ball bounced up high and hit the classroom ceiling.	橡皮球弹得很高，撞到了教室的天花板。
+bounce	2	The excited crowd bounced in time with the loud music.	兴奋的人群随着响亮的音乐有节奏地跳动。
 bound	0	Prices are bound to rise again once the holiday season begins in December.	一到十二月假日季开始，价格一定会再次上涨。
 bound	1	The train is bound to be delayed because of the heavy fog over the valley.	由于山谷上空浓雾弥漫，火车很可能会延误。
 bound	2	Lawyers are bound to keep their clients' information confidential under the professional code.	根据职业守则，律师有义务对客户信息保密。
@@ -868,8 +868,8 @@ calf	1	The farmer fed the newborn calf warm milk from a bottle twice a day.	农�
 camel	0	The camel carried heavy bags across the desert without drinking for three days.	骆驼驮着沉重的袋子穿越沙漠，三天没喝水。
 camera	0	He set the camera on a tripod and waited for the light to soften over the lake.	他把照相机架在三脚架上，等待湖面光线变得柔和。
 camouflage	0	The insect's camouflage makes it almost invisible against the bark of the tree.	这只昆虫的伪装使它在树皮上几乎看不见。
-camp	0	The summer camp offers hiking, swimming and many team games.	营地
-camp	1	The two political camps disagree strongly about the new sports budget.	阵营
+camp	0	The summer camp offers hiking, swimming and many team games.	这个夏令营提供徒步、游泳和许多团队游戏。
+camp	1	The two political camps disagree strongly about the new sports budget.	两个政治阵营对新体育预算意见严重分歧。
 campaign	0	The general planned a long campaign to capture the coastal fortress.	将军筹划了一场攻占沿海要塞的长期战役。
 campaign	1	The government launched a national campaign to reduce plastic waste.	政府发起了一场减少塑料垃圾的全国运动。
 campaign	2	Local residents campaigned for months to save the old town library.	当地居民为拯救老城图书馆奔走运动了数月。
@@ -1002,10 +1002,10 @@ challenge	1	The young player challenged the champion to a rematch next month.	�
 chamber	0	The council met in a small chamber behind the main hall.	委员会在主厅后面的一个小室里开会。
 chamber	1	The diver entered a flooded chamber and switched on his torch.	潜水员进入一个积水的岩腔，打开手电筒。
 chamber	2	The upper chamber rejected the bill, so it returned to the lower house.	上议院否决了该法案，于是它又回到下议院。
-champion	0	She became the world champion after years of hard training.	冠军
-champion	1	He was the champion of the local chess tournament last year.	第一名
-champion	2	Many famous athletes champion the idea of fair play in sport.	拥护
-champion	3	The charity champions young people who want to take up sport.	支持
+champion	0	She became the world champion after years of hard training.	经过多年刻苦训练，她成为了世界冠军。
+champion	1	He was the champion of the local chess tournament last year.	他是去年当地国际象棋比赛的冠军。
+champion	2	Many famous athletes champion the idea of fair play in sport.	许多著名运动员拥护体育公平竞争的理念。
+champion	3	The charity champions young people who want to take up sport.	这家慈善机构支持想要参加体育运动的年轻人。
 chance	0	He took every chance to practise speaking English with native speakers.	他抓住一切机会与母语者练习说英语。
 chance	1	There is a good chance that the train will be delayed by the snow.	火车很可能因下雪而晚点。
 chancellor	0	The German chancellor announced new climate measures in a speech to parliament.	德国总理在向议会发表的演讲中宣布了新的气候措施。
@@ -1050,7 +1050,7 @@ chemistry	0	In chemistry lessons we learn how different elements react with oxyg
 cheque	0	She wrote a cheque for the full amount and handed it to the landlord.	她开了一张全额支票交给房东。
 cherry	0	She picked a ripe cherry from the tree and ate it immediately.	她从树上摘下一颗熟樱桃，立刻吃了。
 cherry	1	A tall cherry tree shades the whole corner of the garden in spring.	一棵高大的樱桃树在春天为花园的整个角落遮阴。
-chess	0	They played chess for hours in the quiet corner of the library.	国际象棋
+chess	0	They played chess for hours in the quiet corner of the library.	他们在图书馆安静的角落里下了好几个小时国际象棋。
 chest	0	A sharp pain in his chest sent him to the hospital that evening.	他胸口一阵剧痛，当晚就被送进了医院。
 chest	1	The doctor listened to his chest and asked him to breathe deeply.	医生听了他的胸部，让他深呼吸。
 chew	0	Chew each mouthful slowly, because eating too fast is bad for digestion.	每一口都要慢慢咀嚼，因为吃得太快不利于消化。
@@ -1246,8 +1246,8 @@ compel	0	Bad weather compelled the organizers to cancel the outdoor concert.	恶
 compel	1	The new evidence compelled the court to reopen the old case.	新证据迫使法庭重新审理这桩旧案。
 compete	0	Hundreds of graduates compete for a small number of jobs in the finance sector.	数百名毕业生竞争金融业为数不多的工作岗位。
 compete	1	She will compete in three swimming events at next month's national games.	她将参加下月全国运动会的三项游泳比赛。
-competition	0	Competition for places at the top universities is extremely fierce.	竞争
-competition	1	He entered a national singing competition and reached the final.	比赛
+competition	0	Competition for places at the top universities is extremely fierce.	顶尖大学入学名额的竞争极其激烈。
+competition	1	He entered a national singing competition and reached the final.	他参加了全国歌唱比赛并进入了决赛。
 competitor	0	Every competitor must submit a business plan by the end of March.	每位竞争者必须在三月底前提交商业计划。
 competitor	1	The young skater beat her closest competitor by less than one second.	这位年轻滑冰者以不到一秒的优势击败了最接近的对手。
 compile	0	The professor compiled a detailed dictionary of regional dialects over two years of research.	教授花了两年研究编撰了一部详尽的方言词典。
@@ -1574,7 +1574,7 @@ crude	1	Crude sugar is brown and still contains many minerals from the plant.	�
 crude	2	The shelter was a crude hut built from branches, mud and old metal sheets.	这个棚屋很粗糙，用树枝、泥巴和旧金属板搭成。
 cruel	0	It was cruel of them to leave the puppy alone in the cold without food or water.	他们把小狗独自留在寒冷中，不给食物和水，真是残忍。
 cruel	1	The novel describes the cruel treatment of workers in factories during the industrial revolution.	这部小说描写了工业革命时期工厂工人遭受的残暴对待。
-cruise	0	We spent a week on a cruise around the Greek islands.	乘船游览
+cruise	0	We spent a week on a cruise around the Greek islands.	我们乘游轮在希腊群岛周边游览了一周。
 cruise	1	The taxi cruised steadily along the empty motorway at night.	以平稳的速度行驶
 crush	0	The machine crushes the empty cans before they are sent for recycling.	机器把空罐子压碎，然后送去回收。
 crush	1	My books were crushed at the bottom of the heavy suitcase.	我的书在沉重的手提箱底部被压坏了。
@@ -2035,9 +2035,9 @@ disturb	2	Someone had disturbed the papers on my desk, so I could not find the c
 ditch	0	Rainwater collected in the shallow ditch beside the road after the storm.	暴风雨过后，路边浅浅的沟里积满了雨水。
 ditch	1	Farmers dug a long ditch to bring water from the river to the fields.	农民挖了一条长渠，把河水引到田里。
 ditch	2	He decided to ditch his boring office job and travel around Asia for a year.	他决定抛弃无聊的办公室工作，用一年时间游遍亚洲。
-dive	0	She dived from the high board and entered the water perfectly.	跳水
-dive	1	We dived among the coral reefs and saw dozens of colourful fish.	潜水
-dive	2	The plane dived sharply to avoid the storm clouds ahead.	俯冲
+dive	0	She dived from the high board and entered the water perfectly.	她从高台跳下，完美地入水。
+dive	1	We dived among the coral reefs and saw dozens of colourful fish.	我们在珊瑚礁之间潜水，看到了几十条色彩斑斓的鱼。
+dive	2	The plane dived sharply to avoid the storm clouds ahead.	飞机急速俯冲，以避开前方的暴风云。
 diverse	0	The city's population is remarkably diverse, with families from more than fifty countries.	这座城市的人口构成非常多元，家庭来自五十多个国家。
 diverse	1	The library offers a diverse collection of rare maps, local newspapers and modern novels.	图书馆藏有种类多样的藏品，包括珍稀地图、地方报纸和现代小说。
 diversity	0	The forest supports remarkable diversity, with hundreds of insect species living in its canopy.	这片森林拥有惊人的多样性，树冠层中生活着数百种昆虫。
@@ -2126,10 +2126,10 @@ dredge	2	Engineers plan to dredge the canal so that larger boats can pass throug
 dredge	3	Please dredge the cake lightly with sugar before serving it to the guests.	上桌前请在蛋糕上轻轻撒一层糖。
 dress	0	Guests are expected to wear formal dress at the evening reception.	宾客在晚间接待会上应穿正式服装。
 dress	1	She chose a long red dress for the awards ceremony.	她为颁奖典礼选了一条红色长连衣裙。
-drift	0	A thin scarf drifted in the breeze as she crossed the field.	飘逸
-drift	1	The small boat drifted slowly down the river with the current.	漂流
-drift	2	After losing his job, he drifted from city to city looking for work.	流浪
-drift	3	Many young graduates drift abroad for years without a fixed plan.	漂泊
+drift	0	A thin scarf drifted in the breeze as she crossed the field.	她穿过田野时，一条薄围巾在微风中飘动。
+drift	1	The small boat drifted slowly down the river with the current.	小船随着水流缓缓顺河漂流而下。
+drift	2	After losing his job, he drifted from city to city looking for work.	失业后，他辗转各个城市寻找工作。
+drift	3	Many young graduates drift abroad for years without a fixed plan.	许多年轻毕业生没有固定计划，在国外漂泊多年。
 drill	0	The workers used a powerful drill to make holes in the concrete wall.	工人们用一台大功率钻机在混凝土墙上打孔。
 drill	1	The teacher made us do a grammar drill before moving on to the next unit.	老师让我们做了一组语法反复练习，然后才进入下一单元。
 drill	2	They will drill deep into the rock to find out whether water lies below.	他们将向岩石深处钻孔，以查明下面是否有水。
@@ -2480,8 +2480,8 @@ exclude	0	The club excluded women from membership for more than a century.	这�
 exclude	1	The committee excluded his application because he missed the deadline.	委员会拒绝了他的申请，因为他错过了截止日期。
 excrete	0	The kidneys excrete waste products from the blood and keep the body's water balanced.	肾脏把血液中的废物排泄出去，并维持体内水分平衡。
 excrete	1	Certain insects excrete a sticky substance that ants collect and use as food.	某些昆虫会分泌一种黏性物质，蚂蚁收集起来当作食物。
-excursion	0	The class went on a nature excursion to the nearby forest.	远足
-excursion	1	They took a short excursion to the coast for the weekend.	短程旅行
+excursion	0	The class went on a nature excursion to the nearby forest.	全班去附近的森林进行了一次自然远足。
+excursion	1	They took a short excursion to the coast for the weekend.	他们周末去海边作了一次短途旅行。
 excuse	0	Please excuse the delay; the train was held up by a signal failure near the bridge.	请原谅这次延误，火车因桥附近的信号故障而受阻。
 excuse	1	The coach excused him from training because of the injury to his left knee.	教练同意免除他的训练，因为他左膝受伤。
 excuse	2	There is no excuse for leaving the laboratory equipment uncleaned after every experiment.	每次实验后不清理实验室设备是没有任何理由的。
@@ -2489,10 +2489,10 @@ excuse	3	His sore back was only an excuse to avoid the meeting he had not prepar
 execute	0	The council executed its plan to plant trees along every main street.	市议会实行了在每条主街上种树的计划。
 execute	1	The manager executed the new policy without informing the staff first.	经理未事先通知员工就执行了新政策。
 execute	2	The rebel leader was executed at dawn outside the city walls.	叛军首领黎明时在城墙外被处死。
-exercise	0	Doctors recommend at least thirty minutes of exercise every day.	锻炼
-exercise	1	Walking is a gentle form of exercise suitable for older people.	运动
-exercise	2	The teacher gave us ten grammar exercises to finish for homework.	习题
-exercise	3	She exercises in the park every morning before going to work.	锻炼
+exercise	0	Doctors recommend at least thirty minutes of exercise every day.	医生建议每天至少锻炼三十分钟。
+exercise	1	Walking is a gentle form of exercise suitable for older people.	散步是一种适合老年人的温和运动。
+exercise	2	The teacher gave us ten grammar exercises to finish for homework.	老师布置了十道语法练习题让我们作为作业完成。
+exercise	3	She exercises in the park every morning before going to work.	她每天早上上班前都在公园锻炼。
 exert	0	A good teacher knows how to exert influence on pupils without ever raising her voice.	好老师懂得如何在不提高嗓门的情况下对学生施加影响。
 exert	1	Members may exert their right to vote at any general meeting of the club.	会员可以在俱乐部的任何全体会议上行使表决权。
 exert	2	The heavy truck exerted great pressure on the old bridge and cracked the surface.	重型卡车对旧桥施加了巨大压力，使桥面出现裂缝。
@@ -2617,8 +2617,8 @@ false	1	Her smile looked warm but was completely false and insincere.	她的笑�
 false	2	He was arrested for using a false passport at the airport.	他因在机场使用伪造护照而被捕。
 familiar	0	Walking through my old neighbourhood felt familiar, though the shops had changed.	走过老街区感觉很熟悉，尽管店铺已经变了。
 famine	0	A severe famine killed thousands of people when the harvest failed completely.	收成完全失败后，一场严重的饥荒夺去了数千人的生命。
-famous	0	The city is famous for its beautiful old bridges and gardens.	著名的
-famous	1	He became famous overnight after winning the senior national competition.	出名的
+famous	0	The city is famous for its beautiful old bridges and gardens.	这座城市以其美丽的古桥和花园而闻名。
+famous	1	He became famous overnight after winning the senior national competition.	他在赢得全国高级别比赛后一夜成名。
 fan	0	She waved a paper fan to cool herself during the hot afternoon lecture.	她在炎热的下午讲座中挥着纸扇给自己扇风。
 fan	1	The ceiling fan turned slowly above the table and stirred the warm air.	吊扇在桌子上方慢慢转动，搅动着温暖的空气。
 fan	2	My uncle is a devoted fan of the club and attends every home game.	我叔叔是该俱乐部的狂热爱好者，每个主场比赛都到场。
@@ -2791,9 +2791,9 @@ flexible	0	The school offers flexible hours so students can work part-time while
 flexible	1	The branch is flexible enough to bend in strong wind without breaking.	树枝弹性很好，能在强风中弯曲而不断。
 flight	0	The long flight from London to Singapore left everyone tired and stiff.	从伦敦到新加坡的长途飞行让每个人都又累又僵。
 flight	1	Our flight to Madrid was delayed by three hours because of fog.	因大雾，我们飞往马德里的航班延误了三个小时。
-flip	0	The referee flipped the coin to decide which team would kick off.	掷
-flip	1	She flipped the golden pancake neatly in the hot frying pan.	快速翻转
-flip	2	The club's flip and broad rules meant almost anything was allowed.	宽泛的
+flip	0	The referee flipped the coin to decide which team would kick off.	裁判掷硬币决定哪支球队先开球。
+flip	1	She flipped the golden pancake neatly in the hot frying pan.	她把金黄色的煎饼在热锅里利落地翻了个面。
+flip	2	The club's flip and broad rules meant almost anything was allowed.	该俱乐部规则宽松，几乎什么都允许。
 float	0	Leaves float on the pond.	叶子漂在池塘上。
 float	1	The price of oil floats with the market.	油价随市场浮动。
 flock	0	A large flock of sheep moved slowly across the hillside as the sun began to set.	羊群缓缓地越过山坡，太阳开始西下。
@@ -2814,7 +2814,7 @@ fluctuate	0	Vegetable prices fluctuate with the seasons, rising sharply when a h
 fluctuate	1	The boat fluctuated gently on the waves while the fishermen waited for the tide.	船在波浪上轻轻起伏，渔夫们等待着潮水。
 fluid	0	The patient must drink plenty of fluids.	病人必须多喝液体。
 fluid	1	The fluid flows slowly through the pipe.	流体缓慢流过管道。
-flute	0	She played a gentle tune on the flute during the school concert.	长笛
+flute	0	She played a gentle tune on the flute during the school concert.	在学校音乐会上，她用长笛吹奏了一支轻柔的曲子。
 flyby	0	The flyby gave us clear images of the moon.	这次飞掠让我们得到了月球的清晰图像。
 focus	0	The seminar focuses on how cities can reduce traffic and improve air quality.	这场研讨会集中于城市如何减少交通并改善空气质量。
 focus	1	The focus of the debate was whether to raise the minimum age for driving.	辩论的焦点是要不要提高最低驾驶年龄。
@@ -3077,9 +3077,9 @@ glare	2	The glare of the headlights made it hard to see the road ahead.	车头�
 glare	3	He gave the rude waiter an angry glare and asked for the manager.	他愤怒地瞪了那名无礼的服务员一眼，要求见经理。
 glass	0	The window glass was cracked but still held together after the storm.	暴风雨后，窗玻璃裂了，但仍连在一起。
 glass	1	He poured water into a tall glass and drank it in one go.	他往高玻璃杯里倒水，一口气喝光。
-glide	0	The curtain glided shut as the theatre lights slowly dimmed.	滑动
-glide	1	The eagle glided silently above the valley, scanning the ground for prey.	掠过
-glide	2	The boat glided across the calm water without a sound.	滑行
+glide	0	The curtain glided shut as the theatre lights slowly dimmed.	剧院的灯光缓缓变暗，幕布随之滑动关闭。
+glide	1	The eagle glided silently above the valley, scanning the ground for prey.	雄鹰在山谷上空无声滑翔，扫视地面寻找猎物。
+glide	2	The boat glided across the calm water without a sound.	小船无声地滑过平静的水面。
 glimpse	0	We glimpsed a deer through the trees while walking in the forest.	我们在森林里散步时透过树木瞥见了一只鹿。
 glimpse	1	She caught a brief glimpse of the famous actor at the airport.	她在机场匆匆一瞥见到了那位著名演员。
 glitter	0	The frozen lake glittered brightly under the pale winter sunshine.	冰封的湖面在苍白的冬日阳光下闪闪发亮。
@@ -3097,10 +3097,10 @@ glove	0	You should wear gloves when you clean the icy car windows.	清理结冰�
 glow	0	The embers glowed softly in the fireplace late at night.	深夜，余烬在壁炉里柔和地发光。
 glow	1	A warm orange glow filled the room from the small lamp.	小灯给房间带来一片温暖的橙色微光。
 glue	0	The model builder applied glue to the joints and held the pieces together for a minute.	模型制作者在接缝处涂上胶水，并把部件按压一分钟。
-goal	0	The goalkeeper stood in front of the goal, watching every movement.	球门
-goal	1	He scored the winning goal in the final minute of the game.	进球得分
-goal	2	Her main goal this year is to run a full marathon.	目的
-golf	0	My grandfather plays golf every weekend at the local club.	高尔夫球
+goal	0	The goalkeeper stood in front of the goal, watching every movement.	守门员站在球门前，注视着每一个动作。
+goal	1	He scored the winning goal in the final minute of the game.	他在比赛最后一分钟攻入了制胜的一球。
+goal	2	Her main goal this year is to run a full marathon.	她今年的主要目标是跑完一次全程马拉松。
+golf	0	My grandfather plays golf every weekend at the local club.	我祖父每个周末都在当地俱乐部打高尔夫球。
 goods	0	The shop sells household goods such as furniture, kitchenware and bedding.	这家商店出售家具、厨具和床上用品等家居商品。
 goods	1	Customs officers inspected the goods before allowing them to enter the country.	海关官员检查了货物，才允许其入境。
 goose	0	A goose chased the children across the farmyard and hissed at them.	一只鹅追着孩子们穿过农家院子，并朝他们嘶叫。
@@ -3221,8 +3221,8 @@ gunpowder	0	Gunpowder was first invented in China and later changed warfare fore
 gush	0	Water gushed from the broken pipe.	水从破管里涌出。
 gust	0	A gust of wind blew my hat off.	一阵狂风把我的帽子吹掉了。
 gust	1	A gust of laughter swept the room.	一阵笑声传遍全场。
-gym	0	The school gym was packed with students practising basketball all evening.	体育馆
-gym	1	The outdoor gym in the park is free for all local residents.	运动场
+gym	0	The school gym was packed with students practising basketball all evening.	学校体育馆里挤满了整晚练习篮球的学生。
+gym	1	The outdoor gym in the park is free for all local residents.	公园里的户外健身场对所有当地居民免费开放。
 habit	0	Reading before bed became a habit that helped her fall asleep faster.	睡前阅读成了她的习惯，帮助她更快入睡。
 habitat	0	Deforestation is destroying the natural habitat of many rare species.	森林砍伐正在破坏许多稀有物种的自然栖息地。
 hail	0	Hail broke the windows.	冰雹打碎了窗户。
@@ -3347,8 +3347,8 @@ hierarchy	1	A small hierarchy of wealthy families controlled most of the region'
 high-definition	0	The lecture was recorded in high-definition video so that students could watch it later.	这堂课以高分辨率视频录制下来，方便学生日后观看。
 highway	0	The new highway cuts the journey between the two cities to two hours.	新公路把两座城市之间的路程缩短到两小时。
 hijack	0	Terrorists hijacked the plane shortly after it took off from the airport.	恐怖分子在飞机从机场起飞后不久劫持了这架飞机。
-hike	0	We hiked for three hours through the mountains before lunch.	徒步旅行
-hike	1	The school organised a hike to a waterfall for the new students.	远足
+hike	0	We hiked for three hours through the mountains before lunch.	午饭前我们在山里徒步了三个小时。
+hike	1	The school organised a hike to a waterfall for the new students.	学校为新学生组织了一次去瀑布的远足。
 hillside	0	The house is built on the hillside.	房子建在小山的山腰上。
 hillside	1	Vines cover the hillside.	藤蔓覆盖着山坡。
 hint	0	He dropped a gentle hint that he would like a new laptop for his birthday.	他委婉地暗示生日想要一台新笔记本电脑。
@@ -3367,8 +3367,8 @@ hive	0	A single hive can house tens of thousands of bees, all working for the co
 hive	1	Before dawn the fish market becomes a hive of activity, full of shouting traders and carts.	天亮前，鱼市成了繁忙的场所，满是吆喝的商贩和手推车。
 hive	2	Beekeepers usually hive new swarms in spring, once the weather is warm and flowers open.	养蜂人通常在春天把新蜂群放入蜂箱，那时天气转暖、花开正好。
 hive	3	During the festival, visitors hived together in the narrow square, unable to move forward.	节日期间，游客密集群居在狭窄的广场上，几乎无法前行。
-hockey	0	Field hockey is a popular sport in many British schools.	曲棍球
-hockey	1	Ice hockey is fast and can be quite dangerous for beginners.	冰球
+hockey	0	Field hockey is a popular sport in many British schools.	曲棍球在许多英国学校是一项受欢迎的运动。
+hockey	1	Ice hockey is fast and can be quite dangerous for beginners.	冰球运动节奏很快，对初学者来说可能相当危险。
 hollow	0	The trunk of the old tree is hollow, and small animals live inside it.	老树的树干是中空的，里面住着小动物。
 hollow	1	The chocolate rabbit looks solid, but it is actually hollow inside.	这只巧克力兔子看起来是实心的，其实里面是空心的。
 holy	0	Pilgrims travel hundreds of miles to wash in the holy river during the festival.	朝圣者在节日期间跋涉数百英里去圣河沐浴。
@@ -3389,10 +3389,10 @@ honor	3	The mayor honored the volunteers with a small reception at the town hall
 hook	0	Hang your heavy coat on the metal hook behind the door so it can dry.	把你的厚外套挂在门后的金属钩上晾干。
 hook	1	The parrot climbed the branch with its curved beak, which works like a sharp hook.	鹦鹉用弯曲的喙爬上树枝，那喙就像一个锋利的钩状物。
 hook	2	The boxer ended the fight with a powerful hook to his opponent's jaw.	拳击手一记有力的勾拳打向对手的下巴，结束了比赛。
-hop	0	The little boy hopped onto the bus without waiting for his mother.	跳上
-hop	1	The children hopped off the low wall one after another.	下
-hop	2	She hopped on one leg all the way to the school gate.	单脚跳行
-hop	3	The children hopped across the playground with both feet together.	齐足跳行
+hop	0	The little boy hopped onto the bus without waiting for his mother.	小男孩没等妈妈就跳上了公交车。
+hop	1	The children hopped off the low wall one after another.	孩子们一个接一个地从矮墙上跳下来。
+hop	2	She hopped on one leg all the way to the school gate.	她单脚跳着一路到了校门口。
+hop	3	The children hopped across the playground with both feet together.	孩子们双脚并拢跳过操场。
 hopeless	0	The situation seemed hopeless.	情况似乎无望。
 hopeless	1	He is a hopeless cook.	他是个极差的厨师。
 horizon	0	The sun sank below the horizon.	太阳沉到地平线以下。
@@ -3447,9 +3447,9 @@ humorous	0	His humorous speech about married life kept the guests laughing throu
 humorous	1	The cartoon uses humorous drawings to explain serious environmental problems to children.	这部动画用诙谐的画面向孩子解释严肃的环境问题。
 hunger	0	Hunger forced the exhausted travellers to stop and look for food.	饥饿迫使疲惫的旅行者停下来寻找食物。
 hunger	1	He felt a deep hunger for knowledge that no teacher could ignore.	他对知识有一种老师无法忽视的深切渴望。
-hunt	0	In some countries it is illegal to hunt wild animals for sport.	打猎
-hunt	1	Detectives hunted through the records for a trace of the missing man.	搜寻
-hunt	2	The birds hunt their prey by sight rather than smell.	猎取
+hunt	0	In some countries it is illegal to hunt wild animals for sport.	在一些国家，为娱乐而猎杀野生动物是违法的。
+hunt	1	Detectives hunted through the records for a trace of the missing man.	侦探们翻查记录，寻找失踪男子的踪迹。
+hunt	2	The birds hunt their prey by sight rather than smell.	这些鸟靠视觉而不是嗅觉猎取猎物。
 hurdle	0	The runner knocked over the last hurdle but still finished in first place.	那名跑者撞倒了最后一个栏架，但仍以第一名完赛。
 hurdle	1	She specialises in the 400-metre hurdles and trains six days a week.	她专攻四百米跨栏赛跑，每周训练六天。
 hurricane	0	The hurricane destroyed hundreds of homes.	飓风摧毁了数百座房屋。
@@ -3588,7 +3588,7 @@ individual	0	The law protects every individual from unfair treatment at work.	�
 individual	1	Each individual in the colony performs a specific task, from cleaning to guarding.	群体中的每个个体都承担特定任务，从清洁到守卫。
 individual	2	The report examines individual cases rather than national averages or broad trends.	报告考察的是个别案例，而不是全国平均水平或总体趋势。
 individual	3	Guests are shown to individual tables rather than seated at one long bench.	客人们被安排到单独的餐桌，而不是坐在一条长凳上。
-indoor	0	The large indoor swimming pool stays open all year round.	室内的
+indoor	0	The large indoor swimming pool stays open all year round.	这个大型室内游泳池全年开放。
 induce	0	Nothing could induce him to give up his seat to a stranger.	没有什么能引诱他给陌生人让座。
 induce	1	The doctor tried to induce her to take a long rest after the illness.	医生试图劝说她在病后好好休养一段时间。
 inductive	0	The course teaches inductive reasoning, asking students to draw general rules from specific cases.	这门课讲授归纳推理，要求学生从具体案例中得出一般规律。
@@ -3834,7 +3834,7 @@ jewish	0	The Jewish festival of Passover remembers the escape of the Israelites 
 jewish	1	The Jewish community in the city runs a school, a library and two small museums.	该市的犹太人社区办有一所学校、一座图书馆和两座小博物馆。
 job	0	Being a firefighter is a dangerous job but one that earns public respect.	消防员是个危险的职业，但能赢得公众尊敬。
 job	1	She found a part-time job in a bookshop to pay her tuition fees.	她在书店找了份兼职工作来支付学费。
-jog	0	I jog quickly around the local park every morning before breakfast.	慢跑
+jog	0	I jog quickly around the local park every morning before breakfast.	我每天早上早饭前都绕着当地公园慢跑。
 joint	0	Water leaked through the joint between the two pipes and damaged the wall.	水从两根管子的接头处渗漏，损坏了墙面。
 joint	1	Her knee joint was swollen after the long hike in the hills.	在山里长途徒步后她的膝关节肿了。
 joint	2	They opened a joint account to save money for the house.	他们开了一个共同账户，为买房存钱。
@@ -3858,9 +3858,9 @@ judge	0	The judge ordered the jury to ignore the reporter's question and continu
 judge	1	The judge at the boxing match scored the final round for the younger fighter.	拳击比赛的裁判员把最后一回合判给了较年轻的拳手。
 juice	0	She squeezed fresh orange juice for breakfast and poured it into two glasses.	早餐时她榨了新鲜橙汁，倒进两个玻璃杯里。
 juice	1	The chef added a spoonful of celery juice to the sauce for extra flavor.	厨师往酱汁里加了一勺芹菜汁，以增加风味。
-jump	0	The children jumped happily on the big trampoline in the garden.	跳
-jump	1	Prices for the concert jumped sharply once the band became famous.	暴涨
-jump	2	The horse jumped over the wooden fence without any hesitation.	跳过
+jump	0	The children jumped happily on the big trampoline in the garden.	孩子们在花园的大蹦床上开心地跳着。
+jump	1	Prices for the concert jumped sharply once the band became famous.	乐队出名后，音乐会票价急剧上涨。
+jump	2	The horse jumped over the wooden fence without any hesitation.	那匹马毫不犹豫地跃过了木栅栏。
 jungle	0	Our guide led us through the dense jungle, cutting a path with a machete.	我们的向导带我们穿过茂密的丛林，用砍刀开出一条路。
 junior	0	As a junior, Maya finally chose her major in environmental science and started a research project.	作为大三学生，玛雅终于选定了环境科学专业，并开始了一个研究项目。
 junior	1	The junior players admired the captain and copied his warm-up routine before every match.	较年幼的队员们很佩服队长，每场比赛前都模仿他的热身动作。
@@ -3888,7 +3888,7 @@ ketchup	0	He poured ketchup on his chips and ate them quickly at the beach kiosk
 kettle	0	The kettle boiled quickly on the new electric stove in the staff room.	水壶在员工室新的电炉上很快就烧开了。
 kettle	1	In the American kitchen, a cast-iron kettle can be used to boil water or cook stew.	在美式厨房里，铸铁锅可用来烧水或炖菜。
 keyboard	0	He spilled coffee on the keyboard, and several keys stopped working immediately.	他把咖啡洒在键盘上，好几个键立刻失灵了。
-kick	0	He kicked the ball hard into the top corner of the net.	踢
+kick	0	He kicked the ball hard into the top corner of the net.	他一脚用力把球踢进了球网的上角。
 kidnap	0	The gang tried to kidnap the wealthy businessman's son for ransom.	那伙歹徒试图绑架这位富商的儿子以索取赎金。
 kidnap	1	Armed men kidnapped the bus driver and forced him to change route.	持枪歹徒劫持了公交车司机，强迫他改变路线。
 kidney	0	He donated a kidney to his sister, and both recovered within weeks.	他把一个肾脏捐给了妹妹，两人几周内都康复了。
@@ -3913,9 +3913,9 @@ knit	0	My grandmother taught me to knit a scarf using thick wool and two needles
 knit	1	The shop sells warm knit sweaters made from soft lambswool and fine cotton.	这家店出售用柔软羔羊毛和细棉制成的针织毛衣。
 knob	0	She turned the round knob slowly and eased the door open without a sound.	她慢慢转动圆把手，悄无声息地把门推开。
 knob	1	Turn the volume knob clockwise until the radio sound fills the whole kitchen.	顺时针转动音量旋钮，直到收音机的声音充满整个厨房。
-knock	0	Someone knocked loudly on the door just as the match started.	敲
-knock	1	The defender knocked the ball away before the striker could shoot.	击
-knock	2	Be careful not to knock the trophy off the shelf.	撞
+knock	0	Someone knocked loudly on the door just as the match started.	比赛刚开始，就有人大声敲门。
+knock	1	The defender knocked the ball away before the striker could shoot.	后卫在射门前把球击开了。
+knock	2	Be careful not to knock the trophy off the shelf.	小心别把奖杯从架子上撞下来。
 knot	0	He tied a tight knot in the rope so the boat would not drift away.	他在绳子上打了个紧紧的结，好让船不会漂走。
 knot	1	A large knot in the wooden board made it difficult for the carpenter to smooth the surface.	木板上一个大节子让木匠很难把表面刨平。
 knowledge	0	Reading widely helps students build the general knowledge they need for university interviews.	广泛阅读有助于学生积累大学面试所需的一般知识。
@@ -4008,9 +4008,9 @@ lean	0	He leaned against the classroom wall while waiting for the results.	他�
 lean	1	The old fence leans badly to the left after years of winter storms.	经历过多年冬季风暴，旧栅栏向左倾斜得很厉害。
 lean	2	The runner is tall and lean, with almost no spare weight on his frame.	这名跑步者又高又瘦，身上几乎没有多余的重量。
 lean	3	It was a lean year for the farm, with very little rain and poor harvests.	那对农场来说是贫乏的一年，雨水极少，收成很差。
-leap	0	The dancer leaped gracefully across the stage during the performance.	跳
-leap	1	Flames leaped from the campfire into the cold night air.	跃
-leap	2	With one great leap he easily cleared the narrow mountain stream.	跳跃
+leap	0	The dancer leaped gracefully across the stage during the performance.	演出中，舞者优雅地跃过舞台。
+leap	1	Flames leaped from the campfire into the cold night air.	火焰从篝火中腾起，窜入寒冷的夜空。
+leap	2	With one great leap he easily cleared the narrow mountain stream.	他纵身一跃，轻松越过了狭窄的山涧。
 learn	0	Children learn a foreign language more easily when they start before the age of ten.	儿童若在十岁前开始学习外语，会学得更容易。
 learn	1	We were shocked to learn that the flight had been cancelled because of heavy snow.	我们得知航班因大雪取消时十分震惊。
 lease	0	They signed a two-year lease on the flat before the rent went up.	租金上涨前，他们签下了这套公寓的两年租约。
@@ -4244,7 +4244,7 @@ mantle	3	A mantle of snow covered the fields.	一层白雪覆盖了田野。
 manual	0	Read the manual before using the machine, especially the safety warnings.	使用机器前请阅读使用手册，尤其是安全警告。
 manual	1	The student manual explains how to borrow books and book a study room.	学生指南说明了如何借书和预订自习室。
 manual	2	Manual work in the vineyard begins early, long before the sun gets hot.	葡萄园里的手工劳动开始得很早，远在太阳变热之前。
-marathon	0	He ran his first marathon in under four hours last Sunday.	马拉松
+marathon	0	He ran his first marathon in under four hours last Sunday.	上周日，他首次跑马拉松就用了不到四小时。
 marble	0	The floor is made of white marble.	地板是白色大理石做的。
 margin	0	He stood at the margin of the crowd.	他站在人群边缘。
 margin	1	Write notes in the margin.	在页边空白处做笔记。
@@ -4490,8 +4490,8 @@ mitigate	1	The government offered aid to mitigate tensions between the two commu
 mixture	0	The bottle contains a mixture of oil and vinegar that separates when it is left to stand.	瓶子里装着油和醋的混合物，静置后便会分层。
 moan	0	The injured climber moaned in pain as the rescue team carried him down.	救援队把他抬下山时，受伤的登山者痛苦地呻吟。
 moan	1	The whole town seemed to moan the death of its beloved doctor for weeks.	整个小镇似乎为敬爱的医生的去世哀悼了好几个星期。
-mobile	0	The gym uses mobile equipment that can be moved easily.	可移动的
-mobile	1	A mobile library visits our small village every second week.	流动的
+mobile	0	The gym uses mobile equipment that can be moved easily.	这家健身房使用可以轻松移动的便携设备。
+mobile	1	A mobile library visits our small village every second week.	一辆流动图书馆车每两周来我们的小村庄一次。
 mock	0	Some students mocked his accent when he read the poem aloud.	当他朗读那首诗时，一些学生嘲笑他的口音。
 mock	1	The film mocks politicians who promise everything and deliver nothing.	这部电影嘲弄那些什么都承诺却什么都不兑现的政客。
 mock	2	Students sat a mock exam to prepare for the real one.	学生们参加了一场模拟考试，为真正的考试做准备。
@@ -4573,9 +4573,9 @@ mouse	1	Click the left mouse button to open the file on your screen.	点击鼠�
 mouth	0	The doctor asked him to open his mouth so she could examine his throat.	医生让他张开嘴，以便检查他的喉咙。
 mouth	1	Do not talk with your mouth full; it is rude at the dinner table.	嘴里塞满食物时不要说话，在餐桌上这样很没礼貌。
 mouth	2	The town grew around the mouth of the river, where ships could anchor safely.	这座城镇在河口周围发展起来，船只可以在那里安全停泊。
-movement	0	The environmental movement has attracted millions of young supporters worldwide.	活动
-movement	1	The gentle movement of the waves helped the baby fall asleep.	运动
-movement	2	The camera detected every slight movement in the dark room.	移动
+movement	0	The environmental movement has attracted millions of young supporters worldwide.	环保运动在世界各地吸引了数百万年轻支持者。
+movement	1	The gentle movement of the waves helped the baby fall asleep.	海浪轻柔的起伏帮助婴儿入睡了。
+movement	2	The camera detected every slight movement in the dark room.	摄像机探测到了黑暗房间里的每一次细微移动。
 movie	0	The movie was shot entirely on location in the mountains of northern Italy.	这部电影全部在意大利北部山区实景拍摄。
 mow	0	He mows the lawn every Saturday morning before the family wakes up.	他每个周六早上在家人醒来前割草坪。
 mow	1	The gardener mowed the long grass around the old apple trees.	园丁修剪了老苹果树周围长长的草。
@@ -4878,8 +4878,8 @@ orphan	1	The earthquake orphaned hundreds of children and destroyed most of the 
 ounce	0	Add four ounces of flour and a pinch of salt to the mixing bowl.	往搅拌碗里加四盎司面粉和一小撮盐。
 ounce	1	He did not have an ounce of courage left after the long trial.	经过漫长的考验，他连一点勇气都没有了。
 outcome	0	The outcome of the negotiation will decide the future of the project.	谈判的结果将决定这个项目的未来。
-outdoor	0	Outdoor activities are cancelled whenever the weather turns cold and stormy.	户外的
-outdoor	1	The school built a new outdoor court for basketball and tennis.	室外的
+outdoor	0	Outdoor activities are cancelled whenever the weather turns cold and stormy.	每当天气变得寒冷多风暴，户外活动就会被取消。
+outdoor	1	The school built a new outdoor court for basketball and tennis.	学校新建了一个室外篮球和网球场。
 outfit	0	He chose a dark outfit for the ceremony: jacket, trousers and a silk tie.	他为典礼挑了一套深色服装：外套、长裤和丝质领带。
 outfit	1	The climbers checked their outfit before setting off: ropes, boots and helmets.	登山者出发前检查了全套装备：绳索、靴子和头盔。
 outfit	2	The school outfitted every classroom with new desks and a digital projector.	学校为每间教室配备了新课桌和数字投影仪。
@@ -4943,11 +4943,11 @@ ox	0	An ox pulled the wooden plough across the field while the farmer walked beh
 oxide	0	Rust is an oxide of iron.	铁锈是铁的氧化物。
 oxygen	0	Plants give off oxygen.	植物释放氧气。
 ozone	0	The ozone layer protects living things from harmful ultraviolet radiation from the sun.	臭氧层保护生物免受来自太阳的有害紫外线伤害。
-pace	0	He quickened his pace to catch the last bus home.	步速
-pace	1	The pace of technological change in sport is truly astonishing.	速度
-pace	2	The two runners matched each other's pace for the whole race.	步调
-pace	3	The steady pace of the music helped the dancers stay in time.	节奏
-pace	4	She paced nervously outside the interview room for ten minutes.	来回踱步
+pace	0	He quickened his pace to catch the last bus home.	他加快脚步去赶最后一班回家的公交车。
+pace	1	The pace of technological change in sport is truly astonishing.	体育领域技术变革的速度确实令人惊讶。
+pace	2	The two runners matched each other's pace for the whole race.	两名跑者在整场比赛中保持着相同的步调。
+pace	3	The steady pace of the music helped the dancers stay in time.	音乐稳定的节奏帮助舞者保持合拍。
+pace	4	She paced nervously outside the interview room for ten minutes.	她在面试室外紧张地来回踱步了十分钟。
 pacific	0	His pacific manner calmed the crowd.	他平静的态度让众人安静下来。
 pacific	1	They settled the dispute in a pacific way.	他们以平和的方式解决了争端。
 pacific	2	Pacific islands face rising seas.	太平洋的岛屿面临海平面上升。
@@ -5053,9 +5053,9 @@ patient	2	Learning a language requires you to be patient with yourself and accep
 patriot	0	The old soldier was a true patriot who served his country for forty years.	这位老兵是个真正的爱国者，为他的国家服役四十年。
 patrol	0	Guards patrol the museum corridors every hour after the doors are locked.	门锁上之后，警卫每小时巡逻博物馆的走廊。
 patrol	1	Rangers patrol the national park to check that campers follow the fire rules.	巡护员巡查国家公园，检查露营者是否遵守防火规定。
-patron	0	A generous patron donated money to build the new sports hall.	赞助人
-patron	1	The restaurant's most regular patrons always order the same dishes.	顾客
-patron	2	The old bookshop owner still greets each patron by name every morning.	老主顾
+patron	0	A generous patron donated money to build the new sports hall.	一位慷慨的赞助人捐钱修建了这座新体育馆。
+patron	1	The restaurant's most regular patrons always order the same dishes.	这家餐厅最常来的顾客总是点同样的菜。
+patron	2	The old bookshop owner still greets each patron by name every morning.	老书店老板每天早上仍能叫出每位老主顾的名字。
 pattern	0	Researchers studied the pattern of rainfall over the past fifty years.	研究人员研究了过去五十年降雨的模式。
 pattern	1	The carpet has a geometric pattern of blue squares and thin gold lines.	这块地毯有由蓝色方块和细金线构成的几何样式。
 pattern	2	The tailor cut a paper pattern before stitching the jacket for his client.	裁缝在为顾客缝制夹克前先剪了一个纸样。
@@ -5077,8 +5077,8 @@ pear	0	He sliced a green pear and ate it with a piece of cheese.	他切了一个
 pebble	0	He threw a pebble into the lake.	他往湖里扔了一颗卵石。
 pedal	0	He pressed the brake pedal hard when a dog ran into the road.	一只狗跑上马路时，他猛踩刹车踏板。
 pedal	1	The cyclist had to pedal uphill for twenty minutes before reaching the village.	骑车人不得不踩踏板爬坡二十分钟才到达村庄。
-pedestrian	0	The narrow path is shared by cyclists and pedestrians alike.	步行者
-pedestrian	1	Drivers must always give way to pedestrians at the crossing.	行人
+pedestrian	0	The narrow path is shared by cyclists and pedestrians alike.	这条窄路供骑车人和步行者共同使用。
+pedestrian	1	Drivers must always give way to pedestrians at the crossing.	司机在路口必须始终给行人让路。
 pedicab	0	A pedicab carried us through the narrow lanes of the old town.	一辆三轮车拉着我们穿过老城的窄巷。
 peel	0	The paint began to peel from the old wooden door after years of rain.	多年雨后，旧木门上的油漆开始剥落。
 peel	1	Cheap furniture tends to peel after a few months in a damp room.	廉价家具放在潮湿房间里几个月后往往会掉漆。
@@ -5172,8 +5172,8 @@ physics	0	Physics explains the forces that keep satellites moving around the ear
 piano	0	She practises the piano for an hour every evening before starting her homework.	她每晚做作业前练一小时钢琴。
 pick	0	We picked up fallen branches after the storm and carried them to the bonfire.	暴风雨过后，我们捡起掉落的树枝，把它们搬到篝火旁。
 pick	1	In autumn, families pick apples in the orchard and fill several baskets before noon.	秋天，一家人到果园摘苹果，中午前就装满了几个篮子。
-picnic	0	We had a lovely picnic under the trees in the park.	野餐
-picnic	1	She packed a large picnic with sandwiches, fruit and cold drinks.	野餐食物
+picnic	0	We had a lovely picnic under the trees in the park.	我们在公园的树下愉快地野餐。
+picnic	1	She packed a large picnic with sandwiches, fruit and cold drinks.	她准备了一大份野餐食物，包括三明治、水果和冷饮。
 pictograph	0	Ancient Egyptians used a pictograph, a small drawing, to stand for a word or idea.	古埃及人用象形文字这种小图画来代表一个词或一种想法。
 picturesque	0	The ancient village by the lake is so picturesque that many artists travel there to paint.	湖畔的古村落如画般美丽，许多画家专程来此写生。
 picturesque	1	The guide described the mountain trail in picturesque language that everyone found vivid.	导游用独特的语言描绘山间小道，大家都觉得生动。
@@ -5218,7 +5218,7 @@ pistol	0	The guard carried a small pistol but never used it.	警卫带着一把�
 pit	0	The children dug a deep pit in the sand and filled it with water.	孩子们在沙里挖了一个深坑，然后往里灌水。
 pit	1	He worked in the coal pit for thirty years before retiring with back trouble.	他在煤矿干了三十年，最后因背部毛病退休。
 pit	2	The final interview is the biggest pit that candidates fail to prepare for.	最后一轮面试是候选人没有准备的最大潜在危险。
-pitch	0	Workers poured hot pitch over the old road surface before winter.	沥青
+pitch	0	Workers poured hot pitch over the old road surface before winter.	入冬前，工人们在旧路面上浇了热沥青。
 pitfall	0	The contract contains hidden pitfalls that could cost the buyer a lot of money.	这份合同含有隐秘的陷阱，可能让买方损失大量金钱。
 pitfall	1	One common pitfall of mountain hiking is ignoring sudden changes in weather.	山地徒步一个常见的危险是忽视天气的突变。
 pitfall	2	Learning a new language has many pitfalls, especially with grammar and pronunciation.	学习一门新语言有许多困难，尤其是语法和发音方面。
@@ -5274,9 +5274,9 @@ plumb	1	He plumbed the wall carefully to make sure every corner was truly vertic
 plume	0	A single white plume drifted down from the eagle's nest high above.	一根白色羽毛从高处的鹰巢飘落下来。
 plummet	0	The climber plummeted nearly forty metres before his safety rope finally held.	攀登者垂直坠落近四十米后，安全绳终于把他拉住。
 plummet	1	Demand for the old model plummeted once the cheaper version reached the market.	更便宜的型号一上市，旧型号的需求便骤然下跌。
-plunge	0	She plunged into the icy lake to rescue the struggling swimmer.	纵身投入
-plunge	1	Share prices plunged sharply after the company announced the bad news.	猛跌
-plunge	2	He plunged into the pool from the highest board without any fear.	跳水
+plunge	0	She plunged into the icy lake to rescue the struggling swimmer.	她纵身跳入冰冷的湖水，去救那名挣扎的游泳者。
+plunge	1	Share prices plunged sharply after the company announced the bad news.	公司宣布坏消息后，股价急剧猛跌。
+plunge	2	He plunged into the pool from the highest board without any fear.	他毫无畏惧地从最高跳板跳入泳池。
 plural	0	The plural of "mouse" is "mice", which surprises many learners of English.	mouse 的复数是 mice，这让许多英语学习者感到意外。
 plural	1	You should use a plural noun after words like "many" or "several".	在 many 或 several 这类词之后，应使用复数的名词。
 plural	2	Modern cities are culturally plural, home to people from many different backgrounds and traditions.	现代城市在文化上是多元的，居住着来自不同背景和传统的人们。
@@ -5665,10 +5665,10 @@ quota	2	Workers must meet a daily quota of finished products before leaving the 
 quote	0	In her essay she quoted a famous line from Shakespeare to support her point.	她在文章中引用莎士比亚的一句名言来支持自己的观点。
 quote	1	The journalist quoted the minister's exact words, which caused a small scandal.	记者引述了部长的原话，这引起了一场小小的风波。
 quote	2	The builder quoted a price of five thousand pounds for repairing the roof.	建筑商为修屋顶报出了五千英镑的价格。
-race	0	The children had a fun race across the school playground.	赛跑
-race	1	The Grand Prix is a thrilling speed race watched by millions.	速度竞赛
-race	2	Scientists agree that the idea of distinct human races is outdated.	人种
-race	3	People should not be judged by their race or background.	种族
+race	0	The children had a fun race across the school playground.	孩子们在学校操场上进行了一场有趣的赛跑。
+race	1	The Grand Prix is a thrilling speed race watched by millions.	大奖赛是一场数百万人观看的激动人心的速度竞赛。
+race	2	Scientists agree that the idea of distinct human races is outdated.	科学家一致认为人类存在不同人种的观念已经过时。
+race	3	People should not be judged by their race or background.	人们不应因种族或背景而受到评判。
 racial	0	Racial discrimination in hiring is illegal under the new law.	新法律下招聘中的种族歧视是非法的。
 racial	1	Scientists found no racial differences in the results of the test.	科学家在测试结果中未发现人种差异。
 rack	0	He hung his wet coat on the rack beside the office door.	他把湿外套挂在办公室门旁的挂物架上。
@@ -6456,7 +6456,7 @@ site	0	The site chosen for the new market is close to the bus station.	为新市
 situated	0	The hotel is situated on a quiet street just five minutes from the beach.	这家酒店位于一条安静的街上，距海滩只有五分钟路程。
 situation	0	The economic situation is improving.	经济状况正在好转。
 situation	1	The political situation is tense.	政治形势紧张。
-skate	0	Children love to skate on the frozen pond behind the school.	滑冰
+skate	0	Children love to skate on the frozen pond behind the school.	孩子们喜欢在学校后面结冰的池塘上滑冰。
 skeleton	0	The museum displays the skeleton of a whale that washed ashore in 1890.	博物馆展出一头1890年搁浅鲸鱼的骨骼。
 skeleton	1	Steel beams form the skeleton of the building, supporting the glass walls.	钢梁构成建筑的骨架，支撑着玻璃墙。
 skeleton	2	The report provides only a skeleton of the plan, leaving details to local teams.	这份报告只给出计划的框架，细节留给地方团队。
@@ -6467,8 +6467,8 @@ sketch	1	The engineer drew a quick sketch of the bridge on the back of an envelo
 sketch	2	Her travel sketch captures the crowded market in a few lively lines.	她的旅行速写用几根生动的线条捕捉了拥挤的市场。
 sketch	3	Students sketch the model for twenty minutes before adding shade and detail.	学生们给模特画素描二十分钟，然后添加阴影和细节。
 sketch	4	We sketch the harbour quickly at dawn, then paint it in the studio.	我们在黎明时快速画港口的速写，然后在画室里上色。
-ski	0	Every winter they ski in the Alps with a group of old friends.	滑雪
-ski	1	He waxed his ski carefully before the downhill race began.	滑雪板
+ski	0	Every winter they ski in the Alps with a group of old friends.	每年冬天，他们都和一群老朋友在阿尔卑斯山滑雪。
+ski	1	He waxed his ski carefully before the downhill race began.	速降比赛开始前，他仔细地给滑雪板打了蜡。
 skill	0	Note-taking is a skill that improves quickly when students practise it with real lecture recordings.	记笔记是一项技巧，学生用真实讲座录音练习就会很快提高。
 skim	0	Seagulls skim the surface of the harbour, hunting for small fish near the fishing boats.	海鸥掠过港湾水面，在渔船附近寻找小鱼。
 skim	1	The stone skimmed across the lake, bouncing four times before it sank near the far bank.	石块擦过湖面，弹跳四次后在远岸附近沉下。
@@ -6487,16 +6487,16 @@ slice	0	Slice the cucumber thinly and arrange the pieces around the salad bowl.	
 slice	1	She sliced the cake into eight equal portions for the guests.	她把蛋糕切成八等份，分给客人们。
 slice	2	The knife slipped and sliced a deep line across his thumb.	刀一滑，在他的拇指上划出一道很深的伤口。
 slice	3	He put a thin slice of cheese on each cracker and passed the plate around.	他在每块饼干上放了一片薄薄的奶酪，然后把盘子传给大家。
-slide	0	The heavy box slides easily across the smooth wooden floor of the gym.	滑动
-slide	1	Sales of the sports magazine slide steadily lower every single year.	逐渐降低
-slide	2	The skater slides gracefully along the ice, barely leaving a mark.	滑行
-slide	3	House prices in the city can slide by nearly ten percent in a year.	下跌
+slide	0	The heavy box slides easily across the smooth wooden floor of the gym.	沉重的箱子在体育馆光滑的木地板上轻松滑动。
+slide	1	Sales of the sports magazine slide steadily lower every single year.	这本体育杂志的销量每年都在稳步下滑。
+slide	2	The skater slides gracefully along the ice, barely leaving a mark.	滑冰者优雅地在冰面上滑行，几乎不留痕迹。
+slide	3	House prices in the city can slide by nearly ten percent in a year.	这座城市的房价一年内可能下跌近百分之十。
 slight	0	She has slight wrists and narrow shoulders but can carry heavy loads.	她手腕纤细、肩膀窄小，却能扛起重物。
 slight	1	A slight delay in the bus timetable meant we missed the start of the film.	公交车时刻表上轻微的延误让我们错过了电影开头。
-slip	0	She slipped on the wet grass and dropped her racket.	滑跤
-slip	1	The cup slipped from his fingers and shattered on the floor.	滑落
-slip	2	The boy slipped quietly out of the classroom during the lesson.	溜
-slip	3	He slipped and fell while running down the muddy slope.	滑倒
+slip	0	She slipped on the wet grass and dropped her racket.	她在湿草上滑了一跤，球拍也掉了。
+slip	1	The cup slipped from his fingers and shattered on the floor.	杯子从他指间滑落，在地上摔碎了。
+slip	2	The boy slipped quietly out of the classroom during the lesson.	上课时，男孩悄悄地溜出了教室。
+slip	3	He slipped and fell while running down the muddy slope.	他跑下泥泞的斜坡时滑倒摔了一跤。
 slipper	0	He shuffled into the kitchen wearing a pair of old grey slippers.	他穿着旧灰色拖鞋拖着步子进了厨房。
 slogan	0	A huge slogan painted on the wall reminded drivers to slow down near the school.	墙上漆着一句巨大的标语，提醒司机在学校附近减速。
 slogan	1	The crowd shouted the same slogan as they marched towards the city hall.	人群一边朝市政厅行进，一边高喊同一个口号。
@@ -6629,7 +6629,7 @@ specimen	0	The lab received a specimen of the soil.	实验室收到了一份土�
 specimen	1	The museum keeps insect specimens.	博物馆保存着昆虫标本。
 spectacle	0	The eclipse was a wonderful spectacle.	日食是壮观的景象。
 spectacle	1	The fireworks were a real spectacle.	烟花真是一大奇观。
-spectator	0	Thousands of spectators cheered as the runners crossed the finish line.	观众
+spectator	0	Thousands of spectators cheered as the runners crossed the finish line.	跑者冲过终点线时，数千名观众欢呼起来。
 spectrum	0	The prism splits light into a spectrum.	棱镜把光分成光谱。
 spectrum	1	The party covers a wide spectrum of opinion.	这个党涵盖了广泛的观点范围。
 speculate	0	Reporters continue to speculate about the reasons behind the minister's sudden resignation.	记者们继续推测部长突然辞职背后的原因。
@@ -6661,11 +6661,11 @@ spoil	1	Many critics argue that modern parents spoil their sons and daughters by
 spoil	2	A single careless remark at the press conference could spoil the careful image the company has built.	记者会上的一句不慎之言就可能破坏公司精心树立的形象。
 spoil	3	The caterers left the food in the sun, and the hot afternoon completely spoiled the salad before the guests arrived.	餐饮人员把食物留在太阳下，炎热的午后在客人到来前就把沙拉糟蹋了。
 sponge	0	Use a damp sponge to wipe the table after dinner.	晚饭后用湿海绵擦桌子。
-sponsor	0	The original sponsor of the arts festival was a wealthy local businessman.	发起人
-sponsor	1	The sponsor of the conference welcomed every guest at the opening ceremony.	主办人
-sponsor	2	As the main sponsor, the bank funded the whole youth football season.	赞助人
-sponsor	3	Several local firms will sponsor the city marathon next spring.	主办
-sponsor	4	A sports drink company agreed to sponsor the national swimming team.	赞助
+sponsor	0	The original sponsor of the arts festival was a wealthy local businessman.	艺术节最初的发起人是当地一位富商。
+sponsor	1	The sponsor of the conference welcomed every guest at the opening ceremony.	会议主办人在开幕式上欢迎了每一位来宾。
+sponsor	2	As the main sponsor, the bank funded the whole youth football season.	作为主要赞助商，这家银行资助了整个青年足球赛季。
+sponsor	3	Several local firms will sponsor the city marathon next spring.	几家本地企业将赞助明年春天的城市马拉松。
+sponsor	4	A sports drink company agreed to sponsor the national swimming team.	一家运动饮料公司同意赞助国家游泳队。
 spontaneous	0	The spontaneous applause from the audience surprised the nervous young performer.	观众自发的掌声让紧张的年轻表演者感到意外。
 spontaneous	1	Her spontaneous laugh made everyone feel at ease during the tense meeting.	她自然的笑声让每个人在紧张的会议中都放松下来。
 spontaneous	2	Jumping back from the speeding car was a spontaneous reaction of pure fear.	从疾驰的汽车前跳开是纯粹恐惧下的本能反应。
@@ -6674,7 +6674,7 @@ spoon	0	She stirred the tea with a small spoon and added a little sugar.	她用�
 spoon	1	The child dropped the spoon on the floor and started to cry loudly.	孩子把调羹掉在地上，开始大声哭。
 spotlight	0	The singer stepped into the spotlight and the audience fell silent at once.	歌手走进聚光灯，观众立刻安静下来。
 spouse	0	Employees may bring their spouse to the annual dinner, and the company pays for the meal.	员工可以带配偶参加年度晚宴，费用由公司支付。
-sprawl	0	The suburbs sprawl across the valley for miles beyond the old town.	延伸
+sprawl	0	The suburbs sprawl across the valley for miles beyond the old town.	郊区越过老城，绵延数英里遍布整个山谷。
 sprawl	1	Rapid urban sprawl has swallowed up much of the surrounding farmland.	蔓延；（城市）杂乱无序扩张的地区
 spring	0	Cats spring onto the table when they smell fish.	猫跳到桌子上。
 spring	1	He can spring over the fence easily.	他跃过篱笆。
@@ -6702,8 +6702,8 @@ stable	2	The patient's condition remained stable after the operation, so the doc
 stack	0	A tall stack of newspapers covered most of the small kitchen table.	一摞高高的报纸占了小餐桌的大半。
 stack	1	Behind the cowshed stood a golden stack of straw drying in the sun.	牛棚后面立着一垛在阳光下晾晒的金黄稻草。
 stack	2	Traders stack wooden crates along the harbour wall before the ships arrive.	船到之前，商人们把木箱堆积在码头墙边。
-stadium	0	The new stadium can hold more than sixty thousand spectators.	体育场
-stadium	1	Local children use the stadium as a place to play and train.	运动场
+stadium	0	The new stadium can hold more than sixty thousand spectators.	这座新体育场可容纳六万多名观众。
+stadium	1	Local children use the stadium as a place to play and train.	当地孩子把这座运动场当作玩耍和训练的地方。
 stage	0	The dancers waited backstage before walking onto the stage for the opening number.	舞者们在上台表演开场节目之前在后台等候。
 stage	1	At this stage of the experiment, we cannot say whether the drug is effective.	在实验的这一阶段，我们还不能断定这种药是否有效。
 stain	0	Oil from the leaking engine stained the driveway and killed the grass beneath it.	泄漏发动机的机油污染了车道，并弄死了下面的草。
@@ -6770,8 +6770,8 @@ stem	0	Most of these misunderstandings stem from a simple lack of clear communic
 stem	1	Her lifelong interest in birds stems from childhood walks beside the wetland reserve.	她对鸟类的终生兴趣来自童年时在湿地保护区旁的散步。
 stem	2	The daisy's slender green stem bent under the weight of the heavy flower head.	雏菊细长的绿色茎被沉重的花头压弯了。
 stem	3	He trimmed the woody stem before placing the cherry tomatoes in the salad bowl.	他把硬实的果梗剪掉，才把樱桃番茄放进沙拉碗。
-step	0	She walked with a quick, confident step towards the stage.	步伐
-step	1	Learning to swim involves several simple steps for complete beginners.	步骤
+step	0	She walked with a quick, confident step towards the stage.	她迈着轻快自信的步伐走向舞台。
+step	1	Learning to swim involves several simple steps for complete beginners.	对完全初学者来说，学游泳包括几个简单的步骤。
 stereotype	0	His view of village life was a stereotype based on old films, not reality.	他对乡村生活的看法是一种源于老电影的老一套，而非现实。
 stereotype	1	The report criticises the stereotype of women as less capable leaders in business.	该报告批评了认为女性在商界领导能力较差这一模式化观念。
 stereotype	2	Many people still hold a false stereotype that immigrants take local jobs.	许多人仍抱有一种错误的刻板印象，认为移民抢走了本地人的工作。
@@ -6821,10 +6821,10 @@ stove	0	The old stove in the cottage still works, though it gives off black smok
 straight	0	Keep your back straight while you lift the heavy box from the floor.	从地板上抬起重箱子时，要保持背部挺直。
 straight	1	The road runs straight for several miles before it reaches the old bridge.	这条路笔直地延伸好几英里，才到那座旧桥。
 straight	2	She went straight to the manager to complain about the poor service.	她直接去找经理，投诉糟糕的服务。
-strain	0	The rope was pulled and strained tight between the two wooden posts.	拉紧
-strain	1	She strained a muscle in her back while lifting the heavy suitcase.	拉伤
-strain	2	He strained his knee badly during the final minutes of the match.	扭伤
-strain	3	The rope snapped under the enormous strain of the rising tide.	拉力
+strain	0	The rope was pulled and strained tight between the two wooden posts.	绳子被拉紧，绷在两根木柱之间。
+strain	1	She strained a muscle in her back while lifting the heavy suitcase.	她提沉重的手提箱时拉伤了背部肌肉。
+strain	2	He strained his knee badly during the final minutes of the match.	比赛最后几分钟，他严重扭伤了膝盖。
+strain	3	The rope snapped under the enormous strain of the rising tide.	绳子在涨潮的巨大拉力下断了。
 strain	4	The long hours of study put him under great strain before the exam.	（精神上）紧张
 strand	0	She wound a loose strand of hair around her finger while thinking.	她思考时把一缕散发绕在手指上。
 strand	1	The rope is made of three strands twisted tightly together.	这根绳子由三股紧紧绞在一起。
@@ -6851,12 +6851,12 @@ stream	4	Water streamed out of the broken pipe.	水从破裂的管子里流出�
 strenuous	0	Her strenuous efforts to master English finally earned her a scholarship abroad.	她发奋努力学英语，最终获得了海外奖学金。
 strenuous	1	The nurse's job involves strenuous work such as lifting patients and carrying equipment.	护士的工作包括搬抬病人和搬运设备等繁重劳动。
 strenuous	2	The expedition across the desert was a strenuous journey that tested everyone's endurance.	穿越沙漠的远征是一段考验每个人耐力的艰苦旅程。
-stretch	0	The sandy beach stretches along the coast for several kilometres.	延伸
-stretch	1	He stretched his arms above his head after the long run.	伸长
+stretch	0	The sandy beach stretches along the coast for several kilometres.	沙滩沿着海岸延伸数公里。
+stretch	1	He stretched his arms above his head after the long run.	长跑之后，他把双臂举过头顶伸展。
 strict	0	The school has strict rules about mobile phones in classrooms and corridors.	学校对教室和走廊里使用手机有严格规定。
 strict	1	My grandfather was strict and rarely allowed us to stay up late.	我祖父很严厉，很少允许我们熬夜。
-stride	0	He strides confidently across the field to greet the visiting team.	大步走
-stride	1	Her long stride carried her quickly along the empty beach at sunrise.	阔步行走
+stride	0	He strides confidently across the field to greet the visiting team.	他自信地大步穿过球场去迎接客队。
+stride	1	Her long stride carried her quickly along the empty beach at sunrise.	日出时，她迈着大步快速走在空荡的海滩上。
 strike	0	The blacksmith strikes the glowing iron on the anvil with a heavy hammer.	铁匠用重锤在铁砧上敲打烧红的铁。
 strike	1	The boxer strikes his opponent's guard again and again during the round.	拳击手在一个回合中一次又一次地击打对手的防守。
 strike	2	Soldiers launched a surprise strike on the enemy camp before dawn.	士兵在黎明前对敌营发动了突袭。
@@ -7154,12 +7154,12 @@ tender	2	The young officer seemed too tender to make difficult decisions under p
 tender	3	After the long hike, my feet were tender and sore for several days.	长途徒步后，我的脚疼了好几天。
 tender	4	The company decided to tender a formal offer for the new railway contract.	公司决定为新铁路合同正式提出报价。
 tender	5	Three firms submitted a tender for building the new city library this spring.	今年春天有三家公司为新建市图书馆投标。
-tennis	0	She has played tennis since she was only five years old.	网球
+tennis	0	She has played tennis since she was only five years old.	她五岁起就开始打网球。
 tense	0	In English, the present perfect tense connects a past action with the present situation.	在英语中，现在完成时把过去的动作与现在的情况联系起来。
 tense	1	The atmosphere in the room was tense as everyone waited for the exam results.	房间里气氛紧张，每个人都在等待考试成绩。
 tension	0	You could feel the tension in the room before the exam results were announced.	考试成绩公布前，你能感到房间里的紧张气氛。
 tension	1	The engineer checked the tension of the steel cables before the bridge opened.	桥梁开通前，工程师检查了钢缆的拉紧状态。
-tent	0	We pitched our tent beside the lake and watched the sunset.	帐篷
+tent	0	We pitched our tent beside the lake and watched the sunset.	我们在湖边搭起帐篷，观看日落。
 term	0	The loan must be repaid within a term of five years, or the borrower pays a heavy penalty.	这笔贷款必须在五年期限内还清，否则借款人要支付高额罚金。
 term	1	In medical terms, the patient's condition is stable, though the doctors still monitor him hourly.	用医学术语来说，病人情况稳定，不过医生仍每小时监测一次。
 term	2	The new term begins in September, when first-year students arrive for their induction week.	新学期九月开始，届时一年级学生将来参加入学周。
@@ -7227,10 +7227,10 @@ throne	0	He came to the throne at nineteen after his father's sudden death.	父�
 throne	1	The ancient throne was carved from wood and covered with gold leaf.	古老的宝座由木头雕成，覆以金箔。
 throng	0	A throng of shoppers filled the narrow street during the weekend festival in the old town.	在老城周末的节日里，一群购物者挤满了狭窄的街道。
 throng	1	Crowds throng the city square every evening to watch the colourful fountain display and light show.	每天傍晚，人群聚集到城市广场，观看五彩缤纷的喷泉和灯光表演。
-throw	0	He can throw the ball straight into the basket from far away.	投
-throw	1	She throws the dice and moves her piece across the board.	掷
-throw	2	The groom throws the bouquet into the crowd of happy guests.	抛
-throw	3	Please throw the empty plastic bottle into the recycling bin outside.	扔
+throw	0	He can throw the ball straight into the basket from far away.	他能从远处把球直接投进篮筐。
+throw	1	She throws the dice and moves her piece across the board.	她掷出骰子，把自己的棋子沿棋盘移动。
+throw	2	The groom throws the bouquet into the crowd of happy guests.	新郎把花束抛向欢乐的宾客人群。
+throw	3	Please throw the empty plastic bottle into the recycling bin outside.	请把空塑料瓶扔进外面的回收箱。
 thumb	0	He pressed his thumb onto the scanner, and the door unlocked.	他把拇指按在扫描仪上，门就开了。
 thunder	0	Thunder and lightning filled the sky.	雷和闪电布满天空。
 thunder	1	We heard thunder in the distance.	我们听到远处的雷声。
@@ -7306,8 +7306,8 @@ touch	3	The two leaders kept in touch after the international conference ended.	
 tough	0	Finding affordable housing in the capital has become a tough challenge for young teachers.	在首都找到负担得起的住房已成为年轻教师艰难的挑战。
 tough	1	She is a tough woman who rebuilt her life after losing everything in the flood.	她是个坚强的女人，在洪水中失去一切后重建了生活。
 tough	2	The government took a tough stance on illegal logging in the protected forest.	政府对保护林区的非法伐木采取强硬立场。
-tournament	0	The annual tennis tournament attracted players from all over Europe.	锦标赛
-tournament	1	Our club plays in a regional tournament every weekend from September to April.	联赛
+tournament	0	The annual tennis tournament attracted players from all over Europe.	一年一度的网球锦标赛吸引了来自欧洲各地的选手。
+tournament	1	Our club plays in a regional tournament every weekend from September to April.	从九月到四月，我们俱乐部每个周末都参加地区联赛。
 tow	0	A small boat had to tow the broken yacht back to the harbour.	一艘小船不得不把坏掉的游艇拖回港口。
 tow	1	Workers used a tractor to tow the heavy trailer across the muddy field.	工人们用拖拉机把沉重的拖车拉过泥泞的田地。
 tow	2	The sign warns that towing is not allowed on this narrow mountain road.	标牌警告说，这条狭窄的山路上禁止牵引车辆。
@@ -7333,9 +7333,9 @@ tragedy	0	Shakespeare's tragedy ends with the death of nearly every member of th
 tragedy	1	The fire was a tragedy for the village, destroying six homes and the only shop.	这场大火对村庄来说是件悲惨的事，烧毁了六户人家和唯一的商店。
 trail	0	She trailed her fingers in the cool water as the boat moved slowly downstream.	船缓缓顺流而下时，她把手指拖在清凉的水中。
 trail	1	The hunters followed the muddy trail of the deer deep into the forest.	猎人们沿着鹿留下的泥泞踪迹深入森林。
-training	0	Daily training has greatly improved the team's speed and stamina.	训练
-training	1	Regular training keeps her body strong and her mind sharp.	锻炼
-training	2	All new coaches receive two weeks of professional training before they start.	培训
+training	0	Daily training has greatly improved the team's speed and stamina.	日常训练大大提高了球队的速度和耐力。
+training	1	Regular training keeps her body strong and her mind sharp.	经常锻炼使她的身体强健、头脑敏锐。
+training	2	All new coaches receive two weeks of professional training before they start.	所有新教练上岗前都要接受两周的专业培训。
 trait	0	Patience is a trait that successful teachers share, especially when working with struggling students.	耐心是优秀教师共有的特点，尤其是在辅导学习吃力的学生时。
 trait	1	This breed has a rare genetic trait that protects it from a common skin disease.	这个品种有一种罕见的遗传特性，能保护它免患一种常见皮肤病。
 traitor	0	The traitor was shunned by everyone in the small mountain village.	这个叛徒被小山村里的所有人唾弃。
@@ -7413,8 +7413,8 @@ trim	0	He trimmed the hedges along the garden path so they would look neat for t
 trim	1	She trimmed the wedding hall with white ribbons, fresh flowers and soft golden lights.	她用白色丝带、鲜花和柔和的金色灯光装饰婚礼大厅。
 trim	2	The garden looked remarkably trim after the workers cut the grass and swept the paths.	工人们割完草、扫净小径后，花园显得格外整齐。
 trim	3	Her uniform was always trim and clean, with every button fastened in place.	她的制服总是整洁干净，每个纽扣都扣得妥妥当当。
-trip	0	He tripped over a loose stone and dropped his bag.	绊倒
-trip	1	They are planning a long trip across Europe next summer.	旅行
+trip	0	He tripped over a loose stone and dropped his bag.	他被一块松动的石头绊倒，包也掉了。
+trip	1	They are planning a long trip across Europe next summer.	他们正计划明年夏天去欧洲长途旅行。
 triple	0	The price of the textbook is triple what it was five years ago.	这本教材的价格是五年前的三倍。
 triple	1	The bridge has a triple arch, which makes it look both strong and elegant.	这座桥有三重拱，显得既坚固又优雅。
 triple	2	The school hopes to triple its number of international students within five years.	学校希望五年内把留学生人数增至三倍。
@@ -7445,8 +7445,8 @@ tube	0	Squeeze the tube gently to get the last of the toothpaste out.	轻轻挤�
 tube	1	The old television's tube failed, so they replaced the whole set.	那台旧电视的显像管坏了，他们只好整台换掉。
 tube	2	We took the tube from Heathrow to the centre of London.	我们乘地铁从希思罗机场到伦敦市中心。
 tulip	0	Every spring the park displays thousands of colourful tulips in neat rows.	每年春天，公园里整齐地排列着成千上万株色彩缤纷的郁金香。
-tumble	0	He tumbled over the low fence while chasing the ball.	摔倒
-tumble	1	The loose stones tumbled down the hillside after the heavy rain.	滚下
+tumble	0	He tumbled over the low fence while chasing the ball.	他追球时翻过矮栅栏摔倒了。
+tumble	1	The loose stones tumbled down the hillside after the heavy rain.	大雨过后，松动的石头顺着山坡滚下。
 tune	0	The tune is simple, but the harmony underneath it is surprisingly complex.	这首曲调很简单，但下面的和声却出乎意料地复杂。
 tune	1	The ice-cream van plays the same cheerful tune every afternoon at four.	冰淇淋车每天下午四点播放同一支欢快的短乐曲。
 tune	2	A technician tuned the piano before the recording session began.	录音开始前，一位技师调试了钢琴。
@@ -7570,8 +7570,8 @@ utensil	1	Ancient utensils for storing grain were found in the cave, along with 
 utilise	0	Farmers utilise drones to check crop health and target water more precisely.	农民利用无人机检查作物健康并更精准地浇水。
 utterance	0	His soft utterance of her name made her turn around in surprise.	他轻声说出她的名字，让她惊讶地转过身来。
 utterance	1	The politician's careless utterance caused a storm of criticism on social media.	那位政客轻率的一番言论在社交媒体上引发了大量批评。
-vacation	0	She is on vacation this week and will answer emails later.	休假
-vacation	1	The family spent their summer vacation at a quiet seaside town.	假期
+vacation	0	She is on vacation this week and will answer emails later.	她这周在休假，稍后会回复邮件。
+vacation	1	The family spent their summer vacation at a quiet seaside town.	一家人在一个安静的海滨小镇度过了暑假。
 vaccinate	0	Nurses vaccinated hundreds of children against measles during the two-day campaign at school.	护士在学校为期两天的活动中为数百名儿童接种了麻疹疫苗。
 vaccinate	1	The clinic will vaccinate against seasonal flu free of charge for residents over sixty.	诊所将为六十岁以上居民免费进行季节性流感预防接种。
 vacuum	0	The experiment must be performed in a vacuum, because air would distort the measurements.	实验必须在真空中进行，因为空气会使测量结果失真。
@@ -7668,8 +7668,8 @@ viewpoint	0	Her viewpoint on immigration was shaped by years of working in a mul
 viewpoint	1	When the class voted, only two students shared my viewpoint about the museum trip.	班里表决时，只有两名学生和我对博物馆之行的看法一致。
 viewpoint	2	Filming the street from a wheelchair user's viewpoint reveals barriers most pedestrians never notice.	从轮椅使用者的视角拍摄这条街，会暴露出多数行人从未注意的障碍。
 vigorous	0	A vigorous warm-up is essential before any demanding sports session.	充满活力的
-vigorous	1	The vigorous debate about the new stadium lasted for hours.	活跃的
-vigorous	2	The government took vigorous action to promote sport in schools.	积极的
+vigorous	1	The vigorous debate about the new stadium lasted for hours.	关于新体育场的激烈辩论持续了数小时。
+vigorous	2	The government took vigorous action to promote sport in schools.	政府采取了积极有力的行动推动学校体育。
 villa	0	They spent the summer at a villa in the hills above Florence.	他们在佛罗伦萨上方山间的一座乡间别墅里度过了夏天。
 villa	1	The agency rents a seaside villa to families for two weeks each August.	这家代理公司每年八月把一栋海边度假别墅租给家庭，为期两周。
 vine	0	Grape vines climbed the wooden frames across the sunny hillside.	葡萄藤攀爬在阳光充足的山坡上的木架上。
@@ -7705,14 +7705,14 @@ volatile	0	The volatile market made investors nervous, so many sold their shares
 volatile	1	His volatile temper frightened the staff, who never knew what reaction to expect.	他反复无常的脾气让员工害怕，他们永远不知道会得到什么反应。
 volatile	2	Petrol is a volatile liquid that evaporates quickly when left in an open container.	汽油是易挥发的液体，放在敞口容器里会很快蒸发。
 volcano	0	The volcano has been quiet for years.	这座火山已沉寂多年。
-volleyball	0	Our class won the school volleyball match on Friday afternoon.	排球
+volleyball	0	Our class won the school volleyball match on Friday afternoon.	我们班在周五下午的学校排球赛中获胜。
 volt	0	The output of this charger is five volts, which suits most small devices.	这个充电器的输出是五伏特，适合大多数小型设备。
 volume	0	The university library keeps the complete works of Shakespeare in twelve separate volumes.	大学图书馆把莎士比亚全集分成十二卷收藏。
 volume	1	As the balloon expands, its volume increases and the pressure inside drops.	气球膨胀时体积增大，内部的压强随之下降。
 volume	2	This bottle has a volume of one litre, which is enough for a short hike.	这个瓶子的容积为一升，足够短途徒步使用。
 volume	3	Please turn up the volume of the recording so everyone at the back can hear.	请把录音的音量调大，让后排的人都能听见。
-volunteer	0	Dozens of volunteers helped to organise the charity sports day.	志愿者
-volunteer	1	Many students volunteered to clean up the park after the event.	自愿做
+volunteer	0	Dozens of volunteers helped to organise the charity sports day.	数十名志愿者协助组织了这场慈善运动会。
+volunteer	1	Many students volunteered to clean up the park after the event.	活动结束后，许多学生自愿去清理公园。
 vote	0	Women fought for the vote for most of the nineteenth century.	妇女在十九世纪大部分时间为选举权而斗争。
 vote	1	Only half the registered voters bothered to vote in the local election.	只有一半登记选民在地方选举中投票。
 vote	2	The committee will vote on the proposal at its next meeting.	委员会将在下次会议上对提案表决。
@@ -7734,7 +7734,7 @@ waist	0	The water reached his waist, and he struggled to keep his balance.	水�
 waist	1	The dress is too tight around the waist and needs to be adjusted.	这条裙子腰部太紧，需要改一下。
 wallet	0	He lost his wallet on the bus and had to cancel his cards.	他在公交车上丢了钱包，不得不注销银行卡。
 wallet	1	The old leather wallet was a gift from his grandfather.	这个旧皮夹子是他祖父送的礼物。
-wander	0	We wandered through the old market, stopping at every stall.	闲逛
+wander	0	We wandered through the old market, stopping at every stall.	我们在老市场里闲逛，在每个摊位前停留。
 wander	1	We wandered through the old town, admiring the stone bridges and quiet courtyards.	我们漫步穿过老城，欣赏石桥和安静的庭院。
 wander	2	Her attention wandered during the lecture, and she missed the key point entirely.	讲座中她走了神，完全错过了关键点。
 wander	3	During the drill, one soldier wandered off from his unit and was called back.	训练时一名士兵擅自离开队伍，很快被叫了回来。
@@ -7785,7 +7785,7 @@ welfare	1	The government should measure the welfare of citizens, not just growth
 well-being	0	Regular exercise and enough sleep clearly improve children's physical and emotional well-being at school.	规律运动和充足睡眠明显改善了学龄儿童的身心康乐。
 well-being	1	After months of uncertainty, the steady routine at home restored a quiet sense of well-being to the family.	数月的不确定之后，家中稳定的日常让这家人重获宁静的安宁感。
 well-known	0	It is well-known that regular exercise improves both mood and health.	众所周知的
-well-known	1	The well-known coach has trained several Olympic champions over the years.	出名的
+well-known	1	The well-known coach has trained several Olympic champions over the years.	这位著名教练多年来培养了好几位奥运冠军。
 whale	0	A humpback whale surfaced beside the boat and blew a cloud of spray.	一头座头鲸在船边浮出水面，喷出一大团水雾。
 whale	1	Fishermen used to whale in these cold waters before the practice was banned.	渔民过去常在这些寒冷海域捕鲸，直到这种做法被禁止。
 wheat	0	The field of golden wheat stretched far beyond the old stone bridge.	金黄的麦田一直延伸到旧石桥之外。
@@ -7888,7 +7888,7 @@ yield	1	The government refused to yield to pressure from the protestors and kept
 yield	2	All drivers must yield to pedestrians at the crossing outside the primary school.	所有司机在小学校门外的路口都必须让行人优先通行。
 yield	3	The farm's annual yield of maize doubled after the new irrigation system was installed.	安装新的灌溉系统后，这个农场玉米的年产量翻了一番。
 yield	4	Investors expect a steady yield of about five percent from these long-term government bonds.	投资者预期这些长期政府债券能带来约百分之五的稳定收益。
-yoga	0	She practises yoga for half an hour before breakfast each morning.	瑜伽
+yoga	0	She practises yoga for half an hour before breakfast each morning.	她每天早上早饭前练半小时瑜伽。
 yogurt	0	She topped her yogurt with berries and a spoonful of honey.	她在酸奶上放了浆果和一勺蜂蜜。
 youngster	0	Several youngsters from the local college volunteered to clean the river bank at weekends.	当地学院的几个年轻人自愿在周末清理河岸。
 youngster	1	The youngsters were only twelve, yet they cycled the whole coastal route without complaint.	这些少年只有十二岁，却毫无怨言地骑完了整条海岸路线。

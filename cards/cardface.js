@@ -1,0 +1,184 @@
+/* 词灵图鉴 · 新卡面渲染器（生产模版 1000×1520，按 --cf-s 缩放）
+   用法：
+     CARDFACE.mount(hostEl, card, sense, senseIndex, { width: 250, isNew: true });
+   hostEl 会被撑成 width × (width*1.52) 的占位盒，内部 .cf 用 transform:scale 缩到卡槽尺寸，
+   因此 1000×1520 的生产稿在任何尺寸下像素级等比一致。
+   依赖：window.CARDS / window.CARD_SENSES / window.CARD_ART(ART) / window.CARD_EXAMPLES */
+(function () {
+  'use strict';
+
+  var RAR_SUB = { N: '常见', R: '稀有', SR: '超稀有', SSR: '极稀有', UR: '至臻' };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+
+  function escRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  /* 例句里把目标词（含常见变形）加粗；其余转义 */
+  function markWord(sentence, word) {
+    var w = String(word || '').trim();
+    var out = esc(sentence);
+    if (!w || w.length < 2) return out;
+    var endE = /e$/i.test(w), stem = endE ? w.slice(0, -1) : w;
+    var yStem = /[^aeiou]y$/i.test(w) ? w.slice(0, -1) : null;
+    var forms = [w], suffixes = ['s', 'es', 'ed', 'd', 'ing', 'ly', 'er', 'est', 'ies', 'ied'];
+    suffixes.forEach(function (sf) {
+      forms.push(stem + sf);
+      if (yStem && sf.charAt(0) === 'i') forms.push(yStem + sf);
+    });
+    if (endE) forms.push(stem + 'e');
+    forms.sort(function (a, b) { return b.length - a.length; });
+    var re;
+    try { re = new RegExp('\\b(' + forms.map(escRe).join('|') + ')\\b', 'gi'); } catch (e) { return out; }
+    return out.replace(re, '<b>$1</b>');
+  }
+
+  function topicOf(c) {
+    var t = window.CARDS.topics[c.t] || { n: '', e: '', pal: ['#333', '#666', '#c99', '#f4ead6'] };
+    return t;
+  }
+
+  function sensesOf(c) {
+    var arr = window.CARD_SENSES && window.CARD_SENSES[String(c.w).toLowerCase()];
+    if (!arr || !arr.length) return [{ m: c.m, h: null }];
+    return arr.map(function (s) { return { m: s[0], h: s[1] }; });
+  }
+
+  function exOf(c, idx) {
+    var by = window.CARD_EXAMPLES && window.CARD_EXAMPLES[String(c.w).toLowerCase()];
+    if (by && by[idx]) return { en: by[idx][0], cn: by[idx][1] };
+    if (c.ex) return { en: c.ex, cn: '' };
+    return null;
+  }
+
+  function tierClass(r) { return 't-' + String(r || 'N').toLowerCase(); }
+
+  function faceHTML(c, sense, idx, opts) {
+    opts = opts || {};
+    var topic = topicOf(c);
+    var arr = sensesOf(c);
+    var total = opts.total || arr.length;
+    var rar = c.r || 'N';
+    var art = window.CARD_ART ? window.CARD_ART.card(c, topic, { detail: true, hex: sense.h || null, sense: idx }) : '';
+    var ex = exOf(c, idx);
+    var wordCls = String(c.w).length >= 11 ? ' long' : '';
+    var meanCls = String(sense.m).length >= 7 ? ' long' : '';
+    var no = idx + 1;
+    var globalNo = c.i ? String(c.i) : '';
+
+    return '<div class="cf ' + tierClass(rar) + '" style="--cf-s:' + (opts.scale || 0.25) + '">' +
+      '<div class="card-shell"><div class="card">' +
+      filigree() +
+      '<div class="corner-tab"><span class="tab-cn">词灵</span><span class="tab-en">VOCAB</span></div>' +
+      '<div class="brand">VOCAB <b>CODEX</b></div>' +
+      '<div class="rarity-medallion"><span class="rar-letter">' + esc(rar) + '</span>' +
+        '<span class="rar-sub">' + esc(RAR_SUB[rar] || '') + '</span></div>' +
+      '<div class="art-frame"><span class="art-no">' + no + (total > 1 ? '/' + total : '') + '</span>' +
+        '<div class="art-inner">' + art + '<span class="art-sheen"></span></div>' +
+        '<i class="ac tl"></i><i class="ac tr"></i><i class="ac bl"></i><i class="ac br"></i>' +
+        '<span class="frame-gem"></span></div>' +
+      '<div class="phon-row"><span class="ipa">' + esc(c.uk || c.us || '') + '</span>' +
+        (c.p ? '<span class="pos">' + esc(String(c.p).replace(/\.$/, '')) + '</span>' : '') + '</div>' +
+      '<div class="word' + wordCls + '">' + esc(c.w) + '</div>' +
+      '<div class="rule solid"></div>' +
+      '<div class="meaning-row"><span class="meaning' + meanCls + '">' + esc(sense.m) + '</span></div>' +
+      (ex ? '<div class="rule dashed"></div>' +
+        '<div class="example"><div class="ex-en">' + markWord(ex.en, c.w) + '</div>' +
+        (ex.cn ? '<div class="ex-cn">' + esc(ex.cn) + '</div>' : '') + '</div>' : '') +
+      '<div class="footer"><span class="tag">' + esc(rar) + ' · ' + esc(topic.n) + '</span>' +
+        '<span class="right"><span class="star">✦</span><span class="tag-right">NO.' +
+        esc(globalNo) + '</span></span></div>' +
+      '</div></div></div>';
+  }
+
+  function filigree() {
+    var p = '<svg class="filigree f-%K%" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.25">' +
+      '<path d="M12 188V58C12 32 32 12 58 12h130"/><path d="M28 188V64c0-20 16-36 36-36h124"/>' +
+      '<path d="M48 160c0-36 28-64 64-64 22 0 42 11 54 28"/><path d="M64 160c0-27 21-48 48-48 16 0 30 8 39 20"/>' +
+      '<circle cx="58" cy="58" r="7"/><path d="M58 51v14M51 58h14"/></svg>';
+    return ['tl', 'tr', 'bl', 'br'].map(function (k) { return p.replace('%K%', k); }).join('');
+  }
+
+  /* 把 1000×1520 等比缩进 host，并做释义/例句自适应缩字号 */
+  function mount(host, c, sense, idx, opts) {
+    opts = opts || {};
+    var width = Math.max(60, Math.round(opts.width || host.clientWidth || 250));
+    var s = width / 1000;
+    host.style.width = width + 'px';
+    host.style.height = Math.round(width * 1.52) + 'px';
+    host.innerHTML = faceHTML(c, sense, idx, Object.assign({}, opts, { scale: s }));
+    var cf = host.querySelector('.cf');
+    if (cf) {
+      cf.style.setProperty('--cf-s', s);
+      if (width < 210) cf.classList.add('cf-compact');
+    }
+    fit(host);
+    return cf;
+  }
+
+  /* 把 game.js 刚插进 DOM 的 [data-cf="word|idx|new|total"] 宿主挂上卡面 */
+  var cardMap = null;
+  function cardOf(word) {
+    if (!cardMap) {
+      cardMap = {};
+      (window.CARDS && window.CARDS.cards || []).forEach(function (c) {
+        cardMap[String(c.w).toLowerCase()] = c;
+      });
+    }
+    return cardMap[String(word || '').toLowerCase()] || null;
+  }
+
+  function attachAll(root, force) {
+    var nodes = (root || document).querySelectorAll('[data-cf]');
+    Array.prototype.forEach.call(nodes, function (el) {
+      var parts = String(el.getAttribute('data-cf') || '').split('|');
+      var c = cardOf(parts[0]);
+      if (!c) return;
+      var idx = parseInt(parts[1], 10) || 0;
+      var arr = (window.CARD_SENSES || {})[String(c.w).toLowerCase()] || [[c.m, null]];
+      idx = Math.min(idx, arr.length - 1);
+      var sense = { m: arr[idx][0], h: arr[idx][1] };
+      var width = Math.round(el.clientWidth || el.parentElement && el.parentElement.clientWidth || 200);
+      if (width < 60) return;
+      var prev = parseInt(el.getAttribute('data-cf-w') || '0', 10);
+      if (!force && el.querySelector('.cf') && Math.abs(prev - width) <= 2) return;
+      mount(el, c, sense, idx, { width: width, total: arr.length });
+      el.setAttribute('data-cf-w', String(width));
+    });
+  }
+
+  function fit(root) {
+    var scopes = root ? [root] : [];
+    scopes.forEach(function (scope) {
+      scope.querySelectorAll('.meaning').forEach(function (el) {
+        var size = parseFloat(getComputedStyle(el).fontSize) || 92;
+        for (var i = 0; i < 40 && el.scrollWidth > el.clientWidth + 1 && size > 42; i += 1) {
+          size -= 2; el.style.fontSize = size + 'px';
+        }
+      });
+      scope.querySelectorAll('.example').forEach(function (box) {
+        var en = box.querySelector('.ex-en'), cn = box.querySelector('.ex-cn');
+        if (!en) return;
+        var size = parseFloat(getComputedStyle(en).fontSize) || 68;
+        var cnSize = cn ? (parseFloat(getComputedStyle(cn).fontSize) || 60) : 0;
+        for (var i = 0; i < 80; i += 1) {
+          var need = en.scrollHeight + (cn ? cn.scrollHeight : 0) + 10;
+          if (need <= box.clientHeight + 1 || size <= 25) break;
+          size -= 1;
+          cnSize = Math.max(20, Math.round(size * 0.88));
+          en.style.fontSize = size + 'px';
+          if (cn) cn.style.fontSize = cnSize + 'px';
+        }
+      });
+    });
+  }
+
+  function whenFonts(fn) {
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fn); else setTimeout(fn, 80);
+  }
+
+  window.CARDFACE = { faceHTML: faceHTML, mount: mount, fit: fit, attachAll: attachAll, whenFonts: whenFonts, markWord: markWord };
+})();

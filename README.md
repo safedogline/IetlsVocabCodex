@@ -34,6 +34,8 @@ node tools/serve-cards.js        # 默认 http://127.0.0.1:38888/
 - 稀有度按词义的积极程度排布：越正面越靠上，`triumph` `gratitude` 在 UR，`pain` `plague` 在 N。
 - 保底：10 抽必出 SR，70 抽必出 SSR；选包页有 SR / SSR 两条保底进度条。
 - 重复卡自动熔炼成墨滴，同时提升该词熟练度（最高 5 星）。
+- **越抽越少重复**：某张卡每被重复抽到一次，它下次出现的权重就 −25%（1 → 0.75 → 0.5 → 0.25 → 0），
+  到 0 就不再出现；等这个卡包所有卡都降成 0，整包权重重置回 100%，重新开始一轮。
 - 开包一张一张看：点卡片或按空格进下一张；一个词有多个义项时，滚轮 / ←→ / 左右滑翻同一词的其它义项，
   滑到最后一张继续滑就是下一个词。SR 以上进场自带光晕，SSR / UR 有出货动画与音效。
 - **无尽模式**：首页进入，24 个卡包随便挑，不花墨滴、不计经验，适合先看看各主题长什么样。
@@ -55,9 +57,11 @@ node tools/serve-cards.js        # 默认 http://127.0.0.1:38888/
 ## 一义一卡
 
 3674 个词按中文释义拆成 7910 个义项（2731 个词有多个义项，最多 7 个，如 `claw`），
-每个义项单独配图标、单独写例句。
+每个义项单独配图标、单独写例句（7914 条义项例句，一词多义写不同场景）。
 
 - 卡面只写这一张卡的义项，图就是它的象形解释。
+- 卡面版式取自 `docs/card-tiers/` 的生产模版（1000×1520）：`tools/build-cardface.js` 把模板的 `layout.css`
+  自动加作用域生成 `cards/cardface.css`，`cards/cardface.js` 运行时按卡宽等比缩放挂载；`?face=old` 可回退旧卡面。
 - 卡面文字自动让位：卡小或字号大时先压插画，再逐步缩字，最后才截断。
 - 可在设置里打开卡面例句；点开卡片是**独立的一整页详情**（地址是 `#card/卡号/义项号`，可直接分享深链），左右切换义项，图、释义、例句一起换。
 - 详情页右上角「检视卡牌」能把这张卡**原样全屏**看（含纸边、稀有度花纹）。
@@ -77,15 +81,25 @@ cards/        游戏本体（index.html / game.js / fx.js / art.js / data.js / s
 float-rs/     桌面壳（Rust + wry + WebView2）
 tools/        数据管线与静态服务器
 ielts/        词库与听力音频（数据源，运行时不需要，已内联进 exe）
-docs/         截图
+docs/         截图与卡牌设计系统
 词灵图鉴.exe  预编译的桌面版，双击即玩
 ```
+
+## 收藏卡 / 印刷卡设计系统
+
+一套版式，UR/R/SR/SSR/N 五种品阶；边框、纸纹、文字全部由 CSS 生成，每张卡只生成 1 张正方形词义插画。
+
+- `docs/CARD_LAYOUT.md` — 坐标、字号、250×380 可读性规则、主题
+- `docs/CARD_PIPELINE.md` — 从词库到成卡的最省生图工作流
+- `docs/card-showcase.html` — 三张实卡与 250 真实尺寸预览
+- `docs/demo-card-ur.png` / `demo-card-r.png` / `demo-card-sr.png` — 1024×1536 母版
 
 ## 重新生成数据
 
 ```bash
 node tools/build-cards-data.js   # 词库 → cards/data.js
 node tools/build-senses.js       # 拆分义项 → cards/senses.js
+node tools/build-cardface.js     # 生产模版 → cards/cardface.css
 node tools/build-examples.js     # 例句表 → cards/examples.js
 node tools/build-icons.js        # 图标表 → cards/icons.js
 node tools/embed-assets.js       # 刷新 exe 内联资源清单

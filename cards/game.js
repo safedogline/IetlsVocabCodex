@@ -37,17 +37,59 @@
     for (var k in odds) { acc += odds[k]; if (r < acc) return k; }
     return 'N';
   }
+  /* ---- 重复卡衰减：每抽到一次重复，权重 −25%，到 0 不再出；整包归零则重置 ---- */
+  function cardWeight(id) {
+    var v = state.w && state.w[id];
+    if (typeof v === 'number' && isFinite(v)) return Math.max(0, Math.min(1, v));
+    return 1;
+  }
+  function decayWeight(card) {
+    if (!state.w || typeof state.w !== 'object') state.w = {};
+    state.w[card.i] = Math.max(0, Math.round((cardWeight(card.i) - 0.25) * 100) / 100);
+    return state.w[card.i];
+  }
+  function packWeightsAllZero(pool) {
+    if (!pool.length) return false;
+    for (var i = 0; i < pool.length; i++) if (cardWeight(pool[i].i) > 0) return false;
+    return true;
+  }
+  function resetPackWeights(pool) {
+    if (!state.w || typeof state.w !== 'object') state.w = {};
+    pool.forEach(function (c) { delete state.w[c.i]; });
+  }
+  function pickWeighted(list) {
+    var total = 0, i;
+    for (i = 0; i < list.length; i++) total += cardWeight(list[i].i);
+    if (total <= 0) return null;
+    var r = Math.random() * total, acc = 0;
+    for (i = 0; i < list.length; i++) {
+      acc += cardWeight(list[i].i);
+      if (r < acc) return list[i];
+    }
+    return list[list.length - 1];
+  }
   function pickCard(pack, rarity) {
     var pool = poolFor(pack);
-    var list = pool.filter(function (c) { return c.r === rarity; });
+    /* 整包都衰减到 0：刷新回 100% */
+    if (packWeightsAllZero(pool)) resetPackWeights(pool);
+    var list = pool.filter(function (c) { return c.r === rarity && cardWeight(c.i) > 0; });
     if (!list.length) {
       var order = ['SSR', 'SR', 'R', 'N', 'UR'];
       for (var i = 0; i < order.length; i++) {
-        list = pool.filter(function (c) { return c.r === order[i]; });
+        list = pool.filter(function (c) { return c.r === order[i] && cardWeight(c.i) > 0; });
         if (list.length) break;
       }
     }
-    return list[Math.floor(Math.random() * list.length)];
+    if (!list.length) {
+      /* 该档位全被抽到 0，但不代表整包抽干：退到整包里还有权重的任意档 */
+      list = pool.filter(function (c) { return cardWeight(c.i) > 0; });
+    }
+    if (!list.length) {
+      /* 真的整包都抽到 0 了：重置回 100% */
+      resetPackWeights(pool);
+      list = pool;
+    }
+    return pickWeighted(list) || list[Math.floor(Math.random() * list.length)];
   }
 
   /* ---------- 存档：只写本机浏览器，不经过任何服务器 ---------- */
@@ -92,7 +134,7 @@
     return {
       v: 1, level: 1, xp: 0, ink: 300, ticket: 2, starTicket: 0,
       pity: 0, ssrPity: 0, pulls: 0, packs: 0, tenDone: 0,
-      own: {}, ach: {}, chal: { active: null, pass: {}, ans: 0, all: 0, best: 0, perfect: {} }, born: Date.now()
+      own: {}, ach: {}, w: {}, chal: { active: null, pass: {}, ans: 0, all: 0, best: 0, perfect: {} }, born: Date.now()
     };
   }
   var state;
@@ -101,7 +143,7 @@
     state = raw ? JSON.parse(raw) : fresh();
   } catch (e) { state = fresh(); }
   if (!state || typeof state !== 'object') state = fresh();
-  ['own', 'ach'].forEach(function (k) { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
+  ['own', 'ach', 'w'].forEach(function (k) { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
   if (!state.chal || typeof state.chal !== 'object') state.chal = { active: null, pass: {}, ans: 0, all: 0, best: 0, perfect: {} };
   if (!state.chal.pass || typeof state.chal.pass !== 'object') state.chal.pass = {};
   if (!state.chal.perfect || typeof state.chal.perfect !== 'object') state.chal.perfect = {};
@@ -151,6 +193,12 @@
         m: Math.min(5, Math.max(1, Math.floor(Number(v.m) || 1))),
         t: Math.floor(Number(v.t) || Date.now()),
       };
+    });
+    var w = st.w || {};
+    Object.keys(w).forEach(function (id) {
+      if (!byId[id]) return;
+      var v = Number(w[id]);
+      if (isFinite(v) && v >= 0 && v <= 1) out.w[id] = Math.round(v * 100) / 100;
     });
     var ach = st.ach || {};
     var known = {};
@@ -320,6 +368,7 @@
     } else {
       var rec = state.own[card.i];
       rec.c++; rec.m = Math.min(5, rec.m + 1);
+      decayWeight(card);
       if (!endless) { refund = REFUND[card.r]; state.ink += refund; }
     }
     if (!endless) addXp(fresh_ ? XP_GAIN[card.r] : XP_DUPE);
@@ -581,6 +630,7 @@
         '<div class="pity-row"><span class="pity-k">SSR 保底</span>' +
           '<span class="pity-bar is-ssr"><i style="width:' + ssrPct.toFixed(1) + '%"></i></span>' +
           '<span class="pity-n">还差 ' + ssrLeft + ' 抽</span></div>' +
+        '<div class="pity-note">重复卡每抽到一次，这张卡下次出现的概率 −25%；整个卡包降到 0 后重置回 100%</div>' +
       '</div>';
     actionsEl.innerHTML = '<div class="overlay-actions">' + pityHtml + html + '</div>';
     Array.prototype.forEach.call(actionsEl.querySelectorAll('button'), function (btn) {
@@ -758,6 +808,9 @@
     return c.ex ? { en: c.ex, cn: c.ez || '' } : null;
   }
 
+  /* 新卡面（生产模版 1000×1520）开关：?face=old 可回退旧卡面 */
+  var USE_FACE = !/[?&]face=old/.test(location.search);
+
   function sensesOf(c) {
     var arr = SENSES[String(c.w).toLowerCase()];
     if (!arr || !arr.length) return [{ m: c.m, h: null }];
@@ -767,6 +820,13 @@
   /* 一张卡 = 一个义项：图对应该义项，图下只写这一张卡的义项（整词多义由多张卡展示，卡面不放） */
   function senseCardHTML(c, sense, idx, isNew, extraCls) {
     var topic = topicOf(c);
+    if (USE_FACE && window.CARDFACE) {
+      var totalN = sensesOf(c).length;
+      return '<div class="rcard ' + (extraCls || '') + (isNew ? ' new' : ' dupe') + '" data-sense="' + idx + '">' +
+        '<div class="rcard-inner"><div class="rcard-face rcard-front" style="--paper:' + topic.pal[3] + '">' +
+        '<div class="cf-host" data-cf="' + esc(c.w) + '|' + idx + '|' + (isNew ? 1 : 0) + '|' + totalN + '"></div>' +
+        '</div></div></div>';
+    }
     var rc = RAR[c.r] || {};
     var total = sensesOf(c).length;
     return '<div class="rcard ' + (extraCls || '') + (isNew ? ' new' : ' dupe') + '" data-sense="' + idx + '">' +
@@ -1018,6 +1078,7 @@
     solo.card = rail;
     solo.rail = rail;
     sizeSoloCards(rail);
+    if (USE_FACE && window.CARDFACE) window.CARDFACE.attachAll(rail, true);
     /* 卡背 → 翻牌：第一张翻到正面的一刻播稀有度仪式 */
     var dealt = [];
     for (var ci = 0; ci < rail.children.length; ci += 1) {
@@ -1413,9 +1474,12 @@
       '<button class="dp-x" id="modalClose" aria-label="关闭">×</button>' +
       '</div>' +
       '<div class="detail">' +
-      '<div class="detail-art">' + ART.card(c, topic, { detail: true, hex: cur.h || null, sense: si }) +
-      '<div class="detail-sense">' + (senses.length > 1 ? '<i>' + (si + 1) + '/' + senses.length + '</i>' : '') + esc(cur.m) + '</div>' +
-      '<div class="rar-line"><span style="color:' + rcolor(rar) + '">' + rshort(rar) + ' · ' + (RAR[rar] ? RAR[rar].label : '') + '</span><span class="dim">' + topic.n + ' / ' + (c.i) + '</span></div>' +
+      '<div class="detail-art">' +
+      (USE_FACE && window.CARDFACE
+        ? '<div class="cf-host cf-detail" data-cf="' + esc(c.w) + '|' + si + '|0|' + senses.length + '"></div>'
+        : ART.card(c, topic, { detail: true, hex: cur.h || null, sense: si }) +
+          '<div class="detail-sense">' + (senses.length > 1 ? '<i>' + (si + 1) + '/' + senses.length + '</i>' : '') + esc(cur.m) + '</div>' +
+          '<div class="rar-line"><span style="color:' + rcolor(rar) + '">' + rshort(rar) + ' · ' + (RAR[rar] ? RAR[rar].label : '') + '</span><span class="dim">' + topic.n + ' / ' + (c.i) + '</span></div>') +
       '</div>' +
       '<div class="detail-body">' +
       '<div class="detail-top"><div><h2>' + esc(c.w) + '</h2>' +
@@ -1440,6 +1504,7 @@
       '</div></div>';
     switchViews('detail');
     window.scrollTo(0, 0);
+    if (USE_FACE && window.CARDFACE) window.CARDFACE.attachAll(page, true);
     var h = '#card/' + c.i + '/' + si;
     if (opts && opts.replace) {
       if (history.replaceState) history.replaceState({ card: c.i, si: si }, '', h);
@@ -1481,6 +1546,7 @@
     var senses = sensesOf(c);
     var idx = Math.max(0, Math.min(senses.length - 1, si || 0));
     st.innerHTML = senseCardHTML(c, senses[idx], idx, false, 'inspect');
+    if (USE_FACE && window.CARDFACE) window.CARDFACE.attachAll(st, true);
     v.hidden = false;
   }
   function closeCardView() {
