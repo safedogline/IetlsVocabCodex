@@ -90,3 +90,6 @@ tools/baike-cache/
 tools/artgen/*.log.jsonl
 cards/art/
 float-rs/assets/art.pack
+cards/art-new/
+cards/art-web/
+cards/_dsh_broken_20261209_broken_by_agent/
