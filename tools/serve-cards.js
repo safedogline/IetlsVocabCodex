@@ -1,17 +1,13 @@
 #!/usr/bin/env node
-/* 极简静态服务器：根目录 = 仓库根。
-   默认对外只暴露一个地址 http://127.0.0.1:38888/ —— 直接就是卡牌游戏首页
-   （/ 与 /index.html 都映射到 cards/index.html），相对路径资源自动回落到 cards/ 下。
-   调试时仍可直接访问 /cards/… 与 /ielts/…。
-
-   安全基线（2026-12 加固，对应渗透测试整改）：
-   - 路径：字符串越界检查 + **realpath 解析后再判越界**（堵住 cards/ 里的符号链接逃逸）
+/* 极简静态服务器：根目录 = 仓库根；默认只暴露一个地址 http://127.0.0.1:38888/ ，打开就是卡牌游戏首页
+   （/ 与 /index.html 都映射到 cards/index.html，相对路径资源自动回落 cards/ 下；调试时仍可直接访问 /cards/ 与 /ielts/…）
+   安全基线，026-12 加固，对应渗透测试整改），   - 路径：字符串越界检，+ **realpath 解析后再判越，*（堵，cards/ 里的符号链接逃逸）
    - 类型：仅放行 MIME 白名单里的静态类型（源码/文档/tsv 不出去）
-   - 方法：仅 GET/HEAD，其余 405
+   - 方法：仅 GET/HEAD，其，405
    - 超时：headersTimeout/requestTimeout/keepAliveTimeout 全设限（抗慢速攻击）
-   - 限速：按来源 IP 令牌桶（默认 10s 内 400 次，静态页一次加载约 10 个请求）
-   - Host：可选白名单（ALLOWED_HOSTS=a.com,b.com），防 DNS rebinding
-   - 异常：全链路 try/catch + 流 error 处理，坏请求不会打挂进程
+   - 限速：按来，IP 令牌桶（默认 10s ，400 次，静态页一次加载约 10 个请求）
+   - Host：可选白名单（ALLOWED_HOSTS=a.com,b.com），，DNS rebinding
+   - 异常：全链路 try/catch + ，error 处理，坏请求不会打挂进程
    - 响应头：nosniff / XFO / Referrer-Policy / Permissions-Policy / CORP / COOP / CSP */
 const http = require('http');
 const fs = require('fs');
@@ -21,12 +17,12 @@ const ROOT = path.resolve(__dirname, '..');
 const CARDS = path.join(ROOT, 'cards');
 const LISTEN = path.join(ROOT, 'ielts', 'listening');
 const PORT = Number(process.env.PORT || 38888);
-/* 默认绑 0.0.0.0，外网/局域网才能访问；只想本机调试时设 HOST=127.0.0.1 */
-const HOST = process.env.HOST || '0.0.0.0';
-/* 公网部署建议设：ALLOWED_HOSTS=你的域名,www.你的域名 —— 不在表里的 Host 一律 421 */
+/* 默认只绑本机；确需局域网/外网访问时显式设 HOST=0.0.0.0 */
+const HOST = process.env.HOST || '127.0.0.1';
+/* 公网部署建议设：ALLOWED_HOSTS=你的域名,www.你的域名 —，不在表里，Host 一，421 */
 const ALLOWED_HOSTS = String(process.env.ALLOWED_HOSTS || '')
   .split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-/* 限速：每 IP 每窗口最多 RATE_MAX 个请求；设 RATE_MAX=0 可关闭 */
+/* 限速：，IP 每窗口最，RATE_MAX 个请求；，RATE_MAX=0 可关，*/
 const RATE_WINDOW = Number(process.env.RATE_WINDOW_MS || 10000);
 const RATE_MAX = Number(process.env.RATE_MAX || 400);
 const MAX_URL = 2048;
@@ -48,7 +44,7 @@ const MIME = {
   '.ttf': 'font/ttf',
 };
 
-/* 真实路径（符号链接解析后的）基址，用来判断"解析完还落在目录里" */
+/* 真实路径（符号链接解析后的）基址，用来判，解析完还落在目录， */
 const REAL = {
   root: fs.realpathSync(ROOT),
   cards: fs.realpathSync(CARDS),
@@ -60,11 +56,9 @@ function realBaseOf(base) {
   return REAL.root;
 }
 
-/* 只放行游戏本体需要的三类路径：
-   /             → cards/index.html
-   /cards/…      → 卡面、脚本、图标、字体
-   /ielts/listening/… → 单词发音 mp3
-   其它（.git、tools、float-rs、docs…）一律 404，避免把源码和存档脚本暴露到公网 */
+/* 只放行游戏本体需要的三类路径，   /             ，cards/index.html
+   /cards/，     ，卡面、脚本、图标、字，   /ielts/listening/，，单词发音 mp3
+   其它，git、tools、float-rs、docs…）一，404，避免把源码和存档脚本暴露到公网 */
 function resolveFile(pathname) {
   if (pathname === '/' || pathname === '/index.html') return path.join(CARDS, 'index.html');
   let base = null;
@@ -72,15 +66,16 @@ function resolveFile(pathname) {
   if (pathname === '/cards') { base = CARDS; rel = 'index.html'; }
   else if (pathname.startsWith('/cards/')) { base = CARDS; rel = pathname.slice('/cards/'.length); }
   else if (pathname.startsWith('/ielts/listening/')) { base = LISTEN; rel = pathname.slice('/ielts/listening/'.length); }
-  /* 首页是 /，但页面里的 styles.css、game.js、icons.js 是相对根路径引用，
-     所以再放行 cards/ 目录下一层的普通文件 */
+  /* 首页，/，但页面里的 styles.css、game.js、icons.js 是相对根路径引用，     所以再放行 cards/ 目录下一层的普通文，*/
   else if (/^\/[^/]+$/.test(pathname)) { base = CARDS; rel = pathname.slice(1); }
   if (!base || !rel) return null;
-  /* 第一道：先 resolve，再用 relative 判断是否真的落在 base 里；
-     只比较字符串前缀会被 /cards/../tools 或 /cards/%2e%2e/README.md 绕过 */
+  /* 第一道：，resolve，再，relative 判断是否真的落在 base 里；
+     只比较字符串前缀会被 /cards/../tools ，/cards/%2e%2e/README.md 绕过 */
   const target = path.resolve(base, rel);
   const inside = path.relative(base, target);
   if (!inside || inside.startsWith('..') || path.isAbsolute(inside)) return null;
+  /* 内部预览/工具页不对外暴露 */
+  if (/(^|[\\/])(_|play\.|rarity\.|all-cards\.html|library\.html|index-game\.html|cardface-preview\.)/.test(inside.replace(/\\/g, '/'))) return null;
   /* 第二道：只放行游戏真需要的静态类型：源码、文档、tsv 一律不出去 */
   if (!MIME[path.extname(target).toLowerCase()]) return null;
   try {
@@ -124,7 +119,7 @@ function hostAllowed(hostHeader) {
 
 const BASE_HEADERS = {
   'Cache-Control': 'no-cache',
-  /* 安全响应头：禁嗅探、禁被别的站 iframe、不带 referrer、关掉不需要的硬件权限 */
+  /* 安全响应头：禁嗅探、禁被别的站 iframe、不，referrer、关掉不需要的硬件权限 */
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
   'Referrer-Policy': 'no-referrer',
@@ -142,7 +137,7 @@ function send(res, code, body, extra) {
 }
 
 function handle(req, res) {
-  /* 只允许读：POST/PUT/DELETE/TRACE/OPTIONS 一律 405，别把请求体当资源 */
+  /* 只允许读：POST/PUT/DELETE/TRACE/OPTIONS 一，405，别把请求体当资，*/
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     return send(res, 405, '405 method not allowed', { Allow: 'GET, HEAD' });
   }
@@ -158,7 +153,7 @@ function handle(req, res) {
   }
   let pathname;
   try {
-    /* 手工解析：避免 url.parse 的歧义解析，也不让 WHATWG 把 //host/path 当作主机名 */
+    /* 手工解析：避，url.parse 的歧义解析，也不，WHATWG ，//host/path 当作主机，*/
     let p = String(req.url || '/');
     const q = p.indexOf('?');
     if (q >= 0) p = p.slice(0, q);
@@ -173,7 +168,7 @@ function handle(req, res) {
   if (pathname.endsWith('/')) pathname += 'index.html';
   const file = resolveFile(pathname);
   if (!file) {
-    /* 不回显 pathname，避免任何反射内容 */
+    /* 不回，pathname，避免任何反射内，*/
     return send(res, 404, 'not found');
   }
   let st;
@@ -205,11 +200,11 @@ const server = http.createServer((req, res) => {
     try { send(res, 500, '500 internal error'); } catch (_) {}
   }
 });
-/* 抗慢速攻击：Node 默认 headersTimeout=60s、requestTimeout=300s，这里收紧 */
+/* 抗慢速攻击：Node 默认 headersTimeout=60s、requestTimeout=300s，这里收，*/
 server.headersTimeout = 15000;
 server.requestTimeout = 20000;
 server.keepAliveTimeout = 5000;
-/* 超时检查的轮询间隔默认 30s，调小后 headersTimeout 才真正按时生效 */
+/* 超时检查的轮询间隔默认 30s，调小后 headersTimeout 才真正按时生，*/
 server.connectionsCheckingInterval = 2000;
 /* 并发连接上限，避免被大量半开连接耗尽（慢速攻击另一面） */
 server.maxConnections = 512;
@@ -234,7 +229,7 @@ server.listen(PORT, HOST, () => {
   console.log('[serve-cards] listening on ' + HOST + ':' + PORT + '  (root: ' + ROOT + ')');
   console.log('[serve-cards] 本机   http://127.0.0.1:' + PORT + '/');
   lan.forEach((ip) => console.log('[serve-cards] 局域网 http://' + ip + ':' + PORT + '/'));
-  console.log('[serve-cards] 外网访问需把 ' + PORT + ' 端口放行（云主机安全组 / 本机防火墙 / 路由器端口映射）');
+  console.log('[serve-cards] 外网访问需要放行 ' + PORT + ' 端口（云主机安全组 / 本机防火墙 / 路由器端口映射）');
   console.log('[serve-cards] 加固：限速 ' + (RATE_MAX ? RATE_MAX + ' 次/' + RATE_WINDOW + 'ms/IP' : '关闭') +
     '；Host 白名单 ' + (ALLOWED_HOSTS.length ? ALLOWED_HOSTS.join(',') : '未启用（公网建议设置 ALLOWED_HOSTS）'));
 });

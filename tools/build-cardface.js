@@ -1,15 +1,38 @@
-/* 把 docs/card-tiers/layout.css（1000×1520 生产卡 CSS）转成游戏可用的作用域版：
-   - 所有选择器前缀 .cf，档位类 .t-xx → .cf.t-xx
-   - html/body 规则丢弃，改用自己的 .cf 盒子
-   - @page / @media(print/max-width) 截掉，改由 --cf-s 缩放
+/* 把 docs/card-tiers/layout.css（1000×1520 生产卡 CSS）原样转成游戏可用的作用域版：
+   - 选择器统一加 .cf 前缀；档位类 .t-xx → .cf.t-xx
+   - html / body / @page / @media 全部去掉（游戏里改用 --cf-s 等比缩放，不重排）
+   - 不做任何设计改动：字号、间距、颜色、装饰全部保持生产稿原值
    输出 cards/cardface.css */
 const fs = require('fs');
-const src = fs.readFileSync('docs/card-tiers/layout.css', 'utf8');
+const path = require('path');
 
-let body = src;
-const cut = body.search(/@page/);
-if (cut > 0) body = body.slice(0, cut);
-body = body.replace(/\/\*[\s\S]*?\*\//g, ''); // 去注释（含乱码）
+const root = path.join(__dirname, '..');
+const src = fs.readFileSync(path.join(root, 'docs', 'card-tiers', 'layout.css'), 'utf8');
+
+let body = src.replace(/\/\*[\s\S]*?\*\//g, ''); // 去注释（含乱码）
+
+/* 去掉 @page / @media 块：游戏里用 --cf-s 等比缩放，不重排、不分页 */
+function stripAtRules(css) {
+  let out = '';
+  let i = 0;
+  while (i < css.length) {
+    const at = css.indexOf('@', i);
+    if (at < 0) { out += css.slice(i); break; }
+    out += css.slice(i, at);
+    const brace = css.indexOf('{', at);
+    if (brace < 0) break;
+    let depth = 1;
+    let j = brace + 1;
+    while (j < css.length && depth > 0) {
+      if (css[j] === '{') depth++;
+      else if (css[j] === '}') depth--;
+      j++;
+    }
+    i = j; // 整块丢弃
+  }
+  return out;
+}
+body = stripAtRules(body);
 
 const rules = [];
 const re = /([^{}]+)\{([^{}]*)\}/g;
@@ -18,51 +41,31 @@ while ((m = re.exec(body))) {
   const sel = m[1].trim().replace(/\s+/g, ' ');
   const decl = m[2].trim();
   if (!sel || !decl) continue;
-  const parts = sel.split(',').map(s => s.trim()).filter(Boolean);
   const out = [];
-  for (const s of parts) {
-    if (/^html\b/.test(s)) continue;
-    if (/^body\b/.test(s)) continue;
-    if (s === ':root') { out.push('.cf'); continue; }
-    if (s === '*') { out.push('.cf *'); continue; }
-    if (s.startsWith('.t-')) { out.push('.cf' + s); continue; }
-    out.push('.cf ' + s);
+  for (const part of sel.split(',').map((s) => s.trim()).filter(Boolean)) {
+    if (/^html\b/.test(part) || /^body\b/.test(part)) continue; // 页面级规则由宿主提供
+    if (part === ':root') { out.push('.cf'); continue; }
+    if (part === '*') { out.push('.cf *'); continue; }
+    if (part.startsWith('.t-')) { out.push('.cf' + part); continue; }
+    out.push('.cf ' + part);
   }
   if (!out.length) continue;
   rules.push(out.join(',\n') + '{' + decl + '}');
 }
 
-const base = `/* 词灵图鉴 · 新卡面（生产卡 1000×1520）作用域样式
-   由 tools/build-cardface.js 从 docs/card-tiers/layout.css 生成，勿手改。
-   用法：<div class="cf t-UR" style="--cf-s:.25">…；缩放：transform:scale(var(--cf-s)) */
+const base = `/* 词灵图鉴 · 卡面（生产稿 1000×1520）作用域样式
+   由 tools/build-cardface.js 从 docs/card-tiers/layout.css 原样生成，勿手改。
+   宿主：<div class="cf t-UR" style="--cf-s:.25">…</div>
+   缩放：transform:scale(var(--cf-s))，因此 1000×1520 生产稿在任何尺寸下等比一致。 */
 .cf{ position:relative; width:1000px; height:1520px; flex:none; overflow:hidden;
      transform:scale(var(--cf-s,.25)); transform-origin:top left; border-radius:36px;
-     -webkit-font-smoothing:antialiased; text-rendering:geometricPrecision; color:#2d2822; }
+     -webkit-font-smoothing:antialiased; text-rendering:geometricPrecision; }
 .cf .card-shell{ position:relative; width:1000px; height:1520px; flex:none; border-radius:36px; }
 .cf .card{ width:1000px; height:1520px; border-radius:36px; overflow:hidden; position:relative; }
-.cf .art-inner > svg, .cf .art-inner > img{ display:block; width:100%; height:100%; object-fit:contain; }
-.cf .art-inner > svg{ height:100%; }
+/* 唯一附加规则：程序化 SVG 兜底插画也要铺满（生产稿只用 <img>，不需要额外规则） */
+.cf .art-inner > svg{ display:block; width:100%; height:100%; }
 `;
 
-/* 实装修正：写在所有生成规则之后，用来覆盖生产稿 */
-const overrides = `
-/* ---------------------------------------------------------------------------
-   实装修正（服务"缩到 190–250px 仍可读"，覆盖上面同源规则）
-   --------------------------------------------------------------------------- */
-.cf .footer{ bottom:32px; height:36px; font-size:36px; }
-.cf .ipa{ font-size:84px; }
-.cf .pos{ font-size:64px; }
-.cf .example{ display:flex; flex-direction:column; justify-content:center; }
-.cf .ex-en{ -webkit-line-clamp:3; }
-.cf .ex-cn{ -webkit-line-clamp:3; }
-.cf.t-ur .card-shell{ border-width:7px; }
-/* 紧凑档（宽 < 210px，进游戏卡池/小窗）：不塞例句，释义放大填满下半区 */
-.cf.cf-compact .example,
-.cf.cf-compact .rule.dashed{ display:none; }
-.cf.cf-compact .meaning-row{ top:1150px; }
-.cf.cf-compact .meaning{ font-size:104px; max-width:900px; }
-`;
-
-const out = base + rules.join('\n') + '\n' + overrides;
-fs.writeFileSync('cards/cardface.css', out);
+const out = base + rules.join('\n') + '\n';
+fs.writeFileSync(path.join(root, 'cards', 'cardface.css'), out);
 console.log('rules', rules.length, 'bytes', out.length);

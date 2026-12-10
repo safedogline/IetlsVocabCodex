@@ -80,3 +80,12 @@ float-rs/*.exe
 /tools/_audio.tsv.js
 /tools/logo-sheet.ps1
 docs/screenshots/logo-sheet.png
+.chrome-shot/
+cards/art-web2/
+cards/art-web3/
+tools/_exgen/chunks/
+tools/_exgen/out/
+tools/baike-cache/
+*.log.jsonl
+tools/artgen/*.log.jsonl
+cards/art/

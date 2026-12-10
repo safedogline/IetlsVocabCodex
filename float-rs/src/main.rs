@@ -16,6 +16,7 @@ use std::time::Duration;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 mod assets;
+mod art_pack;
 
 use tao::dpi::{LogicalSize, PhysicalPosition};
 use tao::event::{Event, WindowEvent};
@@ -364,6 +365,10 @@ fn servable_path(relative: &str) -> bool {
     if relative == "/cards/index.html" || relative == "/cards" {
         return true;
     }
+    // 内部预览/工具页不对外（与 tools/serve-cards.js 保持一致）
+    if is_internal_page(relative) {
+        return false;
+    }
     if relative.starts_with("/cards/") || relative.starts_with("/ielts/listening/") {
         return true;
     }
@@ -372,6 +377,73 @@ fn servable_path(relative: &str) -> bool {
         return ext_servable(Path::new(relative));
     }
     false
+}
+
+/// 内部预览/工具页：不通过本地端口暴露
+fn is_internal_page(relative: &str) -> bool {
+    let name = relative.rsplit('/').next().unwrap_or("");
+    matches!(name, "all-cards.html" | "library.html" | "index-game.html")
+        || name.starts_with('_')
+        || name.starts_with("play.")
+        || name.starts_with("rarity.")
+        || name.starts_with("cardface-preview.")
+}
+
+/// 下载文件名净化：只保留单段安全文件名，禁止路径分隔符 / 保留设备名 / 尾随点空格
+fn sanitize_filename(raw: &str) -> String {
+    let base = raw
+        .rsplit(['/', '\\'])
+        .next()
+        .unwrap_or("")
+        .trim()
+        .trim_matches('.');
+    let mut out: String = base
+        .chars()
+        .filter(|c| !matches!(c, '\\' | '/' | ':' | '*' | '?' | '"' | '<' | '>' | '|') && !c.is_control())
+        .take(120)
+        .collect();
+    out = out.trim_end_matches([' ', '.']).to_string();
+    let stem = out.split('.').next().unwrap_or("").to_ascii_uppercase();
+    let reserved = ["CON", "PRN", "AUX", "NUL"];
+    if reserved.contains(&stem.as_str())
+        || (stem.len() == 4
+            && (stem.starts_with("COM") || stem.starts_with("LPT"))
+            && stem.as_bytes()[3].is_ascii_digit())
+    {
+        return String::new();
+    }
+    if out.is_empty() || out == "." || out == ".." {
+        return String::new();
+    }
+    out
+}
+
+/// 导航白名单：按 URL 结构比较 scheme/host/port/path，杜绝 userinfo 与后缀 DNS 绕过
+fn nav_allowed(target: &str, origin: &str) -> bool {
+    let (o_scheme, o_rest) = match origin.split_once("://") {
+        Some(v) => v,
+        None => return false,
+    };
+    let (t_scheme, t_rest) = match target.split_once("://") {
+        Some(v) => v,
+        None => return false,
+    };
+    if !o_scheme.eq_ignore_ascii_case(t_scheme) {
+        return false;
+    }
+    let take_authority = |s: &str| -> String {
+        s.split(['/', '?', '#']).next().unwrap_or("").to_ascii_lowercase()
+    };
+    let t_authority = take_authority(t_rest);
+    if t_authority.contains('@') {
+        return false;
+    }
+    if t_authority != take_authority(o_rest) {
+        return false;
+    }
+    let rest = &t_rest[t_authority.len()..];
+    let path = rest.split(['?', '#']).next().unwrap_or("");
+    path.starts_with("/cards/") || path.is_empty() || path == "/"
 }
 
 fn percent_decode(input: &str) -> String {    let bytes = input.as_bytes();
@@ -432,10 +504,6 @@ fn serve(server: Server, root: Option<PathBuf>) {
             let raw = request.url().split('?').next().unwrap_or("/");
             let decoded = percent_decode(raw);
             let relative = if decoded == "/" { "/cards/index.html".to_string() } else { decoded };
-            if relative == "/__float_health" {
-                let _ = request.respond(Response::from_data(b"ielts-float-health".to_vec()));
-                continue;
-            }
             // Host 校验：只接受本机名，防 DNS rebinding 借本地端口读文件
             let host_ok = request
                 .headers()
@@ -443,12 +511,20 @@ fn serve(server: Server, root: Option<PathBuf>) {
                 .find(|h| h.field.equiv("Host"))
                 .map(|h| {
                     let value = h.value.as_str().to_ascii_lowercase();
-                    let name = value.split(':').next().unwrap_or("");
+                    let name = if value.starts_with('[') {
+                        value.split(']').next().map(|s| format!("{s}]")).unwrap_or_default()
+                    } else {
+                        value.split(':').next().unwrap_or("").to_string()
+                    };
                     name == "127.0.0.1" || name == "localhost" || name == "[::1]"
                 })
                 .unwrap_or(false);
             if !host_ok {
                 let _ = request.respond(Response::from_string("misdirected").with_status_code(421));
+                continue;
+            }
+            if relative == "/__float_health" {
+                let _ = request.respond(Response::from_data(b"ielts-float-health".to_vec()));
                 continue;
             }
             // 路径白名单：不把 exe 所在目录的任意文件（源码、存档、桌面文件）暴露到本地端口
@@ -479,6 +555,17 @@ fn serve(server: Server, root: Option<PathBuf>) {
                 let mut response = Response::from_data(bytes.to_vec());
                 response.add_header(header("Content-Type", mime_for(Path::new(&relative))));
                 response.add_header(header("Cache-Control", "no-cache"));
+                for item in headers() {
+                    response.add_header(item);
+                }
+                let _ = request.respond(response);
+                continue;
+            }
+            // 3) 插画二进制包（8000+ 张 webp，独立打包避免 base64 撑爆编译）
+            if let Some((start, len)) = art_pack::find(&relative) {
+                let mut response = Response::from_data(art_pack::ART_PACK[start..start + len].to_vec());
+                response.add_header(header("Content-Type", mime_for(Path::new(&relative))));
+                response.add_header(header("Cache-Control", "max-age=31536000, immutable"));
                 for item in headers() {
                     response.add_header(item);
                 }
@@ -698,7 +785,17 @@ fn main() -> wry::Result<()> {
                             .map(|base| PathBuf::from(base).join("Downloads"));
                         if let Some(dir) = dir {
                             let _ = std::fs::create_dir_all(&dir);
-                            *path = dir.join(&name);
+                            let safe = sanitize_filename(&name);
+                            if safe.is_empty() {
+                                note(&format!("download denied: {name}"));
+                                return false;
+                            }
+                            let target = dir.join(&safe);
+                            if !target.starts_with(&dir) {
+                                note(&format!("download denied: {name}"));
+                                return false;
+                            }
+                            *path = target;
                             note(&format!("download -> {}", path.display()));
                             true
                         } else {
@@ -740,8 +837,10 @@ fn main() -> wry::Result<()> {
                                         }
                                         None => note(&format!("open denied (embedded): {decoded}")),
                                     }
-                                } else if other.starts_with("log:") {
-                                    note(&other[4..]);
+                                } else if let Some(msg) = other.strip_prefix("log:") {
+                                    let clean: String =
+                                        msg.chars().filter(|c| !c.is_control()).take(200).collect();
+                                    note(&clean);
                                 }
                                 None
                             }
@@ -751,7 +850,7 @@ fn main() -> wry::Result<()> {
                         }
                     })
                     .with_navigation_handler(move |target| {
-                        if target.starts_with(&origin_for_nav) {
+                        if nav_allowed(&target, &origin_for_nav) {
                             true
                         } else {
                             if target.starts_with("http://") || target.starts_with("https://") {

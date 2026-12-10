@@ -142,17 +142,6 @@
     var raw = readRaw(KEY);
     state = raw ? JSON.parse(raw) : fresh();
   } catch (e) { state = fresh(); }
-  if (!state || typeof state !== 'object') state = fresh();
-  ['own', 'ach', 'w'].forEach(function (k) { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
-  if (!state.chal || typeof state.chal !== 'object') state.chal = { active: null, pass: {}, ans: 0, all: 0, best: 0, perfect: {} };
-  if (!state.chal.pass || typeof state.chal.pass !== 'object') state.chal.pass = {};
-  if (!state.chal.perfect || typeof state.chal.perfect !== 'object') state.chal.perfect = {};
-  ['ans', 'all', 'best'].forEach(function (k) {
-    if (typeof state.chal[k] !== 'number' || !isFinite(state.chal[k]) || state.chal[k] < 0) state.chal[k] = 0;
-    state.chal[k] = Math.floor(state.chal[k]);
-  });
-  Object.keys(state.chal.pass).forEach(function (id) { if (!byId[id]) delete state.chal.pass[id]; });
-  if (typeof state.chal.active !== 'number' || state.chal.active < 0 || state.chal.active >= TOPICS.length) state.chal.active = null;
 
   function save() {
     var ok = writeRaw(KEY, JSON.stringify(state));
@@ -173,8 +162,10 @@
     var st = obj && obj.state ? obj.state : obj;
     if (!st || typeof st !== 'object') throw new Error('存档内容为空');
     var out = fresh();
-    ['level', 'xp', 'ink', 'ticket', 'starTicket', 'pity', 'ssrPity', 'pulls', 'packs', 'tenDone', 'born'].forEach(function (k) {
-      if (typeof st[k] === 'number' && isFinite(st[k])) out[k] = Math.max(0, Math.floor(st[k]));
+    var LIM = { level: 9999, xp: 5000000, ink: 10000000, ticket: 9999, starTicket: 9999, pity: 999, ssrPity: 999, pulls: 1000000, packs: 1000000, tenDone: 1000000, born: 4102444800000 };
+    Object.keys(LIM).forEach(function (k) {
+      var v = Number(st[k]);
+      if (isFinite(v) && v >= 0) out[k] = Math.min(LIM[k], Math.floor(v));
     });
     if (out.level < 1) out.level = 1;
     var own = st.own || {};
@@ -218,7 +209,10 @@
     });
     var perf = chal.perfect || {};
     Object.keys(perf).forEach(function (k) {
-      if (!byId[k] && !(k.charAt(0) === 't' && byTopic[Number(k.slice(1))])) return;
+      if (k.charAt(0) === 't') {
+        var ti = k.slice(1);
+        if (!/^(0|[1-9][0-9]{0,3})$/.test(ti) || !byTopic[Number(ti)]) return;
+      } else if (!byId[k]) return;
       if (perf[k]) out.chal.perfect[k] = 1;
     });
     return out;
@@ -302,9 +296,9 @@
 
   /* ---------- 等级 ---------- */
   function addXp(amount) {
-    state.xp += amount;
+    state.xp = Math.min(5000000, Number(state.xp || 0) + amount);
     var ups = 0;
-    while (state.xp >= needXp(state.level)) {
+    while (ups < 200 && state.level < 9999 && state.xp >= needXp(state.level)) {
       state.xp -= needXp(state.level);
       state.level++;
       ups++;
@@ -314,6 +308,7 @@
       if (state.level % 5 === 0) state.starTicket += 1;
       toast('等级提升 → LV.' + state.level + ' · 墨滴 +' + inkGain + ' · 开包券 +1');
     }
+    if (state.level >= 9999) state.xp = 0;
     if (ups) refreshHud();
   }
   function unlocked(pack) { return state.level >= (pack.unlock || 1); }
@@ -367,9 +362,13 @@
     } else {
       rarity = pickRarity(pack);
     }
-    if (rarity === 'SR' || rarity === 'SSR' || rarity === 'UR') state.pity = 0; else state.pity++;
-    if (rarity === 'SSR' || rarity === 'UR') state.ssrPity = 0; else state.ssrPity++;
     var card = pickCard(pack, rarity);
+    if (!card) return null;
+    rarity = card.r;
+    if (pack.kind !== 'star') {
+      if (rarity === 'SR' || rarity === 'SSR' || rarity === 'UR') state.pity = 0; else state.pity++;
+      if (rarity === 'SSR' || rarity === 'UR') state.ssrPity = 0; else state.ssrPity++;
+    }
     var fresh_ = !state.own[card.i];
     var refund = 0;
     if (fresh_) {
@@ -381,7 +380,7 @@
       if (!endless) { refund = REFUND[card.r]; state.ink += refund; }
     }
     if (!endless) addXp(fresh_ ? XP_GAIN[card.r] : XP_DUPE);
-    state.pulls++;
+    if (!endless) state.pulls++;
     return { card: card, isNew: fresh_, refund: refund };
   }
 
@@ -390,6 +389,7 @@
     var results = [], totalRefund = 0, newCount = 0;
     for (var i = 0; i < n; i++) {
       var r = pullOne(pack, opts);
+      if (!r) break;
       results.push(r);
       totalRefund += r.refund;
       if (r.isNew) newCount++;
@@ -456,6 +456,7 @@
     { id: 'ch_perfect', name: '零失误', desc: '一次挑战零错通关任意卡包。', rew: 3000, test: function () { return chalPerfectCount() >= 1; } },
     { id: 'ch_acc90', name: '九成准头', desc: '累计答对 50 题且正确率 ≥ 90%。', rew: 2000, test: function () { return (state.chal.ans || 0) >= 50 && (state.chal.ans || 0) / (state.chal.all || 1) >= 0.9; } },
   ];
+  state = normalizeSave(state); // init-normalize
   function hasRarity(r) { return Object.keys(state.own).some(function (id) { return byId[id] && byId[id].r === r; }); }
   function countR(min) {
     var order = { N: 0, R: 1, SR: 2, SSR: 3, UR: 4 };
@@ -1503,7 +1504,7 @@
       '<span class="pill">' + (c.w.replace(/[^a-zA-Z]/g, '').length) + ' letters</span>' +
       (c.d ? '<span class="pill">难度分 ' + c.d + '</span>' : '') + '</div></div>' +
       extra.join('') +
-      '<div class="sect"><h4>熟练度</h4><div class="stars">' + (rec ? '★'.repeat(rec.m) + '☆'.repeat(5 - rec.m) : '未收录') + '</div>' +
+      '<div class="sect"><h4>熟练度</h4><div class="stars">' + (rec ? (function () { var m = Math.max(0, Math.min(5, Math.floor(Number(rec.m) || 0))); return '★'.repeat(m) + '☆'.repeat(5 - m); })() : '未收录') + '</div>' +
       '<div class="detail-note">' + (rec ? '重复抽到这张卡会提升熟练星（最多 5 颗），并获得墨滴。' : '这张卡还在别人手里。开对应主题的卡包，或去精选包里碰碰运气。') + '</div></div>' +
       '<div class="detail-actions">' +
       '<button class="btn btn-primary" id="btnSpeak">听发音</button>' +
@@ -1744,7 +1745,7 @@
         save();
         toast('挑战成功 · ' + CH.cur.w);
       } else {
-        CH.queue.splice(Math.min(3, CH.queue.length), 0, entry);
+        CH.queue.splice(1 + Math.floor(Math.random() * Math.max(1, Math.min(8, CH.queue.length - 1))), 0, entry);
       }
     } else {
       CH.wrong++;
@@ -1754,7 +1755,7 @@
       entry.streak = 0;
       CH.streak = 0;
       CH.queue.shift();
-      CH.queue.splice(Math.min(4, CH.queue.length), 0, entry);
+      CH.queue.splice(1 + Math.floor(Math.random() * Math.max(1, Math.min(6, CH.queue.length - 1))), 0, entry);
     }
     save();
     checkAchievements();
@@ -2112,7 +2113,7 @@
     var raw = {};
     try { raw = JSON.parse(localStorage.getItem(KEY_KEY) || '{}') || {}; } catch (e) { raw = {}; }
     KEY_DEFS.forEach(function (d) {
-      KEYS[d[0]] = (typeof raw[d[0]] === 'string' && raw[d[0]]) ? raw[d[0]] : d[2];
+      KEYS[d[0]] = (typeof raw[d[0]] === 'string' && /^[A-Za-z0-9+| -]{1,40}$/.test(raw[d[0]])) ? raw[d[0]] : d[2];
     });
   }
   function saveKeys() { try { localStorage.setItem(KEY_KEY, JSON.stringify(KEYS)); } catch (e) {} }
@@ -2142,7 +2143,7 @@
     if (!box) return;
     box.innerHTML = KEY_DEFS.map(function (d) {
       return '<div class="krow" data-act="' + d[0] + '"><span class="kname">' + d[1] + '</span>' +
-        '<span class="kbadge">' + prettyCombo(KEYS[d[0]]) + '</span>' +
+        '<span class="kbadge">' + esc(prettyCombo(KEYS[d[0]])) + '</span>' +
         '<button class="kset" data-act="' + d[0] + '">录制</button></div>';
     }).join('') + '<div class="krow"><span class="kname" style="color:var(--faint)">全部恢复默认</span><button class="kset" id="keyReset">恢复</button></div>';
     Array.prototype.forEach.call(box.querySelectorAll('button.kset[data-act]'), function (b) {
