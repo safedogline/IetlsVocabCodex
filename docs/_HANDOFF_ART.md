@@ -1,30 +1,47 @@
-# 图像任务断点记录（回合 102）
+# 插画任务收尾记录（2026-12-10 23:50）
 
-## 用户最新决策（m19193，勿再改需求）
-> "只做高档+R吧，说实话我的钱包有点扛不住了，你老是一下这样一下那样，不能一把做好，来来回回浪费了太多token"
+## 结果
 
-范围 = **UR + SSR + SR + R**；**N 档 2855 个明确不做**。目标：一次做对、少问、别反复试错。
+| 稀有度 | 完成 | 总数 | 剩余 |
+| --- | --- | --- | --- |
+| UR | 75 | 75 | 0 |
+| SSR | 410 | 417 | 7 |
+| SR | 831 | 848 | 17 |
+| R | 2239 | 2307 | 68 |
+| N | 1544（旧程序化版） | 4330 | 2855（按用户决定不做） |
 
-## 正在跑
-- `powershell -File tools\artgen\_run_target.ps1`（后台 job `pwsh-4fee0d5c3d244b2f`）
-  - 4 进程 × 14 并发，清单 `tools\artgen\target.txt`（1680 个），分片 `tools\artgen\shards\g0..g3.txt`
-  - 排序：UR → SSR → SR → R，同级 wrong 优先、loose 次之
-  - 环境：`IMG_HOST=https://media.a6api.net`、`DSH_IMAGE_PROXY=direct`、`SCENE_MODEL=JUDGE_MODEL=deepseek-v4.1-flash-1017`
-  - 输出 PNG 到 `cards\art-web3\`，日志 `tools\artgen\regen.log.jsonl`，各分片日志 `tools\artgen\g-0..3.log`
-  - 实测吞吐 ~22 次/分（上游图片通道上限），预计 90–110 分钟
-- 持续运行的后台循环：`_convert_loop.ps1`（art-web3 png → art-new webp）、`_merge_loop.ps1`（art-new → art，游戏即时生效）
+高档（UR~R）覆盖率 **97.5%**（3555/3647）。剩余 92 张清单见 `tools/artgen/left_report.tsv`
+（列：key / 稀有度 / 词 / 义项 / 最后判定 / 主题）。这 92 张已经多轮重试仍被判 loose/wrong，
+多属「抽象义项画不出来」的类型（如 `plain` 明白的、`climate` 风气、`parallel` 与…相似、
+`substitute` 系列的语法义），继续烧图费性价比低，保留旧画面。
 
-## 监控命令
+## 本轮做了什么
+
+1. 4 进程 × 14 并发跑完 1680 个 UR/SSR/SR/R 目标（约 1h50m，~1900 次出图）。
+2. 三轮追补：280 个顽固项 → 30 个高档 → 162 → 120 → 87 → 92，逐轮收敛。
+3. **修了一个关键 bug**：`05-regen.js` 原本 `if (best) fs.writeFileSync(out, best.buf)`，
+   即判定 loose/wrong 也会把图写盘覆盖。改成 `if (best && best.verdict === 'ok')`，
+   以后只有判 ok 才落盘，绝不拿次品覆盖已有画面。
+4. 全量合并 → `node tools/pack-art.js`（7977 张 → 147 MB 单包）→ `cargo build --release` → `词灵图鉴.exe` 164,632,576 B。
+5. 校验：
+   - art.pack 与 7977 个源文件逐字节一致（`tools/_verify_pack.js`）
+   - 7977 个义项无一缺图（`jobs.jsonl` 对 `cards/art` 差集为空）
+   - 2747 个多义词共 7050 张，**同词不同义项的图零重复**（`tools/_check_dup_art.js`）
+   - 无近白/近纯色废图（`tools/_check_blank.py`）
+   - exe 内确实含最新图（`134-1.webp` 字节串能在 exe 里找到）
+   - 网页与 exe 都能 200 返回 `art/134-1.webp`、渲染彩虹卡（视觉模型复核：图=彩虹、无文字重叠）
+6. 推送：`bb0e135`（README 插画章节 + 05-regen 修 bug + gitignore）、`8e37bdf`（忽略中间目录）。
+
+## 复现命令
+
 ```
 cd C:\AI\100English
-(Get-Content tools\artgen\regen.log.jsonl | Select-String '"verdict":"ok"' -SimpleMatch).Count
-(Get-ChildItem cards\art\*.webp | Measure-Object).Count
-Get-Content tools\artgen\g-0.log -Tail 3
+$env:IMG_HOST='https://media.a6api.net'; $env:DSH_IMAGE_PROXY='direct'
+$env:SCENE_MODEL='deepseek-v4.1-flash-1017'; $env:JUDGE_MODEL='deepseek-v4.1-flash-1017'
+node tools/artgen/05-regen.js <key清单> 14 0      # 出图到 cards/art-web3/
+python tools/_art3_to_webp.py <list> cards/art-new
+# 拷 art-new → cards/art 后：
+node tools/pack-art.js && cd float-rs && cargo build --release --offline
 ```
 
-## 收尾（跑完后必做，别忘）
-1. 确认 4 个 worker 全退出（`procs: 0`），再等 merge loop 把 art-new 全部合进 `cards\art\`
-2. 重建外壳资源：`node tools\embed-assets.js`（生成 `float-rs\src\assets.rs`）或 `node tools\build-art-pack.js` 生成 `float-rs\assets\art.pack`
-3. `cd float-rs; cargo build --release --offline` 重打包 exe，确认体积
-4. 推代码：`tools/_push.js` 走 api.github.com REST（token 从凭据管理器 `GitHub - https://api.github.com/safedogline` 读；`.gitignore` 已排除 `cards/art/`、`art.pack`、`art-web3/`）
-5. 网页校对：`node tools/serve-cards.js` → http://127.0.0.1:38888/cards/index.html#card/<id>/<sense>
+`tools/artgen/_flush_loop.ps1` 是 png→webp→art 的自动刷盘环（单进程，30s 轮询）。
