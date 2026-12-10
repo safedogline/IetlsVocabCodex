@@ -94,6 +94,17 @@ docs/         截图与卡牌设计系统
 - `docs/card-showcase.html` — 三张实卡与 250 真实尺寸预览
 - `docs/demo-card-ur.png` / `demo-card-r.png` / `demo-card-sr.png` — 1024×1536 母版
 
+## 插画
+
+7977 个义项各配一张正方形插画，**图必须一眼看懂这个义项**（多义词的不同义项画不同场景）。
+
+- 位图出处：`cards/art/<词号>-<义项号>.webp`（320×320）。运行时优先用位图，缺失才回落到 `art.js` 的程序化版画。
+- 生成管线在 `tools/artgen/`：`01-jobs.js` 出任务清单 → `02-scenes.js`/`05-regen.js` 写场景 → `gpt-image-2` 出图 → 视觉模型判定 `ok/loose/wrong`，非 ok 带上一次的判定理由重试。
+- 判定为 `ok` 才落盘，不会用次品覆盖已有画面。清单 `jobs.jsonl`，逐张记录 `regen.log.jsonl`。
+- 打包：`node tools/pack-art.js` 把所有 webp 打成一个 `float-rs/assets/art.pack` 二进制包（配 `art_pack.rs` 索引，二分查找），避免 8000 个 base64 撑爆编译。
+
+覆盖情况：**UR 75/75、SSR 410/417、SR 831/848、R 2239/2307**（高档 97.5%）；N 档尚未重画，沿用程序化插画。
+
 ## 重新生成数据
 
 ```bash
@@ -102,6 +113,7 @@ node tools/build-senses.js       # 拆分义项 → cards/senses.js
 node tools/build-cardface.js     # 生产模版 → cards/cardface.css
 node tools/build-examples.js     # 例句表 → cards/examples.js
 node tools/build-icons.js        # 图标表 → cards/icons.js
+node tools/pack-art.js           # 插画 → float-rs/assets/art.pack
 node tools/embed-assets.js       # 刷新 exe 内联资源清单
 cd float-rs && cargo build --release
 ```

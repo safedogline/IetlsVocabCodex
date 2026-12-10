@@ -89,3 +89,4 @@ tools/baike-cache/
 *.log.jsonl
 tools/artgen/*.log.jsonl
 cards/art/
+float-rs/assets/art.pack

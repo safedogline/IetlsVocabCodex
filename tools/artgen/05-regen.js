@@ -8,7 +8,8 @@ const root = path.resolve(__dirname, '..', '..');
 const HOST = process.env.IMG_HOST || 'https://media.a6api.net';
 const KEY = process.env.A6_API_KEY || readKey();
 const IMG_MODEL = process.env.IMG_MODEL || 'gpt-image-2';
-const VIS_MODEL = process.env.VIS_MODEL || 'gpt-5.6-sol';
+const SCENE_MODEL = process.env.SCENE_MODEL || process.env.VIS_MODEL || 'qwen3.8-max';
+const JUDGE_MODEL = process.env.JUDGE_MODEL || 'qwen3.8-flash';
 const CONC = Number(process.argv[3] || 5);
 const MAX = Number(process.argv[4] || 0);
 const OUT = path.join(root, 'cards/art-web3');
@@ -108,21 +109,28 @@ async function one(j) {
   const out = path.join(OUT, j.key + '.png');
   let hint = '';
   let best = null;
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  let attempt = 0, netFails = 0;
+  while (attempt < 2) {
     try {
+      attempt++;
       const sceneRes = await request(HOST + '/v1/chat/completions', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: VIS_MODEL, messages: [{ role: 'system', content: SCENE_SYS }, { role: 'user', content: `word: ${j.word}\nsense: ${j.cn}\npos: ${j.pos}\nhint: ${hint || 'none'}` }], temperature: 0.6 }),
+        body: JSON.stringify({ model: SCENE_MODEL, messages: [{ role: 'system', content: SCENE_SYS }, { role: 'user', content: `word: ${j.word}\nsense: ${j.cn}\npos: ${j.pos}\nhint: ${hint || 'none'}` }], temperature: 0.6 }),
         timeout: 180000,
       });
       if (sceneRes.status !== 200) throw new Error('scene http ' + sceneRes.status);
-      const sceneText = JSON.parse(sceneRes.text).choices[0].message.content.trim().replace(/^["']|["']$/g, '');
+      let sceneText = JSON.parse(sceneRes.text).choices[0].message.content.trim();
+      sceneText = sceneText.replace(/```[a-z]*/gi, ' ').replace(/[{}\[\]\"*#`]/g, ' ').replace(/\s+/g, ' ').trim();
+      const sm = sceneText.match(/[^.!?]{25,300}[.!?]/);
+      if (sm) sceneText = sm[0].trim();
+      if (sceneText.length > 320) sceneText = sceneText.slice(0, 320);
+      if (/^(word|sense|pos|definition|example)/i.test(sceneText)) throw new Error('bad scene: ' + sceneText.slice(0, 40));
       const buf = await genImage(STYLE + '\nScene: ' + sceneText);
       const b64 = buf.toString('base64');
       let v;
       try {
-        v = await chatJSON(JUDGE_SYS, `word: ${j.word}\nsense: ${j.cn}`, b64, VIS_MODEL);
+        v = await chatJSON(JUDGE_SYS, `word: ${j.word}\nsense: ${j.cn}`, b64, JUDGE_MODEL);
       } catch (e) { v = { verdict: 'loose', seen: 'judge failed', reason: String(e.message).slice(0, 60) }; }
       const rec = { key: j.key, w: j.word, cn: j.cn, r: j.r, attempt, scene: sceneText, verdict: v.verdict, seen: v.seen, reason: v.reason };
       log(rec);
@@ -131,11 +139,20 @@ async function one(j) {
       if (v.verdict === 'ok') break;
       hint = `previous attempt was judged ${v.verdict}: ${v.reason || ''} (${v.seen || ''}). Make the meaning unmistakable.`;
     } catch (e) {
-      console.log(j.key, 'ERR', String(e.message).slice(0, 90));
-      await new Promise(r => setTimeout(r, 1500));
+      const msg = String(e.message);
+      const net = /TLS|socket|ECONN|ETIMEDOUT|timeout|EAI_AGAIN|502|503|504/i.test(msg);
+      console.log(j.key, 'ERR', msg.slice(0, 90));
+      if (net) {
+        netFails++;
+        if (netFails > 8) { attempt = 2; }
+        await new Promise(r => setTimeout(r, 2500 + netFails * 2000 + Math.random() * 3000));
+      } else {
+        await new Promise(r => setTimeout(r, 1200));
+      }
     }
   }
-  if (best) fs.writeFileSync(out, best.buf);
+  // 只有判定为 ok 才落盘，避免用 loose/wrong 的图覆盖已有画面
+  if (best && best.verdict === 'ok') fs.writeFileSync(out, best.buf);
   return best && best.verdict;
 }
 const rank = (v) => (v === 'ok' ? 3 : v === 'loose' ? 2 : 1);

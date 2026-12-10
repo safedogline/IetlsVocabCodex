@@ -282,12 +282,19 @@ window.FX = (function () {
   }
 
   /* ---------- 出货仪式：光柱 + 文字横幅 ---------- */
-  function banner(r, word) {
+  function esc2(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function banner(r, word) {
     var host = document.getElementById('reveal') || document.body;
     var old = document.querySelector('.rar-banner');
     if (old) old.remove();
     var b = document.createElement('div');
+    if (['N', 'R', 'SR', 'SSR', 'UR'].indexOf(r) < 0) r = 'N';
     b.className = 'rar-banner r-' + r;
+    word = esc2(word);
     b.innerHTML = '<i class="rb-glow"></i><span class="rb-word">' + (r === 'UR' ? 'UR 至臻' : 'SSR 珍稀') + '</span>' +
       (word ? '<span class="rb-name">' + word + '</span>' : '');
     host.appendChild(b);

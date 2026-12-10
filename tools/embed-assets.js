@@ -16,13 +16,13 @@ for (const name of fs.readdirSync(path.join(ROOT, 'cards'))) {
   include.push('/cards/' + name);
 }
 
+// 插画不内联进 assets.rs（8000+ 张会让编译爆炸），改用 tools/pack-art.js 的二进制包
 const artDir = path.join(ROOT, 'cards', 'art');
 if (fs.existsSync(artDir)) {
-  for (const name of fs.readdirSync(artDir)) {
-    const full = path.join(artDir, name);
-    if (!fs.statSync(full).isFile()) continue;
-    if (!/\.webp$/i.test(name)) continue;
-    include.push('/cards/art/' + name);
+  // 只有极少量（<= 200 张）时才回退到内联，正常走 art.pack
+  const artFiles = fs.readdirSync(artDir).filter((n) => /\.webp$/i.test(n) && fs.statSync(path.join(artDir, n)).isFile());
+  if (artFiles.length <= 200) {
+    for (const name of artFiles) include.push('/cards/art/' + name);
   }
 }
 
