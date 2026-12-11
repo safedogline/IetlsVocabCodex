@@ -584,7 +584,8 @@ window.CARD_ART = (function () {
       '<radialGradient id="bg' + uid + '" cx=".5" cy=".5" r=".5">' +
         '<stop offset="0" stop-color="' + acc + '" stop-opacity=".34"/><stop offset="1" stop-color="' + acc + '" stop-opacity="0"/>' +
       '</radialGradient>' +
-    '</defs>';
+          '<clipPath id="bc' + uid + '"><ellipse cx="' + cx + '" cy="' + cy + '" rx="104" ry="120"/></clipPath>' +
+'</defs>';
     /* 满版底色 + 双层花纹，铺满整张卡背，没有方块边框 */
     s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#bk' + uid + ')"/>';
     s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#bl' + uid + ')"/>';
@@ -615,7 +616,12 @@ window.CARD_ART = (function () {
     s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="112" ry="128" fill="url(#be' + uid + ')" stroke="' + acc + '" stroke-width="1.5" opacity=".98"/>';
     s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="104" ry="120" fill="none" stroke="' + paper + '" stroke-width=".8" opacity=".32" stroke-dasharray="2 6"/>';
     s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="96" ry="112" fill="none" stroke="' + acc + '" stroke-width=".5" opacity=".3"/>';
-    s += motifSvg(motif, dark(ink, 0.42), paper, acc, 1.62, cx, cy + 6);
+    /* 圈内：底纹 + 主题纹章，全部裁进圆圈 */
+    s += '<g clip-path="url(#bc' + uid + ')">';
+    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#bl' + uid + ')" opacity=".55"/>';
+    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#bd' + uid + ')" opacity=".55"/>';
+    s += motifSvg(motif, dark(ink, 0.42), paper, acc, 1.36, cx, cy + 4);
+    s += '</g>';
     s += '<path d="M' + cx + ' ' + (cy - 146) + ' l6 8 -6 8 -6 -8 Z" fill="' + acc + '" opacity=".8"/>';
     s += '<path d="M' + cx + ' ' + (cy + 146) + ' l6 8 -6 8 -6 -8 Z" fill="' + acc + '" opacity=".8"/>';
 
