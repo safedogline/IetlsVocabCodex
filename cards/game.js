@@ -1352,7 +1352,7 @@
   }
 
   /* ---------- 图鉴 ---------- */
-  var binder = { topic: null, rarity: null, q: '', shown: 60 };
+  var binder = { topic: null, rarity: null, q: '', shown: 60, owned: false };
 
   function renderChips() {
     var box = document.getElementById('rarityChips');
@@ -1365,6 +1365,13 @@
       b.addEventListener('click', function () { binder.rarity = o.k; binder.shown = 60; renderBinder(); });
       box.appendChild(b);
     });
+    /* 只显示自己已经抽到的卡 */
+    var own = document.createElement('button');
+    own.className = 'chip chip-own' + (binder.owned ? ' on' : '');
+    own.innerHTML = '已收藏<em>' + ownedCount() + '</em>';
+    own.title = '只看我抽到的卡';
+    own.addEventListener('click', function () { binder.owned = !binder.owned; binder.shown = 60; renderBinder(); });
+    box.appendChild(own);
   }
 
   function bindTopicTabs() {
@@ -1400,6 +1407,7 @@
     } else {
       list = ALL;
     }
+    if (binder.owned) list = list.filter(function (c) { return !!state.own[c.i]; });
     if (binder.rarity) list = list.filter(function (c) { return c.r === binder.rarity; });
     return list;
   }
@@ -1417,6 +1425,12 @@
       '<span>已收录 ' + own + '</span>' +
       '<span>总进度 ' + ownedCount() + ' / 3674 · ' + (ownedCount() / 3674 * 100).toFixed(1) + '%</span>' +
       '<span>已掌握 ' + chalTotalPassed() + ' / ' + CARDS.length + '</span>';
+    if (!list.length) {
+      grid.innerHTML = '<div class="grid-empty">' +
+        (binder.owned ? '这里还没有收藏的卡 —— 先去抽几包吧。' : '没有找到匹配的卡，换个条件试试。') + '</div>';
+      document.getElementById('btnMore').hidden = true;
+      return;
+    }
     var slice = list.slice(0, binder.shown);
     var frag = document.createDocumentFragment();
     slice.forEach(function (c) {

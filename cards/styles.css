@@ -1248,3 +1248,10 @@ body[data-theme="light"] .save-code,body[data-theme="paper"] .save-code{backgrou
 /* 真实义项插画 */
 .art-img{display:block;width:100%;height:100%;object-fit:cover;background:#f8f3e8}
 .detail-art .art-img{object-fit:contain;border-radius:18px}
+
+/* 图鉴：只看已收藏 */
+.chip-own{border-color:rgba(211,173,95,.45)!important;color:var(--gold2)}
+.chip-own em{font-family:var(--mono);font-style:normal;font-size:.62em;opacity:.7;margin-left:5px}
+.chip-own.on{background:linear-gradient(180deg,var(--goldA),var(--goldB));color:var(--on-gold);border-color:transparent!important}
+.chip-own.on em{opacity:.75}
+.grid-empty{grid-column:1/-1;text-align:center;padding:56px 20px;color:var(--dim);font-size:.84rem;line-height:1.9}
