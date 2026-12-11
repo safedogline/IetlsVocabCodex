@@ -333,8 +333,9 @@
   function artArt(c, sense, idx) {
     var imgs = window.CARD_ART_IMAGES || {};
     var key = String(c.i) + '-' + (Number(idx) + 1);
-    var src = imgs[key] || imgs[String(c.i)] || '';
-    if (src) return '<img class="art-img" src="' + esc(src) + '" alt="" decoding="async" loading="lazy">';
+    /* 只用义项级插图：词级兜底会让多义词几张卡共用一张图，看不出义项差别 */
+    var src = imgs[key] || '';
+    if (src) return '<img class="art-img" src="' + esc(src) + '" alt="" decoding="async">';
     return ART.card(c, topicOf(c), { detail: true, hex: (sense && sense.h) || null, sense: idx });
   }
   function topicOf(card) { return TOPICS[card.t]; }
@@ -1432,6 +1433,7 @@
     cell.className = 'cell';
     var b = document.createElement('button');
     b.className = 'thumb' + (owned ? '' : ' sealed') + (state.chal.pass[c.i] ? ' trial' : '');
+    /* 图鉴缩略图保持老样式：已收录=义项插画方图，未收录=卡背方图（两者等高，网格才齐） */
     b.innerHTML = (owned ? artArt(c, senses[0], 0) : ART.back(topic)) +
       '<div class="thumb-name"><span>' + (owned ? esc(c.w) : '未收录') + '</span><em>' + rshort(c.r) + '</em></div>' +
       (senses.length > 1 ? '<div class="thumb-senses">' + senses.length + ' 义</div>' : '') +

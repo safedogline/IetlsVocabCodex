@@ -191,6 +191,11 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
   transition:transform .22s ease,box-shadow .22s;
 }
 .thumb:hover{transform:translateY(-4px)}
+/* 图鉴缩略图 = 迷你卡面（.cf-host 由 CARDFACE 按宽高比 1.52 撑开），插画/文字都随卡缩放 */
+.thumb .cf-host{display:block;width:100%}
+/* 图鉴缩略图 = 正方形（已收录=插画、未收录=卡背），两种状态等高，网格才整齐 */
+.thumb > svg, .thumb > img{display:block;width:100%;height:auto;aspect-ratio:1/1}
+.thumb > img{object-fit:cover}
 .thumb .art-svg{display:block;width:100%;height:auto}
 .thumb-name{
   background:#f4ead6;color:#1a1408;padding:5px 8px 6px;
@@ -1123,7 +1128,9 @@ body[data-theme="light"] .save-code,body[data-theme="paper"] .save-code{backgrou
 
 /* ---------- 卡片详情：独立导航页（#card/<卡号>/<义项号>） ---------- */
 #view-detail{padding-bottom:calc(var(--bar-h,46px) + 28px)}
-#view-detail .detail{padding:0 12px 24px;max-width:1100px;margin:0 auto}
+/* 详情页与其它页对齐：不再收窄到 1100 也不再加左右内缩，卡片左边缘与首页卡包架、
+   图鉴格栅、成就列表完全同一根竖线（此前左右各缩进 22px，看起来像浮在中间） */
+#view-detail .detail{padding:0 0 24px;max-width:none;margin:0}
 .dp-bar{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:10px;
   padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;
   background:linear-gradient(180deg,var(--bg) 74%,rgba(0,0,0,0));backdrop-filter:blur(10px)}
@@ -1137,7 +1144,7 @@ body[data-theme="light"] .save-code,body[data-theme="paper"] .save-code{backgrou
 #view-detail .detail-art{background:transparent;border:0;padding:0 0 14px}
 #view-detail .detail-art .art-svg{max-width:320px;margin:0 auto;display:block}
 #view-detail .detail-body{padding:0}
-@media (max-width:900px){#view-detail .detail{padding:0 10px 20px}}
+@media (max-width:900px){#view-detail .detail{padding:0 0 20px}}
 @media (max-width:760px){
   .dp-bar{gap:8px;padding-top:calc(6px + env(safe-area-inset-top,0px))}
   .dp-back,.dp-x{height:40px}
@@ -1158,7 +1165,8 @@ body[data-theme="light"] .save-code,body[data-theme="paper"] .save-code{backgrou
 /* ---- 新卡面（cardface.css）在游戏里的宿主 ---- */
 .cf-host{ display:block; width:100%; }
 .rcard .cf-host{ position:absolute; inset:0; }
-#view-detail .detail-art .cf-host{ width:100%; max-width:340px; margin:0 auto; }
+#view-detail .detail-art .cf-host{ width:min(100%, calc((100vh - 210px) * 57 / 87), 420px); max-width:none; margin:0 auto; }
+@supports (height:100dvh){#view-detail .detail-art .cf-host{ width:min(100%, calc((100dvh - 210px) * 57 / 87), 420px); }}
 .detail-art .cf-host{ width:100%; max-width:300px; margin:0 auto; }
 
 /* 卡包概率说明 */

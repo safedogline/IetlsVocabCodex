@@ -503,7 +503,15 @@ fn serve(server: Server, root: Option<PathBuf>) {
         for request in server.incoming_requests() {
             let raw = request.url().split('?').next().unwrap_or("/");
             let decoded = percent_decode(raw);
-            let relative = if decoded == "/" { "/cards/index.html".to_string() } else { decoded };
+            let mut relative = if decoded == "/" { "/cards/index.html".to_string() } else { decoded };
+            // 网页版首页用相对路径引用资源（art/xx.webp、game.js…）：浏览器直接开根路径时
+            // 相对路径会解析成 /art/… 而打包资源的位置是 /cards/art/…，这里统一补齐前缀。
+            if relative != "/__float_health"
+                && !relative.starts_with("/cards/")
+                && !relative.starts_with("/ielts/")
+            {
+                relative = format!("/cards{}", relative);
+            }
             // Host 校验：只接受本机名，防 DNS rebinding 借本地端口读文件
             let host_ok = request
                 .headers()

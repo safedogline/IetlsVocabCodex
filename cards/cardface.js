@@ -62,7 +62,8 @@
     var imgs = window.CARD_ART_IMAGES || {};
     var id = String(c.i || '');
     var key = id + '-' + (idx + 1);
-    var src = imgs[key] || imgs[id] || '';
+    /* 只用"义项级"插图；不再用词级兜底，否则多义词会几张卡共用一张图 */
+    var src = imgs[key] || '';
     if (src) return '<img src="' + esc(src) + '" alt="" decoding="async">';
     return window.CARD_ART ? window.CARD_ART.card(c, topicOf(c), { detail: true, hex: sense.h || null, sense: idx }) : '';
   }
@@ -116,14 +117,24 @@
   /* 把 1000×1520 等比缩进 host，并做释义/例句自适应缩字号 */
   function mount(host, c, sense, idx, opts) {
     opts = opts || {};
+    /* 绝对定位的宿主（.rcard 里的卡面、检视/开卡）由外层决定大小，这里不要再写死 px，
+       否则会定格在"打开时还隐藏着"量到的 200px 上（手机检视卡牌偏小的根因）。 */
+    var abs = getComputedStyle(host).position === 'absolute';
     var width = Math.max(60, Math.round(opts.width || host.clientWidth || 250));
     var s = width / 1000;
-    host.style.width = width + 'px';
-    host.style.height = Math.round(width * 1.52) + 'px';
+    if (!abs) {
+      host.style.width = width + 'px';
+      host.style.height = Math.round(width * 1.52) + 'px';
+    } else {
+      /* 清掉旧版本写死的内联尺寸，让它重新由 .rcard / .cardview-stage 决定 */
+      host.style.width = '';
+      host.style.height = '';
+    }
     host.innerHTML = faceHTML(c, sense, idx, Object.assign({}, opts, { scale: s }));
     var cf = host.querySelector('.cf');
     if (cf) cf.style.setProperty('--cf-s', s);
-    fit(host);
+    /* 缩略图（图鉴网格）字太小、也看不清，跳过逐字缩放的测量循环，省掉几十毫秒/张 */
+    if (!opts.noFit) fit(host);
     return cf;
   }
 
@@ -141,7 +152,10 @@
 
   function attachAll(root, force) {
     var nodes = (root || document).querySelectorAll('[data-cf]');
-    Array.prototype.forEach.call(nodes, function (el) {
+    Array.prototype.forEach.call(nodes, function (el) { mountNode(el, force); });
+  }
+
+  function mountNode(el, force) {
       var parts = String(el.getAttribute('data-cf') || '').split('|');
       var c = cardOf(parts[0]);
       if (!c) return;
@@ -149,13 +163,36 @@
       var arr = (window.CARD_SENSES || {})[String(c.w).toLowerCase()] || [[c.m, null]];
       idx = Math.min(idx, arr.length - 1);
       var sense = { m: arr[idx][0], h: arr[idx][1] };
-      var width = Math.round(el.clientWidth || el.parentElement && el.parentElement.clientWidth || 200);
-      if (width < 60) return;
+      var box = el.parentElement && el.parentElement.clientWidth;
+      var width = Math.round(el.clientWidth || box || 0);
+      if (width < 60) { watch(el); return; }
       var prev = parseInt(el.getAttribute('data-cf-w') || '0', 10);
-      if (!force && el.querySelector('.cf') && Math.abs(prev - width) <= 2) return;
-      mount(el, c, sense, idx, { width: width, total: arr.length });
+      if (!force && el.querySelector('.cf') && Math.abs(prev - width) <= 2) { watch(el); return; }
+      mount(el, c, sense, idx, { width: width, total: arr.length, noFit: width < 220 });
       el.setAttribute('data-cf-w', String(width));
-    });
+      watch(el);
+  }
+
+  /* 宿主尺寸会变（窗口缩放、旋转、弹层从隐藏变可见）：用 ResizeObserver 重新挂一次，
+     这样"先隐藏后显示"的场景不会把卡面定格在隐藏时量到的尺寸。 */
+  var ro = null;
+  function watch(el) {
+    if (!window.ResizeObserver) return;
+    if (!ro) {
+      ro = new ResizeObserver(function (entries) {
+        entries.forEach(function (en) {
+          var el = en.target;
+          if (!el.isConnected) return;
+          var prev = parseInt(el.getAttribute('data-cf-w') || '0', 10);
+          var w = Math.round(el.clientWidth || 0);
+          if (w < 60 || Math.abs(prev - w) <= 2) return;
+          mountNode(el, true);
+        });
+      });
+    }
+    if (el.__cfw) return;
+    el.__cfw = 1;
+    ro.observe(el);
   }
 
   function fit(root) {

@@ -12,6 +12,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 const ROOT = path.resolve(__dirname, '..');
 const CARDS = path.join(ROOT, 'cards');
@@ -66,8 +67,10 @@ function resolveFile(pathname) {
   if (pathname === '/cards') { base = CARDS; rel = 'index.html'; }
   else if (pathname.startsWith('/cards/')) { base = CARDS; rel = pathname.slice('/cards/'.length); }
   else if (pathname.startsWith('/ielts/listening/')) { base = LISTEN; rel = pathname.slice('/ielts/listening/'.length); }
-  /* 首页，/，但页面里的 styles.css、game.js、icons.js 是相对根路径引用，     所以再放行 cards/ 目录下一层的普通文，*/
-  else if (/^\/[^/]+$/.test(pathname)) { base = CARDS; rel = pathname.slice(1); }
+  /* 首页为 / 时，页面里的 styles.css、art/xxx.webp、icons.js 都是写死的相对路径，
+     浏览器会把它们解析成 /styles.css、/art/xxx.webp —— 这里统一回落到 cards/ 下查找，
+     仍然只放行 MIME 白名单里的静态类型、仍然挡内部预览页，安全性不变。 */
+  else if (!pathname.startsWith('/ielts/')) { base = CARDS; rel = pathname.slice(1); }
   if (!base || !rel) return null;
   /* 第一道：，resolve，再，relative 判断是否真的落在 base 里；
      只比较字符串前缀会被 /cards/../tools ，/cards/%2e%2e/README.md 绕过 */
@@ -130,6 +133,22 @@ const BASE_HEADERS = {
 };
 const HTML_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 
+/* ---------- 文本压缩：公网/隧道带宽很紧（游戏本体 data.js 940KB、icons.js 1.9MB、examples.js 1.1MB） ----------
+   文本类静态资源按需 gzip，压缩结果按 (路径, mtime, size) 缓存，避免每次请求重复压。
+   实测：data.js 963KB -> 约 210KB，icons.js -> 约 640KB，首屏从 ~4.4MB 降到 ~1.4MB。 */
+const GZIP_TYPES = /^(text\/|application\/(json|javascript)|image\/svg\+xml)/;
+const gzCache = new Map();
+const GZIP_MAX_ENTRIES = 64;
+function gzipped(file, st) {
+  const key = file + '|' + st.mtimeMs + '|' + st.size;
+  const hit = gzCache.get(key);
+  if (hit) return hit;
+  const buf = zlib.gzipSync(fs.readFileSync(file), { level: 9 });
+  if (gzCache.size >= GZIP_MAX_ENTRIES) gzCache.clear();
+  gzCache.set(key, buf);
+  return buf;
+}
+
 function send(res, code, body, extra) {
   if (res.headersSent) return;
   res.writeHead(code, Object.assign({ 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }, extra || {}));
@@ -183,9 +202,22 @@ function handle(req, res) {
     'Content-Length': st.size,
   });
   if (type.indexOf('text/html') === 0) headers['Content-Security-Policy'] = HTML_CSP;
+  /* 文本资源按 Accept-Encoding 走 gzip；二进制（webp/mp3/png/woff2）本身已压缩，直传 */
+  let payload = null;
+  if (GZIP_TYPES.test(type) && /\bgzip\b/i.test(String(req.headers['accept-encoding'] || ''))) {
+    try {
+      payload = gzipped(file, st);
+      headers['Content-Encoding'] = 'gzip';
+      headers['Content-Length'] = payload.length;
+      headers['Vary'] = 'Accept-Encoding';
+    } catch (e) {
+      payload = null;
+    }
+  }
   if (res.headersSent) return;
   res.writeHead(200, headers);
   if (req.method === 'HEAD') { res.end(); return; }
+  if (payload) { res.end(payload); return; }
   const stream = fs.createReadStream(file);
   stream.on('error', () => { try { res.destroy(); } catch (e) {} });
   res.on('close', () => { try { stream.destroy(); } catch (e) {} });

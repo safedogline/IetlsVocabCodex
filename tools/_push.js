@@ -2,63 +2,43 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 
 const GIT = 'C:\\Users\\Administrator\\AppData\\Local\\GitHubDesktop\\app-3.6.10\\resources\\app\\git\\cmd\\git.exe';
-const OWNER = 'safedogline';
-const REPO = 'IetlsVocabCodex';
 const TOKEN = process.env.GH_TOKEN;
-const DBASE = process.argv[2];
-const LBASE = process.argv[3];
-const HEAD = process.argv[4] || 'HEAD';
+const REPO = 'safedogline/IetlsVocabCodex';
+const git = (args) => execFileSync(GIT, args, { encoding: 'utf8', maxBuffer: 1 << 28 });
 
-async function api(method, path, body) {
-  const res = await fetch('https://api.github.com' + path, {
-    method,
-    headers: {
-      Authorization: 'Bearer ' + TOKEN,
-      'User-Agent': 'dsh',
-      Accept: 'application/vnd.github+json',
-      'Content-Type': 'application/json',
-    },
+async function api(path, method, body) {
+  const r = await fetch('https://api.github.com' + path, {
+    method: method || 'GET',
+    headers: { Authorization: 'Bearer ' + TOKEN, 'User-Agent': 'dsh', 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
   });
-  const text = await res.text();
-  let data;
-  try { data = JSON.parse(text); } catch { data = text; }
-  if (!res.ok) throw new Error(method + ' ' + path + ' -> ' + res.status + ' ' + text.slice(0, 300));
-  return data;
+  const text = await r.text();
+  if (!r.ok) throw new Error(method + ' ' + path + ' ' + r.status + ' ' + text.slice(0, 400));
+  return JSON.parse(text);
 }
 
-(async () => {
-  const remote = await api('GET', '/repos/' + OWNER + '/' + REPO + '/git/commits/' + DBASE);
-  const headSha = execFileSync(GIT, ['rev-parse', HEAD], { encoding: 'utf8' }).trim();
-  const changes = execFileSync(GIT, ['-c', 'core.quotepath=false', 'diff', '--name-status', LBASE, headSha], { encoding: 'utf8' })
-    .split(/\r?\n/).filter(Boolean).map((line) => {
-      const parts = line.split('\t');
-      return { status: parts[0][0], path: parts[1], from: parts[2] };
-    });
+const files = process.env.FILES ? process.env.FILES.split('\n').map((x) => x.trim()).filter(Boolean) : process.argv.slice(2);
+const message = process.env.COMMIT_MESSAGE || 'update';
+
+async function main() {
+  const head = git(['rev-parse', 'HEAD']).trim();
+  const ref = await api(`/repos/${REPO}/git/refs/heads/main`);
+  const parent = ref.object.sha;
+  const parentCommit = await api(`/repos/${REPO}/git/commits/${parent}`);
+  const baseTree = parentCommit.tree.sha;
 
   const entries = [];
-  for (const change of changes) {
-    if (change.status === 'D') {
-      entries.push({ path: change.path, mode: '100644', type: 'blob', sha: null });
-      continue;
-    }
-    if (change.status === 'R') {
-      entries.push({ path: change.from, mode: '100644', type: 'blob', sha: null });
-    }
-    // 文本文件统一按 LF 发送：本地 CRLF 的行尾会让远端 blob 与 git 索引里的 blob 不一致
-    const TEXT_EXT = /\.(md|css|js|html|json|tsv|svg|rs|toml|txt|ps1)$/i;
-    const rawBuffer = fs.readFileSync(change.path);
-    const buffer = TEXT_EXT.test(change.path)
-      ? Buffer.from(rawBuffer.toString('utf8').replace(/\r\n/g, '\n'), 'utf8')
-      : rawBuffer;
-    const content = buffer.toString('base64');
-    const blob = await api('POST', '/repos/' + OWNER + '/' + REPO + '/git/blobs', { content, encoding: 'base64' });
-    entries.push({ path: change.path, mode: '100644', type: 'blob', sha: blob.sha });
+  for (const path of files) {
+    const content = fs.readFileSync(path);
+    const blob = await api(`/repos/${REPO}/git/blobs`, 'POST', { content: content.toString('base64'), encoding: 'base64' });
+    entries.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
+    console.log('blob', path, blob.sha, content.length);
   }
 
-  const tree = await api('POST', '/repos/' + OWNER + '/' + REPO + '/git/trees', { base_tree: remote.tree.sha, tree: entries });
-  const message = execFileSync(GIT, ['log', '-1', '--format=%B', headSha], { encoding: 'utf8' }).trim();
-  const commit = await api('POST', '/repos/' + OWNER + '/' + REPO + '/git/commits', { message, tree: tree.sha, parents: [remote.sha] });
-  await api('PATCH', '/repos/' + OWNER + '/' + REPO + '/git/refs/heads/main', { sha: commit.sha, force: true });
-  console.log('entries ' + entries.length + ' remote main ' + commit.sha);
-})();
+  const tree = await api(`/repos/${REPO}/git/trees`, 'POST', { base_tree: baseTree, tree: entries });
+  const commit = await api(`/repos/${REPO}/git/commits`, 'POST', { message, tree: tree.sha, parents: [parent] });
+  await api(`/repos/${REPO}/git/refs/heads/main`, 'PATCH', { sha: commit.sha, force: true });
+  console.log('pushed', commit.sha, 'tree', tree.sha, 'local head', head);
+}
+
+main().catch((err) => { console.error(err.message); process.exit(1); });
