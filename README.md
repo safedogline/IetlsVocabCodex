@@ -1,4 +1,4 @@
-﻿# 词灵图鉴 · Vocab Codex
+# 词灵图鉴 · Vocab Codex
 
 把 3674 个雅思核心词、8000 条中文义项，做成一本能抽、能翻、能转着看的**卡牌图鉴**。
 网页版即开即玩；桌面版是一个单文件的透明无边框小窗。
@@ -79,10 +79,13 @@
 
 ### 桌面版（推荐，单文件）
 
-到 [Releases](../../releases) 下载：
+到 [Releases](https://github.com/safedogline/IetlsVocabCodex/releases/tag/v1.0.0) 下载：
 
-- `词灵图鉴.exe`（约 159 MB）：插画、图标、字体全部内嵌，双击即玩，不需要 Node.js，不需要 `cards/` 目录。
-- `cards-art.zip`（约 149 MB）：8003 张插画与卡包封面（webp）。网页版想本地跑满图时解压到 `cards/art/`。
+- [VocabCodex-v1.0.0.exe](https://github.com/safedogline/IetlsVocabCodex/releases/download/v1.0.0/VocabCodex-v1.0.0.exe)（159 MB）：插画、图标、音频全部内嵌，双击即玩，不需要 Node.js，不需要 `cards/` 目录。下载后可自行改名。
+- [cards-art.zip](https://github.com/safedogline/IetlsVocabCodex/releases/download/v1.0.0/cards-art.zip)（150 MB）：8003 张卡面插画与卡包封面（webp）。网页版想本地跑满图时解压到 `cards/art/`。
+
+> 为什么 exe 和整包插画不在仓库里：GitHub 单文件上限 100 MB，exe 有 159 MB、插画 150 MB，只能放 Releases；
+> 仓库里保留了全部源码、卡面渲染、工具链、25 张卡包封面与 README 截图。
 
 窗口特性：透明、无边框、可拖拽移动/缩放、置顶、记忆位置尺寸、8 个可自定义全局热键、窗口背景不透明度 5%–100%。
 
