@@ -1563,7 +1563,7 @@
     var rc = rcolor(rar);
     var W = Math.min(Math.max(240, window.innerWidth * 0.92), 520, (window.innerHeight - 64) * 57 / 87);
     st.innerHTML =
-      '<div class="i3-stage i3-rar-' + esc(rar) + '" style="--cw:' + Math.round(W) + 'px;' +
+      '<div class="i3-stage i3-rar-' + esc(rar) + '" style="--cw:' + Math.round(W) + 'px;--t:14px;' +
         '--sc1:' + pal[0] + ';--sc2:' + pal[1] + ';--sc3:' + pal[2] + ';--sc4:' + pal[3] + ';--rarglow:' + rc + '">' +
         '<div class="i3-scene" aria-hidden="true">' +
           '<div class="i3-scene-art">' + ART.back(topic) + '</div>' +
@@ -1579,8 +1579,8 @@
         '<div class="i3-card">' +
           '<div class="i3-face i3-front">' + senseCardHTML(c, senses[idx], idx, false, 'inspect') + '</div>' +
           '<div class="i3-face i3-back">' + ART.back(topic) + '</div>' +
-          '<i class="i3-edge i3-e-right"></i><i class="i3-edge i3-e-left"></i>' +
-          '<i class="i3-edge i3-e-top"></i><i class="i3-edge i3-e-bottom"></i>' +
+          (function () { var sl = '', i, z; for (i = 0; i < 10; i++) { z = -5 + i; sl += '<i class="i3-slice" style="transform:translateZ(' + z + 'px)"></i>'; } return sl; }()) +
+          
         '</div>' +
         '<i class="i3-shadow" aria-hidden="true"></i>' +
         '<div class="i3-hint">拖动旋转 · 双击复位</div>' +
