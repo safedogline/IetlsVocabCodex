@@ -330,6 +330,57 @@ window.CARD_ART = (function () {
   };
 
   var MOTIF_KEYS = Object.keys(MOTIF);
+
+  /* 主题纹章的本地包围盒中心与尺寸：用来把图案精确摆到圆心 */
+  var MOTIF_BOX = {
+    mountain: [0, -36, 108, 72],
+    water: [0, -35, 104, 66],
+    leaf: [0, -44, 66, 88],
+    flower: [0, -48.5, 67, 97],
+    animal: [0, -3.9, 80, 64],
+    space: [0, -61.1, 92, 65],
+    book: [0, -22, 92, 36],
+    tech: [0, -7, 92, 90],
+    monument: [0, -50, 100, 100],
+    letter: [-4, -48.5, 84, 105],
+    music: [0, -53, 100, 78],
+    vessel: [0, -43, 66, 86],
+    dress: [0, -50.1, 52, 96],
+    food: [2, -49.5, 88, 97],
+    plane: [-5, -15, 102, 98],
+    coin: [0, -27.5, 68, 61],
+    law: [0, -52, 116, 104],
+    sword: [0, -39, 128, 97],
+    person: [0, -47.5, 64, 95],
+    figure: [-6, -47, 80, 82],
+    heart: [0, -40.4, 88, 81],
+    clock: [0, -55, 72, 74],
+    weather: [-11.5, -46.5, 91, 77],
+    fire: [-3, -44, 44, 88],
+    map: [0, -51, 92, 94],
+    factory: [0, -47.5, 100, 95],
+    farm: [0, -51, 104, 90],
+    flag: [-9, -50, 70, 100],
+    brain: [2.8, -42, 70, 84],
+    ship: [-3, -42, 98, 100],
+    vehicle: [0, -22, 112, 56],
+    sport: [-10, -50, 80, 72],
+    building: [0, -42, 104, 84],
+    medicine: [0, -46, 63, 92]
+  };
+  function motifFit(name, maxW, maxH) {
+    var b = MOTIF_BOX[name] || [0, -45, 100, 90];
+    return Math.min(1.5, maxW / b[2], maxH / b[3]);
+  }
+  /* 以 (cx,cy) 为图案视觉中心绘制主题纹章，并按 maxW/maxH 自动缩放 */
+  function motifC(name, ink, paper, accent, cx, cy, maxW, maxH, cap) {
+    var b = MOTIF_BOX[name] || [0, -45, 100, 90];
+    var sc = Math.min(cap || 1.5, maxW / b[2], maxH / b[3]);
+    var tx = cx - b[0] * sc, ty = cy - b[1] * sc;
+    var fn = MOTIF[name] || MOTIF.mountain;
+    return '<g transform="translate(' + n(tx) + ' ' + n(ty) + ') scale(' + n(sc) + ')">' + fn(ink, paper, accent) + '</g>';
+  }
+
   function motifSvg(name, ink, paper, accent, scale, x, y) {
     var fn = MOTIF[name] || MOTIF.mountain;
     return '<g transform="translate(' + x + ' ' + y + ') scale(' + n(scale) + ')">' + fn(ink, paper, accent) + '</g>';
@@ -585,6 +636,7 @@ window.CARD_ART = (function () {
         '<stop offset="0" stop-color="' + acc + '" stop-opacity=".34"/><stop offset="1" stop-color="' + acc + '" stop-opacity="0"/>' +
       '</radialGradient>' +
           '<clipPath id="bc' + uid + '"><ellipse cx="' + cx + '" cy="' + cy + '" rx="104" ry="120"/></clipPath>' +
+      '<clipPath id="bs' + uid + '"><circle cx="' + cx + '" cy="' + cy + '" r="118"/></clipPath>' +
 '</defs>';
     /* 满版底色 + 双层花纹，铺满整张卡背，没有方块边框 */
     s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#bk' + uid + ')"/>';
@@ -606,13 +658,6 @@ window.CARD_ART = (function () {
     /* 中央徽章：同心圆 + 刻度环 + 主题纹章 */
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="138" fill="none" stroke="' + acc + '" stroke-width=".6" opacity=".22"/>';
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="130" fill="none" stroke="' + paper + '" stroke-width=".5" opacity=".18" stroke-dasharray="1 7"/>';
-    for (var i = 0; i < 72; i++) {
-      var ang = i * Math.PI / 36, big = i % 6 === 0;
-      var r1 = 130, r2 = big ? 121 : 126;
-      s += '<path d="M' + n(cx + Math.cos(ang) * r1) + ' ' + n(cy + Math.sin(ang) * r1) +
-        ' L' + n(cx + Math.cos(ang) * r2) + ' ' + n(cy + Math.sin(ang) * r2) +
-        '" stroke="' + (big ? acc : paper) + '" stroke-width="' + (big ? 1.1 : 0.7) + '" opacity="' + (big ? 0.5 : 0.22) + '"/>';
-    }
     s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="112" ry="128" fill="url(#be' + uid + ')" stroke="' + acc + '" stroke-width="1.5" opacity=".98"/>';
     s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="104" ry="120" fill="none" stroke="' + paper + '" stroke-width=".8" opacity=".32" stroke-dasharray="2 6"/>';
     s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="96" ry="112" fill="none" stroke="' + acc + '" stroke-width=".5" opacity=".3"/>';
@@ -620,7 +665,9 @@ window.CARD_ART = (function () {
     s += '<g clip-path="url(#bc' + uid + ')">';
     s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#bl' + uid + ')" opacity=".55"/>';
     s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#bd' + uid + ')" opacity=".55"/>';
-    s += motifSvg(motif, dark(ink, 0.42), paper, acc, 1.36, cx, cy + 4);
+    s += '<image href="art/seal-emblem.webp" x="' + (cx - 118) + '" y="' + (cy - 118) + '" width="236" height="236" clip-path="url(#bs' + uid + ')" preserveAspectRatio="xMidYMid slice" opacity=".82" style="mix-blend-mode:soft-light"/>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="118" fill="none" stroke="' + acc + '" stroke-width="1" opacity=".45"/>';
+    s += motifC(motif, dark(ink, 0.42), paper, acc, cx, cy, 196, 226, 1.45);
     s += '</g>';
     s += '<path d="M' + cx + ' ' + (cy - 146) + ' l6 8 -6 8 -6 -8 Z" fill="' + acc + '" opacity=".8"/>';
     s += '<path d="M' + cx + ' ' + (cy + 146) + ' l6 8 -6 8 -6 -8 Z" fill="' + acc + '" opacity=".8"/>';
@@ -665,36 +712,102 @@ window.CARD_ART = (function () {
     var num = topic ? pack.no : pack.tag;
     var count = pack.count;
 
-    var s = '<svg class="pack-svg" viewBox="0 0 240 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(title) + ' 卡包">';
-    s += '<defs><linearGradient id="pg' + uid + '" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="' + mix(paper, acc, 0.06) + '"/><stop offset="1" stop-color="' + mix(paper, mid, 0.18) + '"/></linearGradient>' +
-      '<pattern id="ph' + uid + '" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="' + ink + '" opacity=".07"/></pattern>' +
-      '</defs>';
-    s += '<rect x="0" y="0" width="240" height="340" rx="6" fill="url(#pg' + uid + ')"/>';
-    s += '<rect x="0" y="0" width="240" height="340" rx="6" fill="url(#ph' + uid + ')"/>';
-    /* 顶部墨带 */
-    s += '<path d="M0 6 a6 6 0 0 1 6 -6 H234 a6 6 0 0 1 6 6 V44 H0 Z" fill="' + ink + '"/>';
-    s += '<text x="18" y="28" font-family="Georgia,serif" font-size="13" fill="' + paper + '" letter-spacing="2.6" opacity=".95">PACK</text>';
-    s += '<text x="222" y="28" text-anchor="end" font-family="Georgia,serif" font-size="13" fill="' + acc + '" letter-spacing=".8">' + esc(num) + '</text>';
-    /* 中央勋章 */
-    s += '<circle cx="120" cy="146" r="80" fill="' + dark(ink, 0.05) + '"/>';
-    s += '<circle cx="120" cy="146" r="80" fill="none" stroke="' + acc + '" stroke-width="1.2" opacity=".8"/>';
-    s += '<circle cx="120" cy="146" r="72" fill="none" stroke="' + paper + '" stroke-width=".8" opacity=".35" stroke-dasharray="1 4"/>';
-    s += motifSvg(motif, ink, paper, acc, 1.28, 120, 206);
-    /* 两侧细线 */
-    s += '<path d="M14 56 V286 M226 56 V286" stroke="' + ink + '" stroke-width=".8" opacity=".25"/>';
-    /* 标题 */
-    s += '<text x="120" y="262" text-anchor="middle" font-family="Georgia,\'Songti SC\',serif" font-size="26" font-weight="600" fill="' + ink + '">' + esc(title) + '</text>';
-    s += '<text x="120" y="282" text-anchor="middle" font-family="Georgia,serif" font-size="12.5" letter-spacing="1.8" fill="' + ink + '" opacity=".72">' + esc(sub.toUpperCase()) + '</text>';
-    s += '<path d="M76 294 H164" stroke="' + acc + '" stroke-width="1" opacity=".8"/>';
-    s += '<text x="120" y="315" text-anchor="middle" font-family="Georgia,serif" font-size="12" letter-spacing="1.4" fill="' + ink + '" opacity=".72">' + count + ' CARDS</text>';
-    /* 角标 */
-    s += '<path d="M12 12 h14 M12 12 v14 M228 12 h-14 M228 12 v14" fill="none" stroke="' + paper + '" stroke-width="1.2" opacity=".7"/>';
-    if (pack.kind === 'star') {
-      s += sparkles(uid, rng(hash(pack.id) || 7), acc, 10);
+    var W = 260, H = 372;
+    var BX = 14, BW = W - 28;            /* 袋身 */
+    var BY = 34, BH = H - 74;            /* 34 → 332 */
+    var cx = W / 2, cy = 176;            /* 中央纹章圆心（所有元素都以此为准） */
+    var rOuter = 86, rRing = 78, rInner = 70;
+
+    var s2 = '<svg class="pack-svg" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(title) + ' 卡包">';
+    s2 += '<defs>' +
+      '<linearGradient id="pg' + uid + '" x1=".1" y1="0" x2=".9" y2="1">' +
+        '<stop offset="0" stop-color="' + mix(paper, acc, .10) + '"/>' +
+        '<stop offset=".46" stop-color="' + mix(paper, mid, .16) + '"/>' +
+        '<stop offset="1" stop-color="' + mix(paper, ink, .22) + '"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="ps' + uid + '" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="#fff" stop-opacity=".55"/>' +
+        '<stop offset=".34" stop-color="#fff" stop-opacity=".06"/>' +
+        '<stop offset=".52" stop-color="#fff" stop-opacity=".34"/>' +
+        '<stop offset=".72" stop-color="#fff" stop-opacity="0"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="pe' + uid + '" x1="0" y1="0" x2="1" y2="0">' +
+        '<stop offset="0" stop-color="' + dark(ink, .18) + '" stop-opacity=".55"/>' +
+        '<stop offset=".5" stop-color="' + dark(ink, .18) + '" stop-opacity="0"/>' +
+        '<stop offset="1" stop-color="' + dark(ink, .18) + '" stop-opacity=".55"/>' +
+      '</linearGradient>' +
+      '<radialGradient id="pm' + uid + '" cx=".38" cy=".3" r=".82">' +
+        '<stop offset="0" stop-color="' + light(mid, .30) + '"/>' +
+        '<stop offset=".62" stop-color="' + dark(ink, .10) + '"/>' +
+        '<stop offset="1" stop-color="' + dark(ink, .40) + '"/>' +
+      '</radialGradient>' +
+      '<pattern id="pz' + uid + '" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+        '<path d="M0 0 H8" stroke="' + paper + '" stroke-width=".5" opacity=".10"/>' +
+      '</pattern>' +
+      '<clipPath id="pb' + uid + '"><rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" rx="9"/></clipPath>' +
+      '<clipPath id="bi' + uid + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + rInner + '"/></clipPath>' +
+    '</defs>';
+
+    /* 袋身 */
+    s2 += '<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" rx="9" fill="url(#pg' + uid + ')"/>';
+    s2 += '<g clip-path="url(#pb' + uid + ')">';
+    s2 += '<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" fill="url(#pz' + uid + ')"/>';
+    s2 += '<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" fill="url(#ps' + uid + ')" opacity=".5"/>';
+    s2 += '<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" fill="url(#pe' + uid + ')"/>';
+    s2 += '<image href="art/pack-foil.webp" x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" preserveAspectRatio="xMidYMid slice" opacity=".26" style="mix-blend-mode:overlay"/>';
+    /* 中央径向光，把纹章托出来 */
+    s2 += '<circle cx="' + cx + '" cy="' + cy + '" r="118" fill="url(#pm' + uid + ')" opacity=".9"/>';
+    s2 += '</g>';
+
+    /* 上下封边：锯齿口 + 压痕，像干脆面/卡包 */
+    function crimp(y, flip) {
+        var d = '', segs = 22, step = BW / segs, i;
+        for (i = 0; i <= segs; i++) {
+            var x = BX + step * i;
+            var y2 = y + (i % 2 ? (flip ? -4 : 4) : 0);
+            d += (i ? 'L' : 'M') + n(x) + ' ' + n(y2) + ' ';
+        }
+        return d;
     }
-    s += '</svg>';
-    return s;
+    s2 += '<path d="' + crimp(BY - 16, false) + 'L' + (BX + BW) + ' ' + (BY + 2) + 'L' + BX + ' ' + (BY + 2) + 'Z" fill="' + dark(ink, .30) + '"/>';
+    s2 += '<path d="' + crimp(BY + BH + 16, true) + 'L' + (BX + BW) + ' ' + (BY + BH - 2) + 'L' + BX + ' ' + (BY + BH - 2) + 'Z" fill="' + dark(ink, .30) + '"/>';
+    s2 += '<rect x="' + BX + '" y="' + (BY - 14) + '" width="' + BW + '" height="13" fill="' + dark(ink, .22) + '" opacity=".55"/>';
+    s2 += '<rect x="' + BX + '" y="' + (BY + BH + 1) + '" width="' + BW + '" height="13" fill="' + dark(ink, .22) + '" opacity=".55"/>';
+
+    /* 撕口：两侧半圆缺口 + 虚线 */
+    s2 += '<path d="M' + BX + ' ' + (BY + 40) + ' a7 7 0 0 0 0 14" fill="' + dark(ink, .2) + '" opacity=".85"/>';
+    s2 += '<path d="M' + (BX + BW) + ' ' + (BY + 40) + ' a7 7 0 0 1 0 14" fill="' + dark(ink, .2) + '" opacity=".85"/>';
+    s2 += '<path d="M' + (BX + 12) + ' ' + (BY + 47) + ' H' + (BX + BW - 12) + '" stroke="' + paper + '" stroke-width=".9" stroke-dasharray="3 5" opacity=".45"/>';
+
+    /* 顶部铭牌 */
+    s2 += '<text x="' + (BX + 16) + '" y="' + (BY + 30) + '" font-family="Georgia,serif" font-size="11.5" letter-spacing="3" fill="' + paper + '" opacity=".9">VOCAB PACK</text>';
+    s2 += '<text x="' + (BX + BW - 16) + '" y="' + (BY + 30) + '" text-anchor="end" font-family="Georgia,serif" font-size="11.5" letter-spacing="1.6" fill="' + acc + '">' + esc(num) + '</text>';
+
+    /* 中央圆形纹章（图案严格居中于 cx,cy） */
+    s2 += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rOuter + '" fill="' + dark(ink, .28) + '" opacity=".92"/>';
+    s2 += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rOuter + '" fill="none" stroke="' + acc + '" stroke-width="1.6" opacity=".9"/>';
+    s2 += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rRing + '" fill="none" stroke="' + paper + '" stroke-width=".7" opacity=".38" stroke-dasharray="1 5"/>';
+    s2 += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rInner + '" fill="' + dark(ink, .12) + '"/>';
+    s2 += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rInner + '" fill="none" stroke="' + paper + '" stroke-width=".6" opacity=".3"/>';
+    var sealSide = Math.round(rInner * 2 / 0.916);
+    s2 += '<image href="art/seal-emblem.webp" x="' + (cx - sealSide / 2) + '" y="' + (cy - sealSide / 2) + '" width="' + sealSide + '" height="' + sealSide + '" clip-path="url(#bi' + uid + ')" preserveAspectRatio="xMidYMid slice" opacity=".88" style="mix-blend-mode:soft-light"/>';
+    s2 += motifC(motif, dark(ink, .35), paper, acc, cx, cy, rInner * 2 - 22, rInner * 2 - 22, 1.25);
+
+    /* 名字牌 */
+    var fs2 = esc(title).length > 4 ? 23 : 27;
+    s2 += '<rect x="' + (BX + 18) + '" y="' + (BY + BH - 96) + '" width="' + (BW - 36) + '" height="66" rx="4" fill="' + dark(ink, .34) + '" opacity=".72"/>';
+    s2 += '<text x="' + cx + '" y="' + (BY + BH - 62) + '" text-anchor="middle" font-family="Georgia,\'Songti SC\',serif" font-size="' + fs2 + '" font-weight="600" fill="' + paper + '">' + esc(title) + '</text>';
+    s2 += '<text x="' + cx + '" y="' + (BY + BH - 43) + '" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" letter-spacing="1.6" fill="' + paper + '" opacity=".72">' + esc(String(sub).toUpperCase()) + '</text>';
+    s2 += '<path d="M' + (cx - 40) + ' ' + (BY + BH - 31) + ' H' + (cx + 40) + '" stroke="' + acc + '" stroke-width=".9" opacity=".7"/>';
+    s2 += '<text x="' + cx + '" y="' + (BY + BH - 14) + '" text-anchor="middle" font-family="Georgia,serif" font-size="11" letter-spacing="2" fill="' + acc + '" opacity=".95">' + count + ' CARDS</text>';
+
+    /* 四角小装饰 */
+    s2 += '<path d="M' + (BX + 10) + ' ' + (BY + BH - 24) + ' h12 M' + (BX + 10) + ' ' + (BY + BH - 24) + ' v-12" fill="none" stroke="' + paper + '" stroke-width="1" opacity=".38"/>';
+    s2 += '<path d="M' + (BX + BW - 10) + ' ' + (BY + BH - 24) + ' h-12 M' + (BX + BW - 10) + ' ' + (BY + BH - 24) + ' v-12" fill="none" stroke="' + paper + '" stroke-width="1" opacity=".38"/>';
+
+    if (pack.kind === 'star') s2 += sparkles(uid, rng(hash(uid) || 7), acc, 14);
+    s2 += '</svg>';
+    return s2;
   }
 
   return {
@@ -702,6 +815,8 @@ window.CARD_ART = (function () {
     back: cardBack,
     pack: packArt,
     motifs: MOTIF_KEYS,
+    motif: motifC,
+    fit: motifFit,
     color: RCOLOR
   };
 })();
