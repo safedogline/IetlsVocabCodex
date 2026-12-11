@@ -37,7 +37,7 @@
     for (var k in odds) { acc += odds[k]; if (r < acc) return k; }
     return 'N';
   }
-  /* ---- 重复卡衰减：每抽到一次重复，权重 −25%，到 0 不再出；整包归零则重置 ---- */
+  /* ---- 重复卡衰减：每抽到一次重复，权重 −34%，到 0 不再出；整包归零则重置 ---- */
   function cardWeight(id) {
     var v = state.w && state.w[id];
     if (typeof v === 'number' && isFinite(v)) return Math.max(0, Math.min(1, v));
@@ -45,7 +45,7 @@
   }
   function decayWeight(card) {
     if (!state.w || typeof state.w !== 'object') state.w = {};
-    state.w[card.i] = Math.max(0, Math.round((cardWeight(card.i) - 0.25) * 100) / 100);
+    state.w[card.i] = Math.max(0, Math.round((cardWeight(card.i) - 0.34) * 100) / 100);
     return state.w[card.i];
   }
   function packWeightsAllZero(pool) {
@@ -68,27 +68,28 @@
     }
     return list[list.length - 1];
   }
-  function pickCard(pack, rarity) {
+  function pickCard(pack, rarity, exclude) {
     var pool = poolFor(pack);
     /* 整包都衰减到 0：刷新回 100% */
     if (packWeightsAllZero(pool)) resetPackWeights(pool);
-    var list = pool.filter(function (c) { return c.r === rarity && cardWeight(c.i) > 0; });
-    if (!list.length) {
-      var order = ['SSR', 'SR', 'R', 'N', 'UR'];
-      for (var i = 0; i < order.length; i++) {
-        list = pool.filter(function (c) { return c.r === order[i] && cardWeight(c.i) > 0; });
-        if (list.length) break;
-      }
+    function ok(c) { return cardWeight(c.i) > 0 && !(exclude && (exclude[c.i] || exclude['w:' + c.w])); }
+    function byRar(r, test) { return pool.filter(function (c) { return c.r === r && test(c); }); }
+    function anyRar(test) {
+      var order = ['SSR', 'SR', 'R', 'N', 'UR'], l = [];
+      for (var i = 0; i < order.length && !l.length; i++) l = byRar(order[i], test);
+      return l;
     }
+    var list = byRar(rarity, ok);
+    if (!list.length) list = anyRar(ok);
     if (!list.length) {
-      /* 该档位全被抽到 0，但不代表整包抽干：退到整包里还有权重的任意档 */
-      list = pool.filter(function (c) { return cardWeight(c.i) > 0; });
-    }
-    if (!list.length) {
-      /* 真的整包都抽到 0 了：重置回 100% */
+      /* 权重都衰减到 0 了：先刷新权重，再按「回避」规则重挑，
+         不能直接丢掉回避，否则会把最后几张有权的卡反复刷出来 */
       resetPackWeights(pool);
-      list = pool;
+      list = byRar(rarity, ok);
+      if (!list.length) list = anyRar(ok);
     }
+    if (!list.length) list = byRar(rarity, function () { return true; });
+    if (!list.length) list = pool;
     return pickWeighted(list) || list[Math.floor(Math.random() * list.length)];
   }
 
@@ -134,7 +135,7 @@
     return {
       v: 1, level: 1, xp: 0, ink: 300, ticket: 2, starTicket: 0,
       pity: 0, ssrPity: 0, pulls: 0, packs: 0, tenDone: 0,
-      own: {}, ach: {}, w: {}, chal: { active: null, pass: {}, ans: 0, all: 0, best: 0, perfect: {} }, born: Date.now()
+      own: {}, ach: {}, w: {}, recent: [], chal: { active: null, pass: {}, ans: 0, all: 0, best: 0, perfect: {} }, born: Date.now()
     };
   }
   var state;
@@ -191,6 +192,12 @@
       var v = Number(w[id]);
       if (isFinite(v) && v >= 0 && v <= 1) out.w[id] = Math.round(v * 100) / 100;
     });
+    var recent = st.recent;
+    if (Array.isArray(recent)) {
+      recent.slice(0, 8).forEach(function (id) {
+        if (byId[id] && out.recent.indexOf(id) < 0) out.recent.push(id);
+      });
+    }
     var ach = st.ach || {};
     var known = {};
     ACH.forEach(function (a) { known[a.id] = 1; });
@@ -363,7 +370,7 @@
     } else {
       rarity = pickRarity(pack);
     }
-    var card = pickCard(pack, rarity);
+    var card = pickCard(pack, rarity, opts && opts.exclude);
     if (!card) return null;
     rarity = card.r;
     if (pack.kind !== 'star') {
@@ -385,16 +392,26 @@
     return { card: card, isNew: fresh_, refund: refund };
   }
 
+
   function doPull(pack, n, opts) {
     var endless = !!(opts && opts.endless);
     var results = [], totalRefund = 0, newCount = 0;
+    /* 本包互斥 + 最近 8 张回避，避免同一包连出两张、或上一包刚出过又立刻再来 */
+    var seen = {};
+    (state.recent || []).forEach(function (id) { seen[id] = 1; if (byId[id]) seen['w:' + byId[id].w] = 1; });
     for (var i = 0; i < n; i++) {
-      var r = pullOne(pack, opts);
+      var r = pullOne(pack, { endless: endless, exclude: seen });
       if (!r) break;
       results.push(r);
+      seen[r.card.i] = 1; seen['w:' + r.card.w] = 1;
       totalRefund += r.refund;
       if (r.isNew) newCount++;
     }
+    results.forEach(function (x) {
+      state.recent = (state.recent || []).filter(function (id) { return id !== x.card.i; });
+      state.recent.unshift(x.card.i);
+    });
+    state.recent = (state.recent || []).slice(0, 8);
     if (!endless) { state.packs++; checkAchievements(); }
     save();
     refreshHud();
