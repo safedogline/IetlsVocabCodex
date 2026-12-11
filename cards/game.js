@@ -658,7 +658,7 @@
   function buildPackScene(pack, topic) {
     var Z = [];
     for (var i = 0; i <= 12; i += 1) {
-      Z.push([i / 12 * 100, 23.4 + (i % 2 ? 2.3 : -2.1) + (i % 3 ? 0.6 : -0.4)]);
+      Z.push([i / 12 * 100, 58.8 + (i % 2 ? 2.3 : -2.1) + (i % 3 ? 0.6 : -0.4)]);
     }
     function pts(arr) {
       return arr.map(function (q) { return q[0].toFixed(2) + '% ' + q[1].toFixed(2) + '%'; }).join(', ');
@@ -669,7 +669,7 @@
     var fibers = '';
     for (var f = 0; f < 9; f += 1) {
       var fx = 6 + f * 11 + (f % 2 ? 3 : 0);
-      fibers += '<i class="pk-fiber" style="left:' + fx + '%;top:' + (21.2 + (f % 3) * 2.2).toFixed(1) + '%;height:' + (6 + (f % 4) * 4) + 'px;rotate:' + (f % 2 ? 14 : -18) + 'deg"></i>';
+      fibers += '<i class="pk-fiber" style="left:' + fx + '%;top:' + (56.6 + (f % 3) * 2.2).toFixed(1) + '%;height:' + (6 + (f % 4) * 4) + 'px;rotate:' + (f % 2 ? 14 : -18) + 'deg"></i>';
     }
     return '<div class="pk-scene">' +
       '<div class="pk-glow"></div>' +
@@ -679,7 +679,7 @@
         fibers +
         (pack.kind === 'topic' ? '<span class="pk-arrow" aria-hidden="true">→</span>' : '') +
       '</div>' +
-      '<p class="pack-hint">' + (pack.kind === 'topic' ? '按住卡包向右轻拖 · 撕开封口' : '轻点开包') + '</p>' +
+      '<p class="pack-hint">按住卡包向右轻拖 · 撕开封口</p>' +
     '</div>';
   }
 
@@ -721,8 +721,8 @@
       if (!top) return;
       var W = wrap.offsetWidth || 190, H = wrap.offsetHeight || 269;
       /* 左→右撕开封口：上半片向右上掀起，带一点倾斜与剪切，幅度随拖动线性增大 */
-      top.style.transform = 'translate(' + (p * W * 0.58).toFixed(1) + 'px,' + (-p * H * 0.17).toFixed(1) + 'px)' +
-        ' rotate(' + (p * 8.5).toFixed(2) + 'deg) skewX(' + (-p * 3).toFixed(2) + 'deg)';
+      top.style.transform = 'translate(' + (p * W * 0.66).toFixed(1) + 'px,' + (-p * H * 0.1).toFixed(1) + 'px)' +
+        ' rotate(' + (p * 9.5).toFixed(2) + 'deg) skewX(' + (-p * 3.6).toFixed(2) + 'deg)';
       if (glow) { glow.style.opacity = (p * 0.95).toFixed(2); glow.style.transform = 'scale(' + (1 + p * 0.5).toFixed(2) + ')'; }
       wrap.classList.toggle('peeling', p > 0.02);
       wrap.style.setProperty('--pkT', p.toFixed(3));

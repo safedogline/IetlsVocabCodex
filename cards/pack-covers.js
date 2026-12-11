@@ -1,0 +1,28 @@
+/* 卡包封面（tools/_packart.js 生成） */
+window.PACK_COVERS = {
+  "endless": "art/pack-endless.webp",
+  "featured": "art/pack-featured.webp",
+  "star": "art/pack-star.webp",
+  "t0": "art/pack-t0.webp",
+  "t1": "art/pack-t1.webp",
+  "t10": "art/pack-t10.webp",
+  "t11": "art/pack-t11.webp",
+  "t12": "art/pack-t12.webp",
+  "t13": "art/pack-t13.webp",
+  "t14": "art/pack-t14.webp",
+  "t15": "art/pack-t15.webp",
+  "t16": "art/pack-t16.webp",
+  "t17": "art/pack-t17.webp",
+  "t18": "art/pack-t18.webp",
+  "t19": "art/pack-t19.webp",
+  "t2": "art/pack-t2.webp",
+  "t20": "art/pack-t20.webp",
+  "t21": "art/pack-t21.webp",
+  "t3": "art/pack-t3.webp",
+  "t4": "art/pack-t4.webp",
+  "t5": "art/pack-t5.webp",
+  "t6": "art/pack-t6.webp",
+  "t7": "art/pack-t7.webp",
+  "t8": "art/pack-t8.webp",
+  "t9": "art/pack-t9.webp"
+};

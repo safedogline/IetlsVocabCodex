@@ -701,7 +701,7 @@ window.CARD_ART = (function () {
   }
 
   /* ---------- 卡包 ---------- */
-  function packArt(pack, topic) {
+  function packArt(pack, topic, hero) {
     var isSpecial = !topic;
     var pal = topic ? topic.pal : (pack.kind === 'star' ? ['#141b33', '#2f3f72', '#e6c264', '#f2ead7'] : ['#2a1b14', '#7a3b22', '#e0b04a', '#f5ecd8']);
     var ink = pal[0], acc = pal[2], paper = pal[3], mid = pal[1];
@@ -711,99 +711,115 @@ window.CARD_ART = (function () {
     var sub = topic ? topic.e : pack.en;
     var num = topic ? pack.no : pack.tag;
     var count = pack.count;
+    hero = hero || (window.PACK_COVERS && window.PACK_COVERS[pack.id]) || '';
 
     var W = 260, H = 372;
-    var BX = 14, BW = W - 28;            /* 袋身 */
-    var BY = 34, BH = H - 74;            /* 34 → 332 */
-    var cx = W / 2, cy = 176;            /* 中央纹章圆心（所有元素都以此为准） */
-    var rOuter = 86, rRing = 78, rInner = 70;
+    var BX = 14, BW = W - 28, BY = 34, BH = H - 74;
+    var cx = W / 2;
+    var AY = BY + 4, AH = 192;              /* 封面主图 38 → 230，整幅出血 */
+    var TY = AY + AH;                        /* 资料带 230 → 332 */
+    var bandH = BY + BH - TY;
 
     var s2 = '<svg class="pack-svg" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(title) + ' 卡包">';
     s2 += '<defs>' +
-      '<linearGradient id="pg' + uid + '" x1=".1" y1="0" x2=".9" y2="1">' +
-        '<stop offset="0" stop-color="' + mix(paper, acc, .10) + '"/>' +
-        '<stop offset=".46" stop-color="' + mix(paper, mid, .16) + '"/>' +
-        '<stop offset="1" stop-color="' + mix(paper, ink, .22) + '"/>' +
+      '<linearGradient id="pg' + uid + '" x1=".05" y1="0" x2=".95" y2="1">' +
+        '<stop offset="0" stop-color="' + mix(ink, mid, .55) + '"/>' +
+        '<stop offset=".55" stop-color="' + dark(ink, .06) + '"/>' +
+        '<stop offset="1" stop-color="' + dark(ink, .34) + '"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="pb' + uid + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="' + dark(ink, .26) + '"/>' +
+        '<stop offset="1" stop-color="' + dark(ink, .55) + '"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="pv' + uid + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="' + dark(ink, .2) + '" stop-opacity="0"/>' +
+        '<stop offset=".68" stop-color="' + dark(ink, .2) + '" stop-opacity=".28"/>' +
+        '<stop offset="1" stop-color="' + dark(ink, .3) + '" stop-opacity=".92"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="pt' + uid + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="' + dark(ink, .3) + '" stop-opacity=".88"/>' +
+        '<stop offset="1" stop-color="' + dark(ink, .3) + '" stop-opacity="0"/>' +
       '</linearGradient>' +
       '<linearGradient id="ps' + uid + '" x1="0" y1="0" x2="1" y2="1">' +
-        '<stop offset="0" stop-color="#fff" stop-opacity=".55"/>' +
-        '<stop offset=".34" stop-color="#fff" stop-opacity=".06"/>' +
-        '<stop offset=".52" stop-color="#fff" stop-opacity=".34"/>' +
-        '<stop offset=".72" stop-color="#fff" stop-opacity="0"/>' +
+        '<stop offset="0" stop-color="#fff" stop-opacity=".48"/>' +
+        '<stop offset=".3" stop-color="#fff" stop-opacity=".04"/>' +
+        '<stop offset=".48" stop-color="#fff" stop-opacity=".28"/>' +
+        '<stop offset=".7" stop-color="#fff" stop-opacity="0"/>' +
       '</linearGradient>' +
       '<linearGradient id="pe' + uid + '" x1="0" y1="0" x2="1" y2="0">' +
-        '<stop offset="0" stop-color="' + dark(ink, .18) + '" stop-opacity=".55"/>' +
-        '<stop offset=".5" stop-color="' + dark(ink, .18) + '" stop-opacity="0"/>' +
-        '<stop offset="1" stop-color="' + dark(ink, .18) + '" stop-opacity=".55"/>' +
+        '<stop offset="0" stop-color="' + dark(ink, .2) + '" stop-opacity=".62"/>' +
+        '<stop offset=".45" stop-color="' + dark(ink, .2) + '" stop-opacity="0"/>' +
+        '<stop offset="1" stop-color="' + dark(ink, .2) + '" stop-opacity=".62"/>' +
       '</linearGradient>' +
-      '<radialGradient id="pm' + uid + '" cx=".38" cy=".3" r=".82">' +
-        '<stop offset="0" stop-color="' + light(mid, .30) + '"/>' +
-        '<stop offset=".62" stop-color="' + dark(ink, .10) + '"/>' +
-        '<stop offset="1" stop-color="' + dark(ink, .40) + '"/>' +
-      '</radialGradient>' +
-      '<pattern id="pz' + uid + '" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
-        '<path d="M0 0 H8" stroke="' + paper + '" stroke-width=".5" opacity=".10"/>' +
-      '</pattern>' +
-      '<clipPath id="pb' + uid + '"><rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" rx="9"/></clipPath>' +
-      '<clipPath id="bi' + uid + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + rInner + '"/></clipPath>' +
+      '<clipPath id="pbk' + uid + '"><rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" rx="9"/></clipPath>' +
     '</defs>';
 
-    /* 袋身 */
+    /* 袋身底色 */
     s2 += '<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" rx="9" fill="url(#pg' + uid + ')"/>';
-    s2 += '<g clip-path="url(#pb' + uid + ')">';
-    s2 += '<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" fill="url(#pz' + uid + ')"/>';
-    s2 += '<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" fill="url(#ps' + uid + ')" opacity=".5"/>';
+
+    s2 += '<g clip-path="url(#pbk' + uid + ')">';
+
+    /* 封面主图：整幅出血，包身不再用圆圈徽章 */
+    if (hero) {
+      s2 += '<image href="' + esc(hero) + '" x="' + BX + '" y="' + AY + '" width="' + BW + '" height="' + AH + '" preserveAspectRatio="xMidYMid slice"/>';
+    } else {
+      s2 += '<rect x="' + BX + '" y="' + AY + '" width="' + BW + '" height="' + AH + '" fill="' + mix(ink, mid, .5) + '"/>';
+      s2 += motifC(motif, dark(ink, .1), mix(paper, acc, .08), acc, cx, AY + AH / 2, BW - 30, AH - 30, 1.9);
+    }
+    /* 主图压暗：底部过渡到资料带，顶部压出品牌区 */
+    s2 += '<rect x="' + BX + '" y="' + AY + '" width="' + BW + '" height="' + AH + '" fill="url(#pv' + uid + ')"/>';
+    s2 += '<rect x="' + BX + '" y="' + AY + '" width="' + BW + '" height="64" fill="url(#pt' + uid + ')"/>';
+    /* 主图内细金框 */
+    s2 += '<rect x="' + (BX + 5) + '" y="' + (AY + 5) + '" width="' + (BW - 10) + '" height="' + (AH - 10) + '" fill="none" stroke="' + acc + '" stroke-width=".8" opacity=".5"/>';
+
+    /* 顶部品牌（压在图上，深色压边保证可读） */
+    s2 += '<text x="' + (BX + 14) + '" y="' + (AY + 23) + '" font-family="Georgia,\'Songti SC\',serif" font-size="11" letter-spacing="2.4" fill="' + paper + '">词灵图鉴</text>';
+    s2 += '<text x="' + (BX + 14) + '" y="' + (AY + 35) + '" font-family="Georgia,serif" font-size="6.4" letter-spacing="2.6" fill="' + paper + '" opacity=".62">VOCAB CODEX</text>';
+    s2 += '<rect x="' + (BX + BW - 54) + '" y="' + (AY + 12) + '" width="40" height="17" rx="8.5" fill="' + dark(ink, .35) + '" opacity=".55"/>';
+    s2 += '<rect x="' + (BX + BW - 54) + '" y="' + (AY + 12) + '" width="40" height="17" rx="8.5" fill="none" stroke="' + acc + '" stroke-width=".8" opacity=".85"/>';
+    s2 += '<text x="' + (BX + BW - 34) + '" y="' + (AY + 23.4) + '" text-anchor="middle" font-family="Georgia,serif" font-size="8.6" letter-spacing="1.1" fill="' + acc + '">' + esc(num) + '</text>';
+
+    /* 底部资料带：包名 + 英文副题 + 分隔线 + 角标 */
+    s2 += '<rect x="' + BX + '" y="' + TY + '" width="' + BW + '" height="' + bandH + '" fill="url(#pb' + uid + ')"/>';
+    s2 += '<rect x="' + BX + '" y="' + (TY - 1.2) + '" width="' + BW + '" height="1.6" fill="' + acc + '" opacity=".6"/>';
+    var fs2 = esc(title).length > 4 ? 24 : 29;
+    s2 += '<text x="' + cx + '" y="' + (TY + 42) + '" text-anchor="middle" font-family="Georgia,\'Songti SC\',serif" font-size="' + fs2 + '" font-weight="600" letter-spacing="1.2" fill="' + paper + '">' + esc(title) + '</text>';
+    s2 += '<text x="' + cx + '" y="' + (TY + 60) + '" text-anchor="middle" font-family="Georgia,serif" font-size="8.6" letter-spacing="2.2" fill="' + paper + '" opacity=".6">' + esc(String(sub).toUpperCase()) + '</text>';
+    s2 += '<path d="M' + (cx - 26) + ' ' + (TY + 72) + ' H' + (cx + 26) + '" stroke="' + acc + '" stroke-width=".9" opacity=".65"/>';
+    s2 += '<text x="' + (BX + 14) + '" y="' + (BY + BH - 12) + '" font-family="Georgia,serif" font-size="9.6" letter-spacing="1.8" fill="' + acc + '" opacity=".95">' + count + ' CARDS</text>';
+    s2 += '<text x="' + (BX + BW - 14) + '" y="' + (BY + BH - 12) + '" text-anchor="end" font-family="Georgia,serif" font-size="9.6" letter-spacing="2" fill="' + paper + '" opacity=".66">IELTS</text>';
+
+    /* 光泽：斜向扫光 + 锡箔 + 左右压边 */
+    s2 += '<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" fill="url(#ps' + uid + ')" opacity=".42"/>';
+    s2 += '<image href="art/pack-foil.webp" x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" preserveAspectRatio="xMidYMid slice" opacity=".22" style="mix-blend-mode:overlay"/>';
     s2 += '<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" fill="url(#pe' + uid + ')"/>';
-    s2 += '<image href="art/pack-foil.webp" x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" preserveAspectRatio="xMidYMid slice" opacity=".26" style="mix-blend-mode:overlay"/>';
-    /* 中央径向光，把纹章托出来 */
-    s2 += '<circle cx="' + cx + '" cy="' + cy + '" r="118" fill="url(#pm' + uid + ')" opacity=".9"/>';
+
+    /* 撕口虚线：压在封面与资料带交界处 */
+    s2 += '<path d="M' + (BX + 2) + ' ' + (TY - 10) + ' H' + (BX + BW - 2) + '" stroke="' + paper + '" stroke-width="1" stroke-dasharray="3 5" opacity=".5"/>';
+
     s2 += '</g>';
 
-    /* 上下封边：锯齿口 + 压痕，像干脆面/卡包 */
+    /* 上下封边：锯齿口 + 压痕（在袋身外，不裁） */
     function crimp(y, flip) {
-        var d = '', segs = 22, step = BW / segs, i;
-        for (i = 0; i <= segs; i++) {
-            var x = BX + step * i;
-            var y2 = y + (i % 2 ? (flip ? -4 : 4) : 0);
-            d += (i ? 'L' : 'M') + n(x) + ' ' + n(y2) + ' ';
-        }
-        return d;
+      var d = '', segs = 22, step = BW / segs, i;
+      for (i = 0; i <= segs; i++) {
+        var x = BX + step * i;
+        var y2 = y + (i % 2 ? (flip ? -4 : 4) : 0);
+        d += (i ? 'L' : 'M') + n(x) + ' ' + n(y2) + ' ';
+      }
+      return d;
     }
-    s2 += '<path d="' + crimp(BY - 16, false) + 'L' + (BX + BW) + ' ' + (BY + 2) + 'L' + BX + ' ' + (BY + 2) + 'Z" fill="' + dark(ink, .30) + '"/>';
-    s2 += '<path d="' + crimp(BY + BH + 16, true) + 'L' + (BX + BW) + ' ' + (BY + BH - 2) + 'L' + BX + ' ' + (BY + BH - 2) + 'Z" fill="' + dark(ink, .30) + '"/>';
+    s2 += '<path d="' + crimp(BY - 16, false) + 'L' + (BX + BW) + ' ' + (BY + 2) + 'L' + BX + ' ' + (BY + 2) + 'Z" fill="' + dark(ink, .3) + '"/>';
+    s2 += '<path d="' + crimp(BY + BH + 16, true) + 'L' + (BX + BW) + ' ' + (BY + BH - 2) + 'L' + BX + ' ' + (BY + BH - 2) + 'Z" fill="' + dark(ink, .3) + '"/>';
     s2 += '<rect x="' + BX + '" y="' + (BY - 14) + '" width="' + BW + '" height="13" fill="' + dark(ink, .22) + '" opacity=".55"/>';
     s2 += '<rect x="' + BX + '" y="' + (BY + BH + 1) + '" width="' + BW + '" height="13" fill="' + dark(ink, .22) + '" opacity=".55"/>';
 
-    /* 撕口：两侧半圆缺口 + 虚线 */
-    s2 += '<path d="M' + BX + ' ' + (BY + 40) + ' a7 7 0 0 0 0 14" fill="' + dark(ink, .2) + '" opacity=".85"/>';
-    s2 += '<path d="M' + (BX + BW) + ' ' + (BY + 40) + ' a7 7 0 0 1 0 14" fill="' + dark(ink, .2) + '" opacity=".85"/>';
-    s2 += '<path d="M' + (BX + 12) + ' ' + (BY + 47) + ' H' + (BX + BW - 12) + '" stroke="' + paper + '" stroke-width=".9" stroke-dasharray="3 5" opacity=".45"/>';
+    /* 两侧撕口缺口 */
+    s2 += '<path d="M' + BX + ' ' + (TY - 17) + ' a7 7 0 0 0 0 14" fill="' + dark(ink, .2) + '" opacity=".85"/>';
+    s2 += '<path d="M' + (BX + BW) + ' ' + (TY - 17) + ' a7 7 0 0 1 0 14" fill="' + dark(ink, .2) + '" opacity=".85"/>';
 
-    /* 顶部铭牌 */
-    s2 += '<text x="' + (BX + 16) + '" y="' + (BY + 30) + '" font-family="Georgia,serif" font-size="11.5" letter-spacing="3" fill="' + paper + '" opacity=".9">VOCAB PACK</text>';
-    s2 += '<text x="' + (BX + BW - 16) + '" y="' + (BY + 30) + '" text-anchor="end" font-family="Georgia,serif" font-size="11.5" letter-spacing="1.6" fill="' + acc + '">' + esc(num) + '</text>';
-
-    /* 中央圆形纹章（图案严格居中于 cx,cy） */
-    s2 += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rOuter + '" fill="' + dark(ink, .28) + '" opacity=".92"/>';
-    s2 += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rOuter + '" fill="none" stroke="' + acc + '" stroke-width="1.6" opacity=".9"/>';
-    s2 += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rRing + '" fill="none" stroke="' + paper + '" stroke-width=".7" opacity=".38" stroke-dasharray="1 5"/>';
-    s2 += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rInner + '" fill="' + dark(ink, .12) + '"/>';
-    s2 += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rInner + '" fill="none" stroke="' + paper + '" stroke-width=".6" opacity=".3"/>';
-    var sealSide = Math.round(rInner * 2 / 0.916);
-    s2 += '<image href="art/seal-emblem.webp" x="' + (cx - sealSide / 2) + '" y="' + (cy - sealSide / 2) + '" width="' + sealSide + '" height="' + sealSide + '" clip-path="url(#bi' + uid + ')" preserveAspectRatio="xMidYMid slice" opacity=".88" style="mix-blend-mode:soft-light"/>';
-    s2 += motifC(motif, dark(ink, .35), paper, acc, cx, cy, rInner * 2 - 22, rInner * 2 - 22, 1.25);
-
-    /* 名字牌 */
-    var fs2 = esc(title).length > 4 ? 23 : 27;
-    s2 += '<rect x="' + (BX + 18) + '" y="' + (BY + BH - 96) + '" width="' + (BW - 36) + '" height="66" rx="4" fill="' + dark(ink, .34) + '" opacity=".72"/>';
-    s2 += '<text x="' + cx + '" y="' + (BY + BH - 62) + '" text-anchor="middle" font-family="Georgia,\'Songti SC\',serif" font-size="' + fs2 + '" font-weight="600" fill="' + paper + '">' + esc(title) + '</text>';
-    s2 += '<text x="' + cx + '" y="' + (BY + BH - 43) + '" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" letter-spacing="1.6" fill="' + paper + '" opacity=".72">' + esc(String(sub).toUpperCase()) + '</text>';
-    s2 += '<path d="M' + (cx - 40) + ' ' + (BY + BH - 31) + ' H' + (cx + 40) + '" stroke="' + acc + '" stroke-width=".9" opacity=".7"/>';
-    s2 += '<text x="' + cx + '" y="' + (BY + BH - 14) + '" text-anchor="middle" font-family="Georgia,serif" font-size="11" letter-spacing="2" fill="' + acc + '" opacity=".95">' + count + ' CARDS</text>';
-
-    /* 四角小装饰 */
-    s2 += '<path d="M' + (BX + 10) + ' ' + (BY + BH - 24) + ' h12 M' + (BX + 10) + ' ' + (BY + BH - 24) + ' v-12" fill="none" stroke="' + paper + '" stroke-width="1" opacity=".38"/>';
-    s2 += '<path d="M' + (BX + BW - 10) + ' ' + (BY + BH - 24) + ' h-12 M' + (BX + BW - 10) + ' ' + (BY + BH - 24) + ' v-12" fill="none" stroke="' + paper + '" stroke-width="1" opacity=".38"/>';
+    /* 包身描边 */
+    s2 += '<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" rx="9" fill="none" stroke="' + acc + '" stroke-width="1" opacity=".45"/>';
 
     if (pack.kind === 'star') s2 += sparkles(uid, rng(hash(uid) || 7), acc, 14);
     s2 += '</svg>';
