@@ -1551,24 +1551,38 @@
     switchViews('binder');
   }
 
-  /* 检视：3D 卡牌（正面/背面/厚度），可自由拖动旋转，像游戏里的检视 */
+  /* 检视：3D 卡牌（正面/背面/厚度），每个卡包一套场景，按稀有度发光 */
   function openCardView(c, si) {
     var v = document.getElementById('cardView');
     var st = document.getElementById('cardViewStage');
-    if (!v || !st) return;
-    var senses = sensesOf(c);
+    var topic = topicOf(c) || {};
+    var senses = sensesOf(c) || [];
     var idx = Math.max(0, Math.min(senses.length - 1, si || 0));
-    var topic = topicOf(c);
-    var W = Math.min(window.innerWidth * 0.92, 520, (window.innerHeight - 64) * 57 / 87);
-    W = Math.max(170, Math.floor(W));
+    var rar = c.r || 'N';
+    var pal = topic.pal || ['#1b2a33', '#4f7f8a', '#c9a227', '#efe6d2'];
+    var rc = rcolor(rar);
+    var W = Math.min(Math.max(240, window.innerWidth * 0.92), 520, (window.innerHeight - 64) * 57 / 87);
     st.innerHTML =
-      '<div class="i3-stage" id="i3Stage">' +
-        '<div class="i3-card" id="i3Card" style="--cw:' + W + 'px;--t:10px">' +
+      '<div class="i3-stage i3-rar-' + esc(rar) + '" style="--cw:' + Math.round(W) + 'px;' +
+        '--sc1:' + pal[0] + ';--sc2:' + pal[1] + ';--sc3:' + pal[2] + ';--sc4:' + pal[3] + ';--rarglow:' + rc + '">' +
+        '<div class="i3-scene" aria-hidden="true">' +
+          '<div class="i3-scene-art">' + ART.back(topic) + '</div>' +
+          '<i class="i3-floor"></i>' +
+          '<i class="i3-horizon"></i>' +
+          '<i class="i3-spot"></i>' +
+          '<i class="i3-dust"></i>' +
+          '<div class="i3-scene-name"><b>' + esc(topic.n || '卡牌') + '</b><span>' +
+            esc('PACK ' + (function () { var k = TOPICS.indexOf(topic); return k >= 0 ? ('0' + (k + 1)).slice(-2) : '--'; }()) + ' · ' + String(topic.e || 'VOCAB CODEX').toUpperCase()) +
+          '</span></div>' +
+        '</div>' +
+        '<div class="i3-halo" aria-hidden="true"></div>' +
+        '<div class="i3-card">' +
           '<div class="i3-face i3-front">' + senseCardHTML(c, senses[idx], idx, false, 'inspect') + '</div>' +
           '<div class="i3-face i3-back">' + ART.back(topic) + '</div>' +
           '<i class="i3-edge i3-e-right"></i><i class="i3-edge i3-e-left"></i>' +
           '<i class="i3-edge i3-e-top"></i><i class="i3-edge i3-e-bottom"></i>' +
         '</div>' +
+        '<i class="i3-shadow" aria-hidden="true"></i>' +
         '<div class="i3-hint">拖动旋转 · 双击复位</div>' +
       '</div>';
     if (USE_FACE && window.CARDFACE) window.CARDFACE.attachAll(st, true);

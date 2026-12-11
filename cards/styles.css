@@ -1182,6 +1182,55 @@ body[data-theme="light"] .save-code,body[data-theme="paper"] .save-code{backgrou
 .i3-hint{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);
   font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;color:rgba(239,231,214,.45);pointer-events:none;
   white-space:nowrap}
+/* 检视场景：每个卡包用主题色铺一层场景，不再是纯黑 */
+.cardview{overflow:hidden}
+.i3-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.i3-scene::before{content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(120% 88% at 50% -6%, color-mix(in srgb, var(--sc2) 46%, #0a0c10) 0%, color-mix(in srgb, var(--sc1) 26%, #07080b) 46%, #05060a 78%),
+    linear-gradient(to bottom, #05060a 0%, color-mix(in srgb, var(--sc1) 24%, #05060a) 100%)}
+.i3-scene-art{position:absolute;left:50%;top:50%;width:calc(var(--cw,280px) * 2.4);
+  height:calc(var(--cw,280px) * 2.4 * 87 / 57);transform:translate(-50%,-52%);
+  opacity:.13;filter:blur(1.5px) saturate(1.1)}
+.i3-scene-art svg{display:block;width:100%;height:100%}
+.i3-floor{position:absolute;left:0;right:0;bottom:0;height:34%;
+  background:linear-gradient(to top, color-mix(in srgb, var(--sc1) 52%, #000) 0%, transparent 100%);opacity:.9}
+.i3-horizon{position:absolute;left:0;right:0;bottom:26%;height:1px;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--sc3) 60%,transparent),transparent);opacity:.55}
+/* 稀有度光晕：N 暗金、R 冷银、SR 玫瑰、SSR 香槟金、UR 彩色 */
+.i3-spot{position:absolute;inset:0;
+  background:radial-gradient(58% 46% at 50% 43%, color-mix(in srgb, var(--sc3) 14%, transparent), transparent 72%)}
+.i3-dust{position:absolute;inset:0;opacity:.5;
+  background-image:
+    radial-gradient(circle at 18% 24%, rgba(255,255,255,.55) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 72% 18%, rgba(255,255,255,.4) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 84% 62%, rgba(255,255,255,.35) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 32% 74%, rgba(255,255,255,.3) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 58% 88%, rgba(255,255,255,.28) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 44% 12%, rgba(255,255,255,.3) 0 1px, transparent 1.5px);
+  background-size:100% 100%}
+.i3-scene-name{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));
+  display:grid;gap:2px;pointer-events:none}
+.i3-scene-name b{font-family:var(--serif,Georgia,serif);font-size:.86rem;font-weight:600;letter-spacing:.06em;
+  color:color-mix(in srgb, var(--sc4) 78%, #fff)}
+.i3-scene-name span{font-family:var(--mono);font-size:.55rem;letter-spacing:.18em;
+  color:color-mix(in srgb, var(--sc3) 70%, #fff);opacity:.7}
+.i3-halo{position:absolute;left:50%;top:50%;width:calc(var(--cw,280px) * 1.9);
+  height:calc(var(--cw,280px) * 1.9 * 87 / 57);transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--rarglow) 42%, transparent),
+    color-mix(in srgb, var(--rarglow) 16%, transparent) 58%, transparent 78%);
+  filter:blur(18px);opacity:.7;pointer-events:none}
+.i3-rar-SSR .i3-halo{opacity:.9}
+.i3-rar-UR .i3-halo{background:conic-gradient(from 0deg,#ff7566,#ffd166,#7ee081,#5ad1ff,#a98bff,#ff7566);
+  filter:blur(30px);opacity:.45;animation:i3spin 12s linear infinite}
+@keyframes i3spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.i3-shadow{position:absolute;left:50%;bottom:13%;width:calc(var(--cw,280px) * 1.06);
+  height:calc(var(--cw,280px) * .15);transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);filter:blur(7px);pointer-events:none}
+.i3-card{z-index:2}
+.i3-halo,.i3-shadow{z-index:1}
+.i3-hint{z-index:3}
+.i3-rar-UR .i3-edge,.i3-rar-SSR .i3-edge{background:linear-gradient(90deg,#c8b382,#fff3d4 45%,#bda877)}
 .cardview-close{position:fixed;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);
   background:rgba(12,14,18,.82);color:var(--text);font-size:1.4rem;line-height:1;cursor:pointer;
   top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px))}

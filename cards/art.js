@@ -550,21 +550,99 @@ window.CARD_ART = (function () {
     return s;
   }
 
-  /* ---------- 卡背 ---------- */
+  /* ---------- 卡背：满版花纹 + 统一模板（只有主题色/纹章/名字不同） ---------- */
   function cardBack(topic) {
     var pal = topic ? topic.pal : ['#1b2a33', '#4f7f8a', '#c9a227', '#efe6d2'];
-    var ink = pal[0], acc = pal[2], paper = pal[3];
+    var ink = pal[0], mid = pal[1], acc = pal[2], paper = pal[3];
     var uid = 'b' + (topic ? topic.k : 'x');
-    var s = '<svg class="art-svg" viewBox="0 0 300 276" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="卡背">';
-    s += '<defs><pattern id="bk' + uid + '" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
-      '<rect width="14" height="14" fill="' + dark(ink, 0.2) + '"/><path d="M0 7 H14" stroke="' + mix(ink, acc, 0.35) + '" stroke-width="1" opacity=".45"/><circle cx="7" cy="7" r="1.5" fill="' + acc + '" opacity=".35"/></pattern>' +
-      '<radialGradient id="bkv' + uid + '" cx=".5" cy=".5" r=".7"><stop offset=".4" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>';
-    s += '<rect x="0" y="0" width="300" height="276" fill="url(#bk' + uid + ')"/>';
-    s += '<rect x="0" y="0" width="300" height="276" fill="url(#bkv' + uid + ')"/>';
-    s += '<rect x="14" y="14" width="272" height="248" fill="none" stroke="' + paper + '" stroke-width="1" opacity=".35"/>';
-    s += '<circle cx="150" cy="138" r="74" fill="' + dark(ink, 0.12) + '" stroke="' + acc + '" stroke-width="1.4" opacity=".95"/>';
-    s += '<circle cx="150" cy="138" r="66" fill="none" stroke="' + paper + '" stroke-width=".8" opacity=".3" stroke-dasharray="2 5"/>';
-    s += motifSvg(topic ? topic.motif : 'space', dark(ink, 0.25), paper, acc, 0.68, 150, 200);
+    var name = topic ? topic.n : '词灵';
+    var sub = topic ? String(topic.e || '').toUpperCase() : 'VOCAB CODEX';
+    var no = topic ? String(topic.no || '') : '';
+    var motif = topic ? topic.motif : 'space';
+    var W = 300, H = 458, cx = 150, cy = 202;
+    var s = '<svg class="art-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="卡背">';
+    s += '<defs>' +
+      '<linearGradient id="bk' + uid + '" x1="0" y1="0" x2=".35" y2="1">' +
+        '<stop offset="0" stop-color="' + dark(ink, 0.52) + '"/>' +
+        '<stop offset=".46" stop-color="' + mix(dark(ink, 0.18), mid, 0.32) + '"/>' +
+        '<stop offset="1" stop-color="' + dark(mix(ink, mid, 0.45), 0.6) + '"/>' +
+      '</linearGradient>' +
+      '<pattern id="bl' + uid + '" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+        '<path d="M0 0 H26 M0 0 V26" stroke="' + acc + '" stroke-width="1" opacity=".34"/><path d="M13 0 V26 M0 13 H26" stroke="' + paper + '" stroke-width=".5" opacity=".10"/>' +
+        '<circle cx="13" cy="13" r="1.3" fill="' + paper + '" opacity=".2"/>' +
+        '<circle cx="0" cy="0" r="1.9" fill="' + acc + '" opacity=".3"/>' +
+      '</pattern>' +
+      '<pattern id="bd' + uid + '" width="9" height="9" patternUnits="userSpaceOnUse">' +
+        '<circle cx="4.5" cy="4.5" r=".6" fill="' + paper + '" opacity=".17"/>' +
+      '</pattern>' +
+      '<radialGradient id="bv' + uid + '" cx=".5" cy=".44" r=".78">' +
+        '<stop offset=".42" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".52"/>' +
+      '</radialGradient>' +
+      '<radialGradient id="be' + uid + '" cx=".5" cy=".34" r=".72">' +
+        '<stop offset="0" stop-color="' + light(mid, 0.16) + '"/><stop offset="1" stop-color="' + dark(ink, 0.28) + '"/>' +
+      '</radialGradient>' +
+      '<radialGradient id="bg' + uid + '" cx=".5" cy=".5" r=".5">' +
+        '<stop offset="0" stop-color="' + acc + '" stop-opacity=".34"/><stop offset="1" stop-color="' + acc + '" stop-opacity="0"/>' +
+      '</radialGradient>' +
+    '</defs>';
+    /* 满版底色 + 双层花纹，铺满整张卡背，没有方块边框 */
+    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#bk' + uid + ')"/>';
+    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#bl' + uid + ')"/>';
+    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#bd' + uid + ')"/>';
+    s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="150" ry="190" fill="url(#bg' + uid + ')"/>';
+    /* 放射细线：把上方与四角的留白填满 */
+    var rays = '';
+    for (var q = 0; q < 60; q++) {
+      var a2 = q * Math.PI / 30;
+      rays += '<path d="M' + n(cx + Math.cos(a2) * 150) + ' ' + n(cy + Math.sin(a2) * 190) +
+        ' L' + n(cx + Math.cos(a2) * 240) + ' ' + n(cy + Math.sin(a2) * 330) +
+        '" stroke="' + acc + '" stroke-width=".5" opacity=".07"/>';
+    }
+    s += '<g>' + rays + '</g>';
+
+    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#bv' + uid + ')"/>';
+
+    /* 中央徽章：同心圆 + 刻度环 + 主题纹章 */
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="138" fill="none" stroke="' + acc + '" stroke-width=".6" opacity=".22"/>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="130" fill="none" stroke="' + paper + '" stroke-width=".5" opacity=".18" stroke-dasharray="1 7"/>';
+    for (var i = 0; i < 72; i++) {
+      var ang = i * Math.PI / 36, big = i % 6 === 0;
+      var r1 = 130, r2 = big ? 121 : 126;
+      s += '<path d="M' + n(cx + Math.cos(ang) * r1) + ' ' + n(cy + Math.sin(ang) * r1) +
+        ' L' + n(cx + Math.cos(ang) * r2) + ' ' + n(cy + Math.sin(ang) * r2) +
+        '" stroke="' + (big ? acc : paper) + '" stroke-width="' + (big ? 1.1 : 0.7) + '" opacity="' + (big ? 0.5 : 0.22) + '"/>';
+    }
+    s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="112" ry="128" fill="url(#be' + uid + ')" stroke="' + acc + '" stroke-width="1.5" opacity=".98"/>';
+    s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="104" ry="120" fill="none" stroke="' + paper + '" stroke-width=".8" opacity=".32" stroke-dasharray="2 6"/>';
+    s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="96" ry="112" fill="none" stroke="' + acc + '" stroke-width=".5" opacity=".3"/>';
+    s += motifSvg(motif, dark(ink, 0.42), paper, acc, 1.62, cx, cy + 6);
+    s += '<path d="M' + cx + ' ' + (cy - 146) + ' l6 8 -6 8 -6 -8 Z" fill="' + acc + '" opacity=".8"/>';
+    s += '<path d="M' + cx + ' ' + (cy + 146) + ' l6 8 -6 8 -6 -8 Z" fill="' + acc + '" opacity=".8"/>';
+
+    /* 顶部标识 */
+    s += '<text x="' + cx + '" y="42" text-anchor="middle" font-family="Georgia,serif" font-size="8.6" letter-spacing="4.4" fill="' + paper + '" opacity=".72">VOCAB CODEX</text>';
+    s += '<path d="M96 52 H128 M172 52 H204" stroke="' + acc + '" stroke-width=".8" opacity=".55"/>';
+    s += '<path d="M150 48 l3.4 4 -3.4 4 -3.4 -4 Z" fill="' + acc + '" opacity=".85"/>';
+
+    /* 底部主题铭牌 */
+    s += '<text x="' + cx + '" y="366" text-anchor="middle" font-family="Georgia,\'Songti SC\',serif" font-size="25" font-weight="600" fill="' + paper + '" opacity=".95">' + esc(name) + '</text>';
+    s += '<text x="' + cx + '" y="388" text-anchor="middle" font-family="Georgia,serif" font-size="9.6" letter-spacing="2.2" fill="' + acc + '" opacity=".9">' + esc(sub) + '</text>';
+    s += '<path d="M104 400 H136 M164 400 H196" stroke="' + paper + '" stroke-width=".7" opacity=".3"/>';
+    s += '<path d="M150 396.5 l3 3.5 -3 3.5 -3 -3.5 Z" fill="' + paper + '" opacity=".55"/>';
+    s += '<text x="' + cx + '" y="424" text-anchor="middle" font-family="Georgia,serif" font-size="8.4" letter-spacing="3" fill="' + paper + '" opacity=".5">' + esc(no ? '第 ' + no + ' 号 · 词灵图鉴' : '词灵图鉴') + '</text>';
+
+    /* 四角卷草纹（同一模板，镜像摆放） */
+    var cor = '<path d="M4 34 C4 18 18 4 34 4" fill="none" stroke="' + acc + '" stroke-width="1" opacity=".5"/>' +
+      '<path d="M9 30 C9 19 19 9 30 9" fill="none" stroke="' + paper + '" stroke-width=".6" opacity=".28"/>' +
+      '<circle cx="4" cy="4" r="1.8" fill="' + acc + '" opacity=".7"/>' +
+      '<path d="M16 16 q7 -3 10 2 q-6 2 -10 -2 Z" fill="' + acc + '" opacity=".35"/>';
+    s += '<g>' + cor + '</g>';
+    s += '<g transform="translate(' + W + ' 0) scale(-1 1)">' + cor + '</g>';
+    s += '<g transform="translate(0 ' + H + ') scale(1 -1)">' + cor + '</g>';
+    s += '<g transform="translate(' + W + ' ' + H + ') scale(-1 -1)">' + cor + '</g>';
+
+    /* 侧边碎星 */
+    s += sparkles(uid, rng(hash(motif + uid) || 13), acc, 14);
     s += '</svg>';
     return s;
   }
