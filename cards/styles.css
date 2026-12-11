@@ -96,7 +96,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:.02em;margin:0}
 .hud-progress b{color:var(--text)}
 
 /* ---------- 视图 ---------- */
-main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,38px) clamp(16px,4vw,48px) 40px}
+main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,38px) clamp(16px,4vw,48px) 104px}
 .view{animation:viewIn .35s ease both}
 @keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .kicker{font-family:var(--mono);font-size:0.78rem;letter-spacing:.28em;color:var(--gold);opacity:.92;margin:0 0 14px}
@@ -413,6 +413,7 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
 .rcard-foot .rcard-st{font-family:var(--mono);font-size:.72em;letter-spacing:.14em}
 .rcard-foot .rcard-st.new{color:var(--red)}
 .rcard-foot .rcard-st.dupe{color:#9aa3ad}
+.overlay-actions .btn-ghost{background:rgba(255,250,240,.07)}
 .overlay-actions{display:flex;gap:12px;justify-content:center;margin-top:28px;flex-wrap:wrap}
 
 /* ---------- 卡片详情 ---------- */
@@ -995,7 +996,7 @@ body[data-theme="light"] .save-code,body[data-theme="paper"] .save-code{backgrou
   background:radial-gradient(circle,rgba(255,246,214,.95),rgba(255,214,120,.42) 34%,rgba(255,196,80,.12) 58%,transparent 72%);
   filter:blur(2px);
 }
-.pk-wrap{position:relative;width:clamp(190px,26vh,268px);aspect-ratio:240/340;perspective:900px;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+.pk-wrap{position:relative;width:var(--pk-w,clamp(200px,30vh,300px));aspect-ratio:240/340;perspective:900px;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
 .pk-wrap.grabbing{cursor:grabbing}
 .pk-half{position:absolute;inset:0;will-change:transform}
 .pk-half .pack-svg{display:block;width:100%;height:100%;border-radius:8px}
@@ -1022,13 +1023,27 @@ body[data-theme="light"] .save-code,body[data-theme="paper"] .save-code{backgrou
 .pk-wrap.breathe{animation:packBreathe 3.4s ease-in-out infinite}
 @keyframes packBreathe{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-.6deg)}}
 .pk-wrap.torn{animation:none}
+.pk-wrap.torn::after{animation:seamFlash .42s ease-out forwards}
+@keyframes seamFlash{
+  0%{opacity:0;height:2px;filter:blur(.5px)}
+  12%{opacity:1;height:4px;filter:blur(0);box-shadow:0 0 18px 6px rgba(255,238,190,.95)}
+  100%{opacity:0;height:1px;filter:blur(2px)}
+}
+.pk-scene{animation:sceneIn .5s cubic-bezier(.2,.9,.3,1) both}
+@keyframes sceneIn{0%{opacity:0;transform:translateY(14px) scale(.94)}100%{opacity:1;transform:none}}
+.pk-scene.torn-glow .pk-glow{opacity:1}
+.rcard-fly{will-change:transform,filter}
+.rcard-fly.landed{animation:landGlow .8s ease-out}
+@keyframes landGlow{0%{filter:brightness(1.35)}60%{filter:brightness(1.06)}100%{filter:none}}
 .pk-wrap.torn .pk-top{animation:tearOff .5s cubic-bezier(.3,.7,.4,1) forwards}
 @keyframes tearOff{
-  0%{opacity:1}
-  100%{transform:translate(96px,-86px) rotate(16deg);opacity:0}
+  0%{opacity:1;filter:blur(0)}
+  18%{opacity:1;transform:translate(18px,-14px) rotate(4deg) scale(1.01)}
+  55%{opacity:.86;filter:blur(.6px)}
+  100%{transform:translate(190px,-170px) rotate(30deg) scale(1.06);opacity:0;filter:blur(3px)}
 }
 .pk-wrap.torn .pk-bot{animation:packFall .5s ease-in forwards}
-@keyframes packFall{0%{opacity:1}60%{opacity:1}100%{opacity:0;transform:translateY(18px) scale(.97)}}
+@keyframes packFall{0%{opacity:1}45%{opacity:.92;transform:translateY(26px) rotate(-4deg) scale(.97)}100%{opacity:0;transform:translateY(84px) rotate(-11deg) scale(.9);filter:blur(2px)}}
 
 .fx-flash{position:fixed;inset:0;z-index:390;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,244,210,.92),transparent 62%);animation:fxFlash .72s ease-out forwards}
 @keyframes fxFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}

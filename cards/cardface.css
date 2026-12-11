@@ -326,8 +326,8 @@
 .cf .meaning.long{font-size:76px; letter-spacing:0;}
 .cf .rule.dashed{top:1052px;}
 .cf .example{top:1064px; height:382px; padding:6px 24px; overflow:hidden;}
-.cf .ex-en{font-size:56px; line-height:1.16; display:block; overflow:visible; -webkit-line-clamp:unset; -webkit-box-orient:initial;}
-.cf .ex-cn{font-size:48px; line-height:1.2; display:block; overflow:visible; -webkit-line-clamp:unset; -webkit-box-orient:initial; margin-top:4px;}
+.cf .ex-en{font-size:34px; line-height:1.16; display:block; overflow:visible; -webkit-line-clamp:unset; -webkit-box-orient:initial;}
+.cf .ex-cn{font-size:29px; line-height:1.2; display:block; overflow:visible; -webkit-line-clamp:unset; -webkit-box-orient:initial; margin-top:4px;}
 .cf .footer{font-size:38px; bottom:8px;}
 .cf .meaning{overflow:hidden; text-overflow:clip; white-space:nowrap;}
 .cf .footer{bottom:24px; height:38px; font-size:36px;}

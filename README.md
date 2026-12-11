@@ -1,124 +1,147 @@
-# 词灵图鉴 · Vocab Codex
+﻿# 词灵图鉴 · Vocab Codex
 
-把 3674 个雅思核心词做成抽卡图鉴：22 个主题卡包、五档稀有度、每个义项一张卡面。
-既是网页小游戏，也能装进一个透明无边框的桌面小窗。
+把 3674 个雅思核心词、8000 条中文义项，做成一本能抽、能翻、能转着看的**卡牌图鉴**。
+网页版即开即玩；桌面版是一个单文件的透明无边框小窗。
 
 ![首页](docs/screenshots/game-home.png)
 
-## 怎么玩
+---
 
-**桌面版（推荐）**：双击 `词灵图鉴.exe`。单文件绿色版，卡面、图标、听力音频都在里面，
-放到任何目录双击即玩，不需要 `cards/` 文件夹，也不需要安装 Node.js。
+## 一、它是什么
 
-窗口透明、无边框：拖顶栏移动，拖边框改大小，双击顶栏 / `F11` / `Alt+Enter` 最大化。
-设置里可调字号（85%–150%）、**卡牌大小**（70%–160%，默认按一张实体卡的目视尺寸，大屏不会放大成“巨人卡”；卡面长宽比按标准扑克牌 57×87mm，约 0.655）、三套皮肤、窗口背景不透明度（5%–100%）。
+- **3674 个词 → 8000 张卡**：一个中文义项一张卡面，多义词就是多张卡（`core` 有「中心/核心/地核」，就有 3 张）。
+- **22 个主题卡包**（自然地理 / 植物研究 / 动物保护 / … / 时间日期），另有精选包、星光包与无尽模式。
+- **五档稀有度**：UR / SSR / SR / R / N。UR 是彩色图案卡，SSR 是金色图案卡。
+- **每张卡都有独立插画**：与卡面义项一一对应，喜羊羊式的「抽到图就懂这个意思」。
+- **8000 条例句全部中英双语**，每条句子都对应当前义项。
 
-**网页版**：需要 Node.js。
+## 二、截图
 
-```bash
-node tools/serve-cards.js        # 默认 http://127.0.0.1:38888/
-```
+| 首页 / 卡包 | 开包撕封 | 翻牌 |
+| --- | --- | --- |
+| ![](docs/screenshots/game-home.png) | ![](docs/screenshots/game-peel.png) | ![](docs/screenshots/game-reveal.png) |
 
-透明背景与自定义键位是桌面版专属能力，网页版不显示。
+| 图鉴 | 义项切换 | 挑战模式 |
+| --- | --- | --- |
+| ![](docs/screenshots/game-binder.png) | ![](docs/screenshots/game-senses.png) | ![](docs/screenshots/game-challenge.png) |
 
-## 抽卡
+| 汇总（十连） | 成就 | 桌面小窗 |
+| --- | --- | --- |
+| ![](docs/screenshots/game-summary.png) | ![](docs/screenshots/game-trophy.png) | ![](docs/screenshots/shell-home.png) |
+
+## 三、玩法
+
+### 卡包
 
 | 卡包 | 张数 | 价格 | 解锁 |
 | --- | --- | --- | --- |
 | 22 个主题包 | 3 | 48 墨滴（十连 420） | 按主题逐个解锁 |
 | 精选包 | 5 | 220 墨滴 | LV.1 |
 | 星光包 | 10 | 600 墨滴 / 星光券 | LV.12 |
+| 无尽模式 | 5 | 免费 | LV.1 |
 
-- 稀有度：**N** 常见 / **R** 稀有 / **SR** 超稀有 / **SSR** 极稀有（金色卡）/ **UR** 至臻（彩色卡）。
-- 占比 **UR 1% / SSR 5% / SR 10% / R 30% / N 54%**，各卡包按卡数等比例摊分，每包至少一张 UR。
-- 稀有度按词义的积极程度排布：越正面越靠上，`triumph` `gratitude` 在 UR，`pain` `plague` 在 N。
-- 保底：10 抽必出 SR，70 抽必出 SSR；选包页有 SR / SSR 两条保底进度条。
-- 重复卡自动熔炼成墨滴，同时提升该词熟练度（最高 5 星）。
-- **越抽越少重复**：某张卡每被重复抽到一次，它下次出现的权重就 −25%（1 → 0.75 → 0.5 → 0.25 → 0），
-  到 0 就不再出现；等这个卡包所有卡都降成 0，整包权重重置回 100%，重新开始一轮。
-- 开包一张一张看：点卡片或按空格进下一张；一个词有多个义项时，滚轮 / ←→ / 左右滑翻同一词的其它义项，
-  滑到最后一张继续滑就是下一个词。SR 以上进场自带光晕，SSR / UR 有出货动画与音效。
-- **无尽模式**：首页进入，24 个卡包随便挑，不花墨滴、不计经验，适合先看看各主题长什么样。
+- 重复卡自动熔炼成墨滴，同时提升该词熟练度（最高 5 级）。
+- **越抽越少重复**：某张卡每被重复抽到一次，它下次出现的权重 ×0.75，最低归零；换卡包重置。
+- 保底：10 抽必出 SR，50 抽必出 SSR；选包页有保底进度条。
 
-## 挑战
+### 稀有度
 
-选一个卡包激活，把这个包里的词从头到尾过一遍：给英文单词选中文义项，连对 3 次算掌握。
+| 档 | 占比 | 视觉 |
+| --- | --- | --- |
+| UR | 1% | 黑底铂金切角 + 彩色浮雕边 + 彩光 |
+| SSR | 5% | 香槟金浮雕框 + 金色纹章 |
+| SR | 10% | 玫瑰金细框 |
+| R | 30% | 钴蓝框 |
+| N | 54% | 暖灰框 |
 
-- 答错清零，掌握过的词不再出题；掌握后图鉴里对应卡牌亮起金色光晕。
-- 顶部显示总进度与当前包进度；全部掌握即通关，可换包继续。
-- 挑战累计答对数、最高连对、通关包数、零失误通关，直接用于成就判定。
+- 各卡包按卡数等比例摊分（3500 张 → 35 张 UR，10 个包则每包约 3 张），**每包至少 1 张 UR**。
+- 稀有度按词义的**积极程度**排布：越正向越靠上（`triumph` `gratitude` 在 UR，`pain` `plague` 在 N）。
 
-## 成就
+### 卡面
 
-46 枚成就，分四条线：开卷收藏、稀有度、挑战答题、挑战掌握。
-每枚都有独立的小正方形徽章（运行时拼 SVG）。未解锁显示灰阶，解锁后上色并盖金色 ✓。
-解锁瞬间奖励墨滴，全部本地判定，不联网。
+- 生产稿 1000×1520（扑克牌 57×87mm 同比例），窗口怎么拉都不会变形。
+- 结构：角标 → 品牌 → 稀有度纹章 → 插画（600×600）→ 音标 → 词 → 分隔线 → 义项 → 例句 → 底栏。
+- 例句字号按生产稿的 60% 设置，长句自动截断而不压到义项。
+- 设置里可开/关卡面例句、调卡牌大小（70%–160%）。
 
-## 一义一卡
+### 3D 检视
 
-3674 个词按中文释义拆成 7910 个义项（2731 个词有多个义项，最多 7 个，如 `claw`），
-每个义项单独配图标、单独写例句（7914 条义项例句，一词多义写不同场景）。
+- 抽到的卡可以拖拽旋转：卡背、卡面、卡片厚度（10 层切片）都在，松手回弹。
+- 卡背是统一模板：深色细纹底 + 主题图案 + 金色圆环 + 词灵徽标。
 
-- 卡面只写这一张卡的义项，图就是它的象形解释。
-- 卡面版式取自 `docs/card-tiers/` 的生产模版（1000×1520）：`tools/build-cardface.js` 把模板的 `layout.css`
-  自动加作用域生成 `cards/cardface.css`，`cards/cardface.js` 运行时按卡宽等比缩放挂载；`?face=old` 可回退旧卡面。
-- 卡面文字自动让位：卡小或字号大时先压插画，再逐步缩字，最后才截断。
-- 可在设置里打开卡面例句；点开卡片是**独立的一整页详情**（地址是 `#card/卡号/义项号`，可直接分享深链），左右切换义项，图、释义、例句一起换。
-- 详情页右上角「检视卡牌」能把这张卡**原样全屏**看（含纸边、稀有度花纹）。
-- 手机按返回键 / 侧滑返回是回到图鉴，不会一脚踩出网站；关闭按钮按安全区留白，任何屏幕都不会被裁掉。
+### 挑战 / 无尽 / 成就
 
-![义项](docs/screenshots/game-senses.png)
+- **挑战**：选一个卡包从头连答，英译中（全部义项 + 3 个干扰项），连对 3 次记「已掌握」，图鉴里该卡四周亮金边。
+- **无尽**：不开销、不计成就，一包接一包只为看图。
+- **46 个成就**：收集、连抽、十连、满级、UR 收集、挑战连胜等。
 
-## 存档
+## 四、下载与运行
 
-进度只存在浏览器 `localStorage`，服务器不存任何数据。跨设备在设置里用「存档码」导入导出。
-桌面版和网页版各自独立存档。
+### 桌面版（推荐，单文件）
 
-## 目录
+到 [Releases](../../releases) 下载：
 
-```
-cards/        游戏本体（index.html / game.js / fx.js / art.js / data.js / senses.js / examples.js / icons.js）
-float-rs/     桌面壳（Rust + wry + WebView2）
-tools/        数据管线与静态服务器
-ielts/        词库与听力音频（数据源，运行时不需要，已内联进 exe）
-docs/         截图与卡牌设计系统
-词灵图鉴.exe  预编译的桌面版，双击即玩
-```
+- `词灵图鉴.exe`（约 159 MB）：插画、图标、字体全部内嵌，双击即玩，不需要 Node.js，不需要 `cards/` 目录。
+- `cards-art.zip`（约 149 MB）：8003 张插画与卡包封面（webp）。网页版想本地跑满图时解压到 `cards/art/`。
 
-## 收藏卡 / 印刷卡设计系统
+窗口特性：透明、无边框、可拖拽移动/缩放、置顶、记忆位置尺寸、8 个可自定义全局热键、窗口背景不透明度 5%–100%。
 
-一套版式，UR/R/SR/SSR/N 五种品阶；边框、纸纹、文字全部由 CSS 生成，每张卡只生成 1 张正方形词义插画。
-
-- `docs/CARD_LAYOUT.md` — 坐标、字号、250×380 可读性规则、主题
-- `docs/CARD_PIPELINE.md` — 从词库到成卡的最省生图工作流
-- `docs/card-showcase.html` — 三张实卡与 250 真实尺寸预览
-- `docs/demo-card-ur.png` / `demo-card-r.png` / `demo-card-sr.png` — 1024×1536 母版
-
-## 插画
-
-7977 个义项各配一张正方形插画，**图必须一眼看懂这个义项**（多义词的不同义项画不同场景）。
-
-- 位图出处：`cards/art/<词号>-<义项号>.webp`（320×320）。运行时优先用位图，缺失才回落到 `art.js` 的程序化版画。
-- 生成管线在 `tools/artgen/`：`01-jobs.js` 出任务清单 → `02-scenes.js`/`05-regen.js` 写场景 → `gpt-image-2` 出图 → 视觉模型判定 `ok/loose/wrong`，非 ok 带上一次的判定理由重试。
-- 判定为 `ok` 才落盘，不会用次品覆盖已有画面。清单 `jobs.jsonl`，逐张记录 `regen.log.jsonl`。
-- 打包：`node tools/pack-art.js` 把所有 webp 打成一个 `float-rs/assets/art.pack` 二进制包（配 `art_pack.rs` 索引，二分查找），避免 8000 个 base64 撑爆编译。
-
-覆盖情况：**UR 75/75、SSR 410/417、SR 831/848、R 2239/2307**（高档 97.5%）；N 档尚未重画，沿用程序化插画。
-
-## 重新生成数据
+### 网页版
 
 ```bash
-node tools/build-cards-data.js   # 词库 → cards/data.js
-node tools/build-senses.js       # 拆分义项 → cards/senses.js
-node tools/build-cardface.js     # 生产模版 → cards/cardface.css
-node tools/build-examples.js     # 例句表 → cards/examples.js
-node tools/build-icons.js        # 图标表 → cards/icons.js
-node tools/pack-art.js           # 插画 → float-rs/assets/art.pack
-node tools/embed-assets.js       # 刷新 exe 内联资源清单
-cd float-rs && cargo build --release
+node tools/serve-cards.js                  # 本机 http://127.0.0.1:38888/
+HOST=0.0.0.0 node tools/serve-cards.js     # 局域网可访问（Windows: $env:HOST='0.0.0.0'）
 ```
 
-## 说明
+- 只绑 `127.0.0.1` 时别的设备打不开；让手机/另一台电脑访问要 `HOST=0.0.0.0` 并放行 38888 防火墙。
+- 文本资源已开 gzip：首屏从约 4.4 MB 降到约 1.4 MB。
+- 公网暴露请加 `ALLOWED_HOSTS=你的域名` 防 DNS rebinding；默认限速 10 秒 400 次/IP。
 
-- 图标来自 [OpenMoji](https://openmoji.org/)（CC BY-SA 4.0）。
-- 词库、例句、听力音频仅用于个人学习，请勿再分发。
+## 五、目录
+
+```
+cards/            网页本体（index.html / game.js / art.js / data.js / senses.js / examples.js / cardface.*）
+cards/art/        8000 张卡面插画（webp，320×320，不进 git，见 Release）
+float-rs/         桌面壳（Rust + wry/WebView2），assets/art.pack 为插画二进制包
+tools/            数据构建、插画管线、打包、发布脚本
+docs/screenshots/ README 截图
+```
+
+## 六、构建
+
+```bash
+# 1) 数据
+node tools/build-cards-data.js      # data.js（3674 词，22 主题）
+node tools/build-senses.js          # senses.js（8000 义项）
+node tools/build-examples.js --write # examples.js（8000 条中英例句）
+
+# 2) 插画包 + 资源内联
+node tools/pack-art.js              # cards/art/*.webp → float-rs/assets/art.pack
+node tools/embed-assets.js          # cards/*.js|css|html → float-rs/src/assets.rs
+
+# 3) exe
+cd float-rs && cargo build --release --offline
+```
+
+## 七、插画与例句管线
+
+- **插画**：`tools/artgen/01-jobs.js`（拆任务）→ `02-scenes.js`（按义项写场景）→ `03-gen.js`（gpt-image-2 出图）→ `06-audit.js`（看图判定是否吻合义项）→ `05-regen.js`（不吻合则带理由重画）→ `tools/_art3_to_webp.py`（320px webp）→ `cards/art/`。
+- **严格场景**：写场景与判图分两个模型，判 `ok/loose/wrong`；wrong 必重画，loose 视预算重画。
+- **例句**：`tools/examples.tsv` → `tools/build-examples.js` 校验（词形必须出现、句长 10–22 词、义项必须对应）→ `cards/examples.js`。
+- **卡包封面**：`tools/_packart2.js`（吉卜力式阳光手绘风，560×480 webp）。
+
+## 八、存档
+
+- 网页版与 exe 都存本地：`localStorage` 键 `ielts-cards-v1`，UI 偏好 `ielts-cards-ui`。
+- 换设备用「设置 → 存档码」导出/导入（base64 + UTF-8，上限 512 KB，导入时白名单校验）。
+
+## 九、安全与部署
+
+- 静态服务 `tools/serve-cards.js`：路径穿越防护（解析后必须仍在允许目录）、扩展名白名单、仅 GET/HEAD、安全响应头（nosniff / SAMEORIGIN / no-referrer / CORP）、HTML 加 CSP。
+- 网页 CSP 禁止内联脚本与外链资源。
+- exe 内置 HTTP 服务只监听 `127.0.0.1` 随机端口，屏蔽内部工程页。
+
+## 十、说明
+
+- 词表与中文释义为学习用途整理；插画由生成式模型产出，仅用于本项目。
+- 例句为项目内撰写的中英对照，供学习参考。

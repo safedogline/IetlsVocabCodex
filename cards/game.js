@@ -672,6 +672,22 @@
   }
 
   /* 卡包撕口：一条锯齿缝，把包分成上下两半 */
+  /* 卡包要明显比卡牌大一圈：先按视口估算这一屏卡牌会有多宽，包取 1.34×，
+     再用「能塞进这一屏」的上限收一收，最后保证不低于卡牌的 1.14×。 */
+  function packWidthFor() {
+    var vh = window.innerHeight || 640;
+    var ovW = (overlay.clientWidth || window.innerWidth || 360);
+    var cap = cardWidthCap();
+    var cardW = Math.min(cap, Math.max(160, (vh - 230) * 57 / 87));
+    /* 卡包必须明显比卡牌大：以“卡牌最大宽度”为基准，再受窗口宽高约束，
+       但无论如何不低于卡牌宽度的 1.18 倍，避免小窗口里包比卡还小。 */
+    var want = Math.max(cardW * 1.34, cap * 1.3);
+    var fitW = ovW - 40;
+    var fitH = (vh - 150) * 240 / 340;
+    var w = Math.min(want, fitW, Math.max(fitH, cap * 1.18));
+    return Math.round(Math.max(cap * 1.18, w));
+  }
+
   function buildPackScene(pack, topic) {
     var Z = [];
     for (var i = 0; i <= 12; i += 1) {
@@ -688,7 +704,7 @@
       var fx = 6 + f * 11 + (f % 2 ? 3 : 0);
       fibers += '<i class="pk-fiber" style="left:' + fx + '%;top:' + (56.6 + (f % 3) * 2.2).toFixed(1) + '%;height:' + (6 + (f % 4) * 4) + 'px;rotate:' + (f % 2 ? 14 : -18) + 'deg"></i>';
     }
-    return '<div class="pk-scene">' +
+    return '<div class="pk-scene" style="--pk-w:' + packWidthFor() + 'px">' +
       '<div class="pk-glow"></div>' +
       '<div class="pk-wrap breathe" id="packBig">' +
         '<div class="pk-half pk-bot" style="clip-path:' + botClip + '">' + svg + '</div>' +
@@ -793,6 +809,32 @@
     });
   }
 
+  /* 卡牌从撕开的卡包里飞出来，落到它在页面上的最终位置 */
+  function flyCardFrom(packRect) {
+    if (!packRect || !packRect.width) return;
+    var card = revealEl.querySelector('.rcard');
+    if (!card || !card.getBoundingClientRect || !card.animate) return;
+    var to = card.getBoundingClientRect();
+    if (!to.width || !to.height) return;
+    var sx = packRect.width / to.width;
+    var sy = packRect.height / to.height;
+    var sc = Math.max(.28, Math.min(1, (sx + sy) / 2));
+    var dx = (packRect.left + packRect.width / 2) - (to.left + to.width / 2);
+    var dy = (packRect.top + packRect.height / 2) - (to.top + to.height / 2);
+    card.classList.add('rcard-fly');
+    var anim = card.animate([
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ') rotate(-3deg)', opacity: 0, filter: 'brightness(1.7)' },
+      { opacity: 1, filter: 'brightness(1.2)', offset: .3 },
+      { transform: 'translate(0,0) scale(1.045) rotate(0deg)', opacity: 1, filter: 'brightness(1.08)', offset: .78 },
+      { transform: 'none', opacity: 1, filter: 'none', offset: 1 },
+    ], { duration: 760, easing: 'cubic-bezier(.16,.86,.26,1)' });
+    anim.onfinish = function () {
+      card.classList.remove('rcard-fly');
+      card.classList.add('landed');
+      setTimeout(function () { card.classList.remove('landed'); }, 820);
+    };
+  }
+
   function openNow(pack, n, mode, endless) {
     if (!endless && !unlocked(pack)) { toast('还没解锁这个卡包'); return; }
     if (!endless) {
@@ -806,6 +848,7 @@
     currentResults = out;
     /* 开包动画：拖拽撕开的接上后半段；点按钮的直接播完整撕包 */
     var wrap = document.getElementById('packBig');
+    var wrapRect = wrap ? wrap.getBoundingClientRect() : null;
     var alreadyTorn = wrap && wrap.classList.contains('torn');
     if (window.FX) {
       FX.flash('rgba(255,241,208,.9)');
@@ -819,9 +862,9 @@
         FX.shreds(rr, 'SSR', 30);
         FX.dust(rr.left + rr.width / 2, rr.top + rr.height * 0.23, 'SSR', 22, 120);
       }
-      setTimeout(function () { showReveal(pack, out); }, 430);
+      setTimeout(function () { showReveal(pack, out); flyCardFrom(wrapRect); }, 430);
     } else {
-      setTimeout(function () { showReveal(pack, out); }, 210);
+      setTimeout(function () { showReveal(pack, out); flyCardFrom(wrapRect); }, 210);
     }
   }
 
