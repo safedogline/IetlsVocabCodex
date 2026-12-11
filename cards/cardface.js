@@ -81,6 +81,9 @@
     /* 生产稿：多义项时插画左上角显示 1/3 这类义项序号，单义项留空 */
     var senseLabel = total > 1 ? (idx + 1) + '/' + total : '';
     var ipa = c.uk ? '/' + String(c.uk).normalize('NFC').replace(/\u200d/g, '') + '/' : '';
+    /* 开包时在页脚标 NEW / 熔炼，避免角标压在插画上 */
+    var statusCls = opts.isNew === true ? ' is-new' : (opts.isNew === false ? ' is-dupe' : '');
+    var statusTxt = opts.isNew === true ? 'NEW' : (opts.isNew === false ? '熔炼' : 'VOCAB CODEX');
 
     return '<div class="cf ' + tierClass(rar) + '" style="--cf-s:' + (opts.scale || 0.25) + '">' +
       '<div class="card-shell"><div class="card">' +
@@ -102,7 +105,7 @@
         '<div class="example"><div class="ex-en">' + markWord(ex.en, c.w) + '</div>' +
         (ex.cn ? '<div class="ex-cn">' + esc(ex.cn) + '</div>' : '') + '</div>' : '') +
       '<div class="footer"><span class="tag">' + esc(rar) + ' · ' + esc(topic.n) + '</span>' +
-        '<span class="right"><span class="star">✦</span><span class="tag-right">VOCAB CODEX</span></span></div>' +
+        '<span class="right"><span class="star">✦</span><span class="tag-right' + statusCls + '">' + statusTxt + '</span></span></div>' +
       '</div></div></div>';
   }
 
@@ -168,7 +171,8 @@
       if (width < 60) { watch(el); return; }
       var prev = parseInt(el.getAttribute('data-cf-w') || '0', 10);
       if (!force && el.querySelector('.cf') && Math.abs(prev - width) <= 2) { watch(el); return; }
-      mount(el, c, sense, idx, { width: width, total: arr.length, noFit: width < 220 });
+      mount(el, c, sense, idx, { width: width, total: arr.length, noFit: width < 220,
+        isNew: parts[2] === '1' ? true : (parts[2] === '0' ? false : undefined) });
       el.setAttribute('data-cf-w', String(width));
       watch(el);
   }

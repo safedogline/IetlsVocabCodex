@@ -64,6 +64,9 @@ const base = `/* 词灵图鉴 · 卡面（生产稿 1000×1520）作用域样式
 .cf .card{ width:1000px; height:1520px; border-radius:36px; overflow:hidden; position:relative; }
 /* 唯一附加规则：程序化 SVG 兜底插画也要铺满（生产稿只用 <img>，不需要额外规则） */
 .cf .art-inner > svg{ display:block; width:100%; height:100%; }
+/* 开包时页脚显示 NEW / 熔炼（不压插画） */
+.cf .footer .tag-right.is-new{ color:#c9563f; }
+.cf .footer .tag-right.is-dupe{ color:#9aa3ad; }
 `;
 
 const out = base + rules.join('\n') + '\n';

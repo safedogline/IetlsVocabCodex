@@ -500,7 +500,7 @@
     t.setAttribute('data-pack', pack.id);
     t.innerHTML = art +
       (lock ? '<span class="pack-lock"><svg width="13" height="15" viewBox="0 0 13 15" fill="none"><rect x="1" y="6" width="11" height="8" rx="1.5" stroke="currentColor"/><path d="M3.5 6V4a3 3 0 0 1 6 0v2" stroke="currentColor"/></svg>LV.' + pack.unlock + ' 解锁</span>' : '') +
-      '<div class="pack-meta"><span>' + (pack.kind === 'topic' ? pack.name : pack.name) + '</span><b>' + (pack.kind === 'endless' ? '自选 · 免费' : pack.count + ' 张 · ' + pack.cost) + '</b></div>';
+      '';
     if (!lock) t.addEventListener('click', function () { openChooser(pack); });
     else t.addEventListener('click', function () { toast('收藏等级 LV.' + pack.unlock + ' 解锁这个卡包'); });
     return t;
@@ -548,7 +548,7 @@
         var topic = p.kind === 'topic' ? TOPICS[p.topic] : TOPICS[0];
         return '<button class="endless-card" data-endless="' + p.id + '" title="' + esc(p.name) + '">' +
           ART.pack(p, topic) + '<span class="endless-name">' + esc(p.name) + '</span>' +
-          '<span class="endless-meta">' + p.count + ' 张 · 免费</span></button>';
+          '</button>';
       }).join('') + '</div>' +
       '<p class="pack-hint">无尽模式不花墨滴与开包券，不计经验与成就，只为收集。</p>';
     actionsEl.innerHTML = '<div class="overlay-actions"><button class="btn btn-ghost" data-close="1">回去看看</button></div>';
@@ -833,9 +833,10 @@
     var topic = topicOf(c);
     if (USE_FACE && window.CARDFACE) {
       var totalN = sensesOf(c).length;
+      var stFlag = /(^| )solo/.test(extraCls || '') ? (isNew ? 1 : 0) : '';
       return '<div class="rcard ' + (extraCls || '') + (isNew ? ' new' : ' dupe') + '" data-sense="' + idx + '">' +
         '<div class="rcard-inner"><div class="rcard-face rcard-front" style="--paper:' + topic.pal[3] + '">' +
-        '<div class="cf-host" data-cf="' + esc(c.w) + '|' + idx + '|' + (isNew ? 1 : 0) + '|' + totalN + '"></div>' +
+        '<div class="cf-host" data-cf="' + esc(c.w) + '|' + idx + '|' + stFlag + '|' + totalN + '"></div>' +
         '</div></div></div>';
     }
     var rc = RAR[c.r] || {};
@@ -853,7 +854,7 @@
       '<span>' + esc(sense.m) + '</span></div>' +
       (ui.example && exFor(c, idx) ? '<div class="rcard-ex">' + markWord(exFor(c, idx).en, c.w) + '</div>' : '') +
       '</div>' +
-      '<div class="rcard-foot"><span>' + (rc.short || c.r) + ' · ' + topic.n + '</span><span>' + (isNew ? '+' : '★') + '</span></div>' +
+      '<div class="rcard-foot"><span>' + (rc.short || c.r) + ' · ' + topic.n + '</span><span class="' + (isNew ? 'rcard-st new' : 'rcard-st dupe') + '">' + (isNew ? 'NEW' : '熔炼') + '</span></div>' +
       '</div></div></div>';
   }
 
@@ -1488,7 +1489,7 @@
       '<div class="detail">' +
       '<div class="detail-art">' +
       (USE_FACE && window.CARDFACE
-        ? '<div class="cf-host cf-detail" data-cf="' + esc(c.w) + '|' + si + '|0|' + senses.length + '"></div>'
+        ? '<div class="cf-host cf-detail" data-cf="' + esc(c.w) + '|' + si + '||' + senses.length + '"></div>'
         : artArt(c, cur, si) +
           '<div class="detail-sense">' + (senses.length > 1 ? '<i>' + (si + 1) + '/' + senses.length + '</i>' : '') + esc(cur.m) + '</div>' +
           '<div class="rar-line"><span style="color:' + rcolor(rar) + '">' + rshort(rar) + ' · ' + (RAR[rar] ? RAR[rar].label : '') + '</span><span class="dim">' + topic.n + ' / ' + (c.i) + '</span></div>') +
@@ -1550,16 +1551,77 @@
     switchViews('binder');
   }
 
-  /* 检视：把这张卡按原样全屏看 */
+  /* 检视：3D 卡牌（正面/背面/厚度），可自由拖动旋转，像游戏里的检视 */
   function openCardView(c, si) {
     var v = document.getElementById('cardView');
     var st = document.getElementById('cardViewStage');
     if (!v || !st) return;
     var senses = sensesOf(c);
     var idx = Math.max(0, Math.min(senses.length - 1, si || 0));
-    st.innerHTML = senseCardHTML(c, senses[idx], idx, false, 'inspect');
+    var topic = topicOf(c);
+    var W = Math.min(window.innerWidth * 0.92, 520, (window.innerHeight - 64) * 57 / 87);
+    W = Math.max(170, Math.floor(W));
+    st.innerHTML =
+      '<div class="i3-stage" id="i3Stage">' +
+        '<div class="i3-card" id="i3Card" style="--cw:' + W + 'px;--t:10px">' +
+          '<div class="i3-face i3-front">' + senseCardHTML(c, senses[idx], idx, false, 'inspect') + '</div>' +
+          '<div class="i3-face i3-back">' + ART.back(topic) + '</div>' +
+          '<i class="i3-edge i3-e-right"></i><i class="i3-edge i3-e-left"></i>' +
+          '<i class="i3-edge i3-e-top"></i><i class="i3-edge i3-e-bottom"></i>' +
+        '</div>' +
+        '<div class="i3-hint">拖动旋转 · 双击复位</div>' +
+      '</div>';
     if (USE_FACE && window.CARDFACE) window.CARDFACE.attachAll(st, true);
+    bindInspect3D(st);
     v.hidden = false;
+  }
+
+  /* 3D 检视的拖动旋转：松手带一点惯性，双击回正 */
+  function bindInspect3D(root) {
+    var stage = root.querySelector('.i3-stage');
+    var card = root.querySelector('.i3-card');
+    if (!stage || !card) return;
+    var ry = 0, rx = 0, drag = false, lx = 0, ly = 0, vx = 0, vy = 0, raf = 0, lastT = 0;
+    function apply() {
+      card.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+      card.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+    }
+    function glide(t) {
+      if (!drag && (Math.abs(vx) > 0.06 || Math.abs(vy) > 0.06)) {
+        ry += vx; rx = Math.max(-52, Math.min(52, rx - vy));
+        vx *= 0.93; vy *= 0.93;
+        apply();
+        raf = requestAnimationFrame(glide);
+      } else { raf = 0; }
+    }
+    stage.addEventListener('pointerdown', function (e) {
+      drag = true; lx = e.clientX; ly = e.clientY; vx = 0; vy = 0; lastT = performance.now();
+      stage.classList.add('dragging');
+      stage.setPointerCapture && stage.setPointerCapture(e.pointerId);
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var dx = e.clientX - lx, dy = e.clientY - ly;
+      lx = e.clientX; ly = e.clientY;
+      ry += dx * 0.55;
+      rx = Math.max(-52, Math.min(52, rx - dy * 0.4));
+      var now = performance.now(), dt = Math.max(8, now - lastT);
+      vx = dx * 0.55 * 16 / dt; vy = dy * 0.4 * 16 / dt; lastT = now;
+      apply();
+    });
+    function end() {
+      if (!drag) return;
+      drag = false; stage.classList.remove('dragging');
+      if (!raf) raf = requestAnimationFrame(glide);
+    }
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
+    stage.addEventListener('pointerleave', end);
+    stage.addEventListener('dblclick', function () {
+      ry = 0; rx = 0; vx = 0; vy = 0; apply();
+    });
+    apply();
   }
   function closeCardView() {
     var v = document.getElementById('cardView');
