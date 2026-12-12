@@ -710,7 +710,7 @@
         '<div class="pk-half pk-bot" style="clip-path:' + botClip + '">' + svg + '</div>' +
         '<div class="pk-half pk-top" style="clip-path:' + topClip + '">' + svg + '</div>' +
         fibers +
-        (pack.kind === 'topic' ? '<span class="pk-arrow" aria-hidden="true">→</span>' : '') +
+        (pack.kind === 'topic' ? '<span class="pk-arrow" aria-hidden="true">撕开 →</span>' : '') +
       '</div>' +
       '<p class="pack-hint">按住卡包向右轻拖 · 撕开封口</p>' +
     '</div>';
