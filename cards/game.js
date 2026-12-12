@@ -1521,8 +1521,11 @@
     /* 只显示自己已经抽到的卡 */
     var own = document.createElement('button');
     own.className = 'chip chip-own' + (binder.owned ? ' on' : '');
-    own.innerHTML = '已收藏<em>' + ownedCount() + '</em>';
-    own.title = '只看我抽到的卡';
+    var scopeOwned = binder.topic === null
+      ? ownedCount()
+      : byTopic[binder.topic].filter(function (c) { return !!state.own[c.i]; }).length;
+    own.innerHTML = '已收藏<em>' + scopeOwned + '</em>';
+    own.title = binder.topic === null ? '只看我抽到的卡' : '只看这个卡包里我抽到的卡';
     own.addEventListener('click', function () { binder.owned = !binder.owned; binder.shown = 60; renderBinder(); });
     box.appendChild(own);
   }
@@ -1743,7 +1746,7 @@
     var rc = rcolor(rar);
     var W = Math.min(Math.max(240, window.innerWidth * 0.92), 520, (window.innerHeight - 64) * 57 / 87);
     st.innerHTML =
-      '<div class="i3-stage i3-rar-' + esc(rar) + '" style="--cw:' + Math.round(W) + 'px;--t:14px;' +
+      '<div class="i3-stage i3-rar-' + esc(rar) + '" style="--cw:' + Math.round(W) + 'px;--t:9px;' +
         '--sc1:' + pal[0] + ';--sc2:' + pal[1] + ';--sc3:' + pal[2] + ';--sc4:' + pal[3] + ';--rarglow:' + rc + '">' +
         '<div class="i3-scene" aria-hidden="true">' +
           '<div class="i3-scene-art">' + ART.back(topic) + '</div>' +
@@ -1759,7 +1762,7 @@
         '<div class="i3-card">' +
           '<div class="i3-face i3-front">' + senseCardHTML(c, senses[idx], idx, false, 'inspect') + '</div>' +
           '<div class="i3-face i3-back">' + ART.back(topic) + '</div>' +
-          (function () { var sl = '', i, z; for (i = 0; i < 10; i++) { z = -5 + i; sl += '<i class="i3-slice" style="transform:translateZ(' + z + 'px)"></i>'; } return sl; }()) +
+          (function () { var sl = '', i, z; for (i = 0; i < 6; i++) { z = -2.5 + i; sl += '<i class="i3-slice" style="transform:translateZ(' + z + 'px)"></i>'; } return sl; }()) +
           
         '</div>' +
         '<i class="i3-shadow" aria-hidden="true"></i>' +
@@ -2132,6 +2135,36 @@
   }
 
   /* ---------- 导航 ---------- */
+  /* ---------- 图鉴：回到顶部 ---------- */
+  function isShellDom() { return document.documentElement.classList.contains('is-shell'); }
+  function mainScrollTop() {
+    var m = document.getElementById('main');
+    if (isShellDom() && m) return m.scrollTop || 0;
+    return window.scrollY || document.documentElement.scrollTop || 0;
+  }
+  function syncToTop() {
+    var b = document.getElementById('toTop');
+    if (!b) return;
+    var vb = document.getElementById('view-binder');
+    var inBinder = !!vb && !vb.hidden;
+    b.hidden = !(inBinder && mainScrollTop() > 320);
+  }
+  function bindToTop() {
+    var b = document.getElementById('toTop');
+    if (!b || b.getAttribute('data-bound')) return;
+    b.setAttribute('data-bound', '1');
+    b.addEventListener('click', function () {
+      var m = document.getElementById('main');
+      if (isShellDom() && m && m.scrollTo) m.scrollTo({ top: 0, behavior: 'smooth' });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(syncToTop, 260);
+    });
+    window.addEventListener('scroll', syncToTop, { passive: true });
+    var m = document.getElementById('main');
+    if (m) m.addEventListener('scroll', syncToTop, { passive: true });
+    syncToTop();
+  }
+
   function switchViews(name) {
     ['home', 'challenge', 'binder', 'trophy', 'detail'].forEach(function (v) {
       var el = document.getElementById('view-' + v);
@@ -2144,6 +2177,8 @@
     if (name === 'challenge') renderChallenge();
     if (name === 'binder') renderBinder();
     if (name === 'trophy') renderTrophy();
+    bindToTop();
+    syncToTop();
   }
   function showView(name) {
     switchViews(name);
