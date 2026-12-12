@@ -1225,7 +1225,7 @@
       '<span class="solo-step">' + (endlessMode ? '无尽 · 第 ' + (i + 1) + ' 张' : (i + 1) + ' / ' + n) + '</span>' +
       (endlessMode ? '' : '<span class="solo-dots">' + dots + '</span>') +
       (senses.length > 1 ? '<span class="solo-senses" aria-hidden="true">' + sdots + '</span>' : '') +
-      (endlessMode ? '<button type="button" class="solo-auto" id="autoToggle"></button>' : '') +
+      (endlessMode ? '<button type="button" class="solo-auto" id="autoToggle" aria-label="自动翻牌"><span class="auto-glyph" aria-hidden="true"></span></button>' : '') +
       '<span class="solo-rar" style="--rc:' + rc.color + '">' + (rc.short || c.r) + '</span>' +
       '</div>';
     var autoBtn = document.getElementById('autoToggle');
@@ -1327,7 +1327,7 @@
         '<button class="btn btn-ghost" id="btnNext">下一张</button></div>';
       document.getElementById('btnNext').onclick = soloNext;
       var btnPrevE = document.getElementById('btnPrev');
-      if (btnPrevE) btnPrevE.onclick = prevSolo;
+      if (btnPrevE) btnPrevE.onclick = function () { prevSolo(true); };
       document.getElementById('btnDone').onclick = function () { closeOverlay(); renderBinder(); };
     } else {
       /* 普通卡包：上一张 → 下一张 → 全开（全开＝一口气看完，进收获页） */
@@ -1337,13 +1337,27 @@
         '<button class="btn btn-ghost" id="btnNext">' + (i === n - 1 ? '看收获' : '下一张') + '</button></div>';
       document.getElementById('btnNext').onclick = soloNext;
       var btnPrev = document.getElementById('btnPrev');
-      if (btnPrev) btnPrev.onclick = prevSolo;
+      if (btnPrev) btnPrev.onclick = function () { prevSolo(true); };
       document.getElementById('btnSkip').onclick = showSummary;
     }
     scheduleAuto();
   }
 
+  /* 手动翻页也按「义项优先」：同一个词的 1/3 → 2/3 → 3/3 逐屏看完，再换下一个词 */
+  function soloSenseStep(dir) {
+    if (!solo.out || !solo.rail) return false;
+    var res = solo.out.results[solo.idx];
+    var senses = res ? sensesOf(res.card) : [];
+    if (senses.length < 2 || solo.rail.children.length < 2) return false;
+    var to = railIndex(solo.rail) + dir;
+    if (to < 0 || to > senses.length - 1) return false;
+    railTo(solo.rail, to);
+    solo.si = to;
+    if (autoActive() && !autoPaused) scheduleAuto();
+    return true;
+  }
   function soloNext() {
+    if (soloSenseStep(1)) return;
     advanceSolo();
   }
 
@@ -1360,22 +1374,20 @@
   }
 
   function autoLabel(btn) {
-    if (!ui.autoTurn) { btn.textContent = '▶ 自动翻牌'; btn.title = '开始自动翻牌（' + ui.autoSec + ' 秒一张）'; return; }
-    if (autoPaused) { btn.textContent = '▶ 继续自动'; btn.title = '继续自动翻牌'; return; }
-    var total = 1, here = 1;
-    if (solo.out) {
-      var res = solo.out.results[solo.idx];
-      var senses = res ? sensesOf(res.card) : [];
-      total = Math.max(1, senses.length);
-      here = Math.min(total, (typeof solo.si === 'number' ? solo.si : 0) + 1);
-    }
-    btn.textContent = total > 1 ? '❚❚ 取消自动 · 义项 ' + here + '/' + total : '❚❚ 取消自动';
-    btn.title = '点击暂停自动翻牌';
+    var glyph = btn.querySelector('.auto-glyph');
+    var running = !!(ui.autoTurn && !autoPaused);
+    var paused = !!(ui.autoTurn && autoPaused);
+    if (glyph) glyph.textContent = running ? '❚❚' : '▶';
+    var tip = running ? '暂停自动翻牌' : (paused ? '继续自动翻牌' : '自动翻牌（' + ui.autoSec + ' 秒一张）');
+    btn.title = tip;
+    btn.setAttribute('aria-label', tip);
+    btn.setAttribute('aria-pressed', running ? 'true' : 'false');
   }
   function syncAutoUi() {
     var btn = document.getElementById('autoToggle');
     if (btn) {
       btn.classList.toggle('on', !!(ui.autoTurn && !autoPaused));
+      btn.classList.toggle('off', !ui.autoTurn);
       btn.classList.toggle('paused', !!(ui.autoTurn && autoPaused));
       autoLabel(btn);
     }
@@ -2633,7 +2645,9 @@
     }, true);
   }
   function prevSolo(fromEnd) {
-    if (!solo.out || solo.idx <= 0) return;
+    if (!solo.out) return;
+    if (soloSenseStep(-1)) return;
+    if (solo.idx <= 0) return;
     solo.idx--; renderSolo();
     /* 回上一个词时落在它的最后一个义项，往回翻才连得上。
        卡宽是渲染后才算出来的，所以要等两帧再按真实 scrollWidth 贴到最右，

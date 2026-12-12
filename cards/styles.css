@@ -305,7 +305,7 @@ body .topicbar::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);b
 .solo-rail.paged{scroll-snap-type:x mandatory}
 @keyframes cardDeal{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
 .solo-bar{display:flex;align-items:center;justify-content:center;gap:14px;font-family:var(--mono);font-size:0.6563rem;letter-spacing:.16em;color:var(--faint);min-height:20px}
-.solo-step{color:var(--gold2);letter-spacing:.2em}
+.solo-step{color:var(--gold2);letter-spacing:.2em;font-variant-numeric:tabular-nums}
 .solo-dots{display:flex;gap:6px;align-items:center}
 .solo-dots .dot{width:5px;height:5px;border-radius:50%;background:rgba(239,231,214,.2);transition:background .2s,box-shadow .2s}
 .solo-dots .dot.done{background:rgba(211,173,95,.7)}
@@ -1286,11 +1286,12 @@ body[data-theme="light"] .cardview-close,body[data-theme="paper"] .cardview-clos
 .stepper-sm button{width:28px;height:28px;font-size:.9rem}
 .stepper-sm output{min-width:44px}
 /* 无尽自动翻牌：顶栏状态胶囊 + 暂停态 */
-.solo-auto{font:inherit;font-size:.72rem;letter-spacing:.08em;color:var(--gold2);border:1px solid rgba(211,173,95,.55);
-  border-radius:99px;padding:3px 10px;background:rgba(211,173,95,.12);white-space:nowrap;cursor:pointer;
-  display:inline-flex;align-items:center;gap:.3em;transition:background .18s,color .18s,border-color .18s}
+.solo-auto{width:30px;height:30px;min-width:30px;flex:0 0 auto;display:inline-grid;place-items:center;padding:0;border-radius:50%;
+  font:inherit;color:var(--gold2);border:1px solid rgba(211,173,95,.55);background:rgba(211,173,95,.16);cursor:pointer;line-height:1}
+.auto-glyph{font-size:10px;line-height:1;letter-spacing:0;display:block}
 .solo-auto:hover{background:rgba(211,173,95,.24)}
-.solo-auto.on{background:var(--gold);border-color:var(--gold);color:#2a2110;font-weight:600}
+.solo-auto.on{background:var(--gold);border-color:var(--gold);color:#2a2110}
+.solo-auto.off{color:var(--dim);border-color:var(--line2);background:rgba(0,0,0,.18)}
 .solo-auto.paused{color:var(--dim);border-color:var(--line2);background:rgba(0,0,0,.18)}
 .reveal.auto-paused .solo-rail{transition:filter .25s}
 .reveal.auto-paused .solo-rail .rcard{filter:saturate(.82) brightness(.94)}
