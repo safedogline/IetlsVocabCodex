@@ -886,6 +886,7 @@ body[data-theme="light"] .overlay-actions .btn-primary,body[data-theme="paper"] 
 .dock-btn.active{background:linear-gradient(180deg,var(--goldA),var(--goldB));color:var(--on-gold)}
 html.is-shell .dock{justify-content:center;gap:2px}
 html.is-shell .dock-btn{background:transparent;color:rgba(239,231,214,.72);padding:7px 16px}
+html.is-shell body[data-theme="light"] .dock-btn,html.is-shell body[data-theme="paper"] .dock-btn{color:rgba(58,50,38,.92)}
 html.is-shell .dock-btn:hover{background:rgba(var(--shell-rgb),.32);color:var(--text)}
 html.is-shell .dock-btn.active,html.is-shell .dock-btn.active:hover{background:linear-gradient(180deg,var(--goldA),var(--goldB));color:var(--on-gold);font-weight:600}
 body[data-theme="light"] .dock-btn.active,body[data-theme="paper"] .dock-btn.active,
