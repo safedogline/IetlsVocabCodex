@@ -1286,3 +1286,10 @@ body[data-theme="light"] .save-code,body[data-theme="paper"] .save-code{backgrou
 .reveal.auto-paused .solo-rail{transition:filter .25s}
 .reveal.auto-paused .solo-rail .rcard{filter:saturate(.82) brightness(.94)}
 .rcard.auto-card{cursor:pointer}
+
+/* 顶栏状态胶囊：窄屏允许换行，避免挤爆 solo-bar */
+.solo-bar{flex-wrap:wrap;row-gap:4px}
+@media (max-width:520px){
+  .solo-auto{font-size:.64rem;padding:1px 6px;letter-spacing:.04em}
+  .solo-bar{gap:8px}
+}
