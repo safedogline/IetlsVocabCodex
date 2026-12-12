@@ -202,6 +202,7 @@
     if (out.level < 1) out.level = 1;
     var own = st.own || {};
     Object.keys(own).forEach(function (id) {
+      if (dangerKey(id)) return;
       var v = own[id];
       if (!byId[id]) return;
       if (typeof v === 'number') {
@@ -219,7 +220,7 @@
     });
     var w = st.w || {};
     Object.keys(w).forEach(function (id) {
-      if (!byId[id]) return;
+      if (dangerKey(id) || !byId[id]) return;
       var v = Number(w[id]);
       if (isFinite(v) && v >= 0 && v <= 1) out.w[id] = Math.round(v * 100) / 100;
     });
@@ -232,11 +233,11 @@
     var ach = st.ach || {};
     var known = {};
     ACH.forEach(function (a) { known[a.id] = 1; });
-    Object.keys(ach).forEach(function (k) { if (ach[k] && known[k]) out.ach[k] = 1; });
+    Object.keys(ach).forEach(function (k) { if (!dangerKey(k) && ach[k] && known[k]) out.ach[k] = 1; });
     var chal = st.chal || {};
     var cpass = chal.pass || {};
     Object.keys(cpass).forEach(function (id) {
-      if (!byId[id]) return;
+      if (dangerKey(id) || !byId[id]) return;
       var v = cpass[id];
       out.chal.pass[id] = typeof v === 'number' && isFinite(v) ? Math.floor(v) : 1;
     });
@@ -259,16 +260,65 @@
     var payload = { app: '词灵图鉴', v: 1, at: Date.now(), state: state };
     return SAVE_PREFIX + toB64(JSON.stringify(payload));
   }
+  var DANGER_KEYS = { '__proto__': 1, 'prototype': 1, 'constructor': 1 };
+  function dangerKey(k) { return DANGER_KEYS[String(k)] === 1; }
+  /* 递归删掉原型链相关的键：JSON 里的 "__proto__" 赋值会改掉对象原型（原型污染） */
+  function scrubDeep(v, depth) {
+    if (!v || typeof v !== 'object' || depth > 8) return v;
+    if (Array.isArray(v)) {
+      for (var i = 0; i < v.length; i += 1) v[i] = scrubDeep(v[i], depth + 1);
+      return v;
+    }
+    Object.keys(v).forEach(function (k) {
+      if (dangerKey(k)) { try { delete v[k]; } catch (e) {} return; }
+      v[k] = scrubDeep(v[k], depth + 1);
+    });
+    return v;
+  }
+  /* 二进制/控制字符嗅探：挡住把 zip/png 当存档拖进来的情况 */
+  function looksBinary(text) {
+    var n = Math.min(text.length, 4096), bad = 0;
+    for (var i = 0; i < n; i += 1) {
+      var c = text.charCodeAt(i);
+      if (c === 0) return true;
+      if (c < 9 || (c > 13 && c < 32)) bad += 1;
+    }
+    return n > 0 && bad / n > 0.02;
+  }
+  var IMPORT_MAX_FILE = 2 * 1024 * 1024;   /* 文件本身上限 2 MB */
+  var IMPORT_MAX_TEXT = 512 * 1024;        /* 解出来的文本上限 512 KB */
+  function validateSaveFile(f) {
+    if (!f) throw new Error('没有选择文件');
+    if (f.size > IMPORT_MAX_FILE) throw new Error('文件过大（上限 2 MB）');
+    var name = String(f.name || '').toLowerCase();
+    if (name && !/\.(txt|json)$/.test(name)) throw new Error('只接受 .txt / .json 存档文件');
+    if (f.type && !/^(text\/|application\/json)/.test(f.type)) throw new Error('文件类型不接受：' + f.type);
+  }
   function decodeSave(text) {
-    var pretty = String(text == null ? '' : text).trim();
+    var pretty = String(text == null ? '' : text).replace(/^\uFEFF/, '').trim();
     if (!pretty) throw new Error('存档码为空');
-    // 公网场景下先挡住超大输入，避免把几十兆字符串丢给 JSON.parse
-    if (pretty.length > 512 * 1024) throw new Error('存档码过大（超过 512 KB）');
-    // 也接受直接粘贴的 JSON 存档文件（{app, state} 或裸 state）
-    if (pretty.charAt(0) === '{') return normalizeSave(JSON.parse(pretty));
-    var t = pretty.replace(/\s+/g, '');
-    if (t.slice(0, SAVE_PREFIX.length) === SAVE_PREFIX) t = t.slice(SAVE_PREFIX.length);
-    return normalizeSave(JSON.parse(fromB64(t)));
+    if (pretty.length > IMPORT_MAX_TEXT) throw new Error('存档内容过大（超过 512 KB）');
+    if (looksBinary(pretty)) throw new Error('内容不像文本存档（可能是二进制文件）');
+    var obj;
+    if (pretty.charAt(0) === '[') throw new Error('存档格式不对（顶层要是一个对象，不能是数组）');
+    if (pretty.charAt(0) === '{') {
+      try { obj = JSON.parse(pretty); } catch (e) { throw new Error('不是合法的 JSON 存档'); }
+    } else {
+      var t = pretty.replace(/\s+/g, '');
+      if (t.slice(0, SAVE_PREFIX.length) === SAVE_PREFIX) t = t.slice(SAVE_PREFIX.length);
+      if (!/^[A-Za-z0-9+/=_-]+$/.test(t)) throw new Error('存档码里有非法字符');
+      var raw;
+      try { raw = fromB64(t); } catch (e) { throw new Error('存档码解不开（base64 或 UTF-8 损坏）'); }
+      if (looksBinary(raw)) throw new Error('存档内容不像文本（可能是二进制文件）');
+      try { obj = JSON.parse(raw); } catch (e) { throw new Error('存档码内容不是合法 JSON'); }
+    }
+    obj = scrubDeep(obj, 0);
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('存档格式不对（顶层要是一个对象）');
+    if (obj.state != null && (typeof obj.state !== 'object' || Array.isArray(obj.state))) throw new Error('存档里的 state 格式不对');
+    var st0 = obj.state && typeof obj.state === 'object' ? obj.state : obj;
+    var own0 = obj.own != null ? obj.own : st0.own;
+    if (own0 != null && (typeof own0 !== 'object' || Array.isArray(own0))) throw new Error('收藏数据格式不对');
+    return normalizeSave(obj);
   }
   function exportSave() {
     var code = encodeSave();
@@ -1012,6 +1062,7 @@
     solo.out = out;
     solo.pack = pack;
     solo.idx = 0;
+    autoPaused = false;   /* 新的一轮从"未暂停"开始 */
     revealEl.className = 'reveal solo';
     renderSolo();
   }
@@ -1370,6 +1421,23 @@
   function setAutoPaused(v) {
     autoPaused = !!v;
     scheduleAuto();
+  }
+  /* 切到别的页面/开设置/关弹层时，自动翻牌不该继续跑：
+     turnOff=false 只暂停（按钮显示"继续自动"），turnOff=true 直接关掉自动开关 */
+  function stopAuto(turnOff) {
+    /* 只有真在自动翻牌时才记"暂停"；页面初始化/切换路由时的 switchViews 不能把状态卡成暂停 */
+    if (!turnOff && !autoActive()) { clearAuto(); syncAutoUi(); return; }
+    clearAuto();
+    if (!ui.autoTurn) { syncAutoUi(); return; }
+    if (turnOff) {
+      ui.autoTurn = false;
+      autoPaused = false;
+      saveUI();
+      syncAutoSetting();
+      return;
+    }
+    autoPaused = true;
+    syncAutoUi();
   }
 
   function syncAutoSetting() {
@@ -2239,6 +2307,7 @@
   }
 
   function switchViews(name) {
+    stopAuto(false);
     ['home', 'challenge', 'binder', 'trophy', 'detail'].forEach(function (v) {
       var el = document.getElementById('view-' + v);
       if (el) el.hidden = v !== name;
@@ -2437,16 +2506,19 @@
     if (file) file.addEventListener('change', function () {
       var f = file.files && file.files[0];
       if (!f) return;
+      try { validateSaveFile(f); } catch (e) { toast(e.message || '文件不接受'); file.value = ''; return; }
       var reader = new FileReader();
       reader.onload = function () {
         try {
-          var st = importSave(String(reader.result || ''), false);
+          var text = String(reader.result || '');
+          if (text.length > IMPORT_MAX_TEXT) throw new Error('文件内容过大（超过 512 KB）');
+          var st = importSave(text, false);
           toast('已从文件导入 · ' + importParts(st));
         } catch (e) { toast('文件读不出来：' + (e && e.message ? e.message : '格式不对')); }
+        file.value = '';
       };
-      reader.onerror = function () { toast('文件读取失败'); };
+      reader.onerror = function () { toast('文件读取失败'); file.value = ''; };
       reader.readAsText(f, 'utf-8');
-      file.value = '';
     });
     window.__saveAPI = {
       export: encodeSave,
@@ -2456,10 +2528,13 @@
       snapshot: function () { return JSON.parse(JSON.stringify(state)); },
       storageOK: storageOK,
       key: KEY,
+      validateFile: validateSaveFile,
+      limits: { file: IMPORT_MAX_FILE, text: IMPORT_MAX_TEXT },
     };
   }
 
   function openSettings() {
+    stopAuto(false);
     if (window.__syncBarH) window.__syncBarH();
     var m = document.getElementById('settingsModal');
     if (!m) return;
