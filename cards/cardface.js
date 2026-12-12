@@ -96,8 +96,7 @@
         '<div class="art-inner">' + art + '<span class="art-sheen"></span></div>' +
         '<i class="ac tl"></i><i class="ac tr"></i><i class="ac bl"></i><i class="ac br"></i>' +
         '<span class="frame-gem"></span></div>' +
-      '<div class="phon-row"><span class="ipa">' + esc(ipa) + '</span>' +
-        (c.p ? '<span class="pos">' + esc(c.p) + '</span>' : '') + '</div>' +
+      '<div class="phon-row"><span class="ipa">' + esc(ipa) + '</span></div>' +
       '<div class="word' + wordCls + '">' + esc(c.w) + '</div>' +
       '<div class="rule solid"></div>' +
       '<div class="meaning-row"><span class="meaning' + meanCls + '">' + esc(sense.m) + '</span></div>' +

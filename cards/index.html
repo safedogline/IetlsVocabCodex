@@ -311,27 +311,6 @@ html.booting{overflow:hidden}
 <script src="cardface.js"></script>
 <script src="pack-covers.js"></script>
   <script src="game.js"></script>
-<script>
-/* 首屏之后再拉三块大资源（图标 2.0MB / 例句 1.1MB / 成就徽章），逐个加载并按需重渲染 */
-(function () {
-  var list = [['icons.js', 'icons'], ['examples.js', 'examples'], ['ach-art.js', 'ach-art']];
-  var i = 0;
-  function next() {
-    if (i >= list.length) return;
-    var it = list[i++];
-    var s = document.createElement('script');
-    s.src = it[0];
-    s.async = false;
-    s.onload = function () {
-      try { document.dispatchEvent(new CustomEvent('codex-asset', { detail: it[1] })); } catch (e) {}
-      next();
-    };
-    s.onerror = function () { next(); };
-    document.body.appendChild(s);
-  }
-  function start() { setTimeout(next, 140); }
-  if (window.requestAnimationFrame) requestAnimationFrame(start); else start();
-})();
-</script>
+<!-- 懒加载由 boot.js 负责（内联脚本会被 CSP 拦截） -->
 </body>
 </html>

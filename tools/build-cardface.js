@@ -69,6 +69,14 @@ const base = `/* 词灵图鉴 · 卡面（生产稿 1000×1520）作用域样式
 .cf .footer .tag-right.is-dupe{ color:#9aa3ad; }
 `;
 
-const out = base + rules.join('\n') + '\n';
+let out = base + rules.join('\n') + '\n';
+/* 字号行高修正：生产稿 .word 用 line-height:1 且负字距，会导致 scrollHeight 比 clientHeight
+   大 6px（体检 v2 发现），部分字形/重音会被裁掉。统一给 1.12 行高并取消负字距。 */
+out = out.replace('text-align:center; font:700 96px/1 var(--serif-en); letter-spacing:-1px;',
+  'text-align:center; font:700 96px/1.12 var(--serif-en); letter-spacing:0;')
+  .replace('.cf .word.long{font-size:74px; letter-spacing:-1.5px;}', '.cf .word.long{font-size:74px; letter-spacing:0;}')
+  .replace('.cf .word{top:810px; font-size:100px; line-height:1.02;}', '.cf .word{top:810px; font-size:100px; line-height:1.12;}')
+  .replace('.cf .word.long{font-size:78px; letter-spacing:-1px;}', '.cf .word.long{font-size:78px; letter-spacing:0;}');
+out += '\n.cf .word,.cf .word.long,.cf .meaning,.cf .meaning.long,.cf .ex-en,.cf .ex-cn{overflow:visible;text-overflow:clip;padding-bottom:.06em;}\n';
 fs.writeFileSync(path.join(root, 'cards', 'cardface.css'), out);
 console.log('rules', rules.length, 'bytes', out.length);

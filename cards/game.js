@@ -2066,9 +2066,11 @@
       if (raw && typeof raw.scale === 'number' && isFinite(raw.scale)) ui.scale = Math.min(1.5, Math.max(.85, raw.scale));
       else if (inShell()) ui.scale = 1.15;
       if (raw && typeof raw.theme === 'string') ui.theme = raw.theme;
-      // 一次性迁移：老版本默认是"夜馆"，统一改到新默认"雪白"；之后用户自己选的会记住
+      if (raw && raw.skin2) ui.skin2 = 1;
+      // 一次性迁移：老版本默认是"夜馆"，统一改到新默认"雪白"。
+      // 只在 skin2 标记还没落盘时执行一次；之后用户主动选的"夜馆"必须被记住。
       if (raw && raw.theme === 'night' && !raw.skin2) { ui.theme = 'light'; ui.skin2 = 1; }
-      else if (raw && raw.theme && raw.theme !== 'night') ui.skin2 = 1;
+      else if (raw && !raw.skin2) ui.skin2 = 1;
       if (raw && typeof raw.glass === 'number' && isFinite(raw.glass)) ui.glass = Math.min(1, Math.max(0, raw.glass));
       if (raw && typeof raw.example === 'boolean') ui.example = raw.example;
       if (raw && typeof raw.cardSize === 'number' && isFinite(raw.cardSize)) ui.cardSize = Math.min(1.6, Math.max(.7, raw.cardSize));
