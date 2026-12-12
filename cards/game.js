@@ -1463,12 +1463,25 @@
     var list;
     if (binder.q) {
       var q = binder.q.toLowerCase();
-      list = ALL.filter(function (c) {
-        return c.w.toLowerCase().indexOf(q) >= 0 ||
-          (c.a && c.a.join(' ').toLowerCase().indexOf(q) >= 0) ||
-          (c.m && c.m.toLowerCase().indexOf(q) >= 0) ||
-          (c.gu && c.gu.join(' ').toLowerCase().indexOf(q) >= 0);
-      });
+      /* 英文查询只按"词"匹配并分级排序：完全等于 > 前缀 > 包含，避免同组词/释义把整簇都带出来 */
+      if (/^[a-z][a-z'\- ]*$/.test(q)) {
+        var hits = [];
+        for (var qi = 0; qi < ALL.length; qi++) {
+          var qc = ALL[qi], qw = qc.w.toLowerCase(), qp = qw.indexOf(q);
+          if (qp < 0) continue;
+          hits.push([qw === q ? 0 : qp === 0 ? 1 : 2, qw.length, qc.w, qc]);
+        }
+        hits.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0); });
+        list = hits.map(function (h) { return h[3]; });
+      } else {
+        list = ALL.filter(function (c) {
+          if (c.m && c.m.toLowerCase().indexOf(q) >= 0) return true;
+          if (c.a && c.a.join(' ').toLowerCase().indexOf(q) >= 0) return true;
+          var sl = sensesOf(c);
+          for (var si = 0; si < sl.length; si++) if (sl[si].m.toLowerCase().indexOf(q) >= 0) return true;
+          return false;
+        });
+      }
     } else if (binder.topic !== null) {
       list = byTopic[binder.topic];
     } else {
