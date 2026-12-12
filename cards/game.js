@@ -770,23 +770,52 @@
       });
     });
     bindTear();
+    fitPack();
+    requestAnimationFrame(fitPack);
   }
+
+  window.addEventListener('resize', function () {
+    if (overlay.hidden) return;
+    if (!packStage.hidden) fitPack();
+    if (!revealWrap.hidden && solo.out) sizeSoloCards(solo.rail);
+  });
 
   /* 卡包撕口：一条锯齿缝，把包分成上下两半 */
   /* 卡包要明显比卡牌大一圈：先按视口估算这一屏卡牌会有多宽，包取 1.34×，
      再用「能塞进这一屏」的上限收一收，最后保证不低于卡牌的 1.14×。 */
-  function packWidthFor() {
+  /* 开包页的"主角"尺寸：按这一屏真正剩下的高度算。
+     旧算法只看视口高度、不扣底部抽卡按钮和保底条，1024×700 这种本子上
+     包能占 65% 屏高、按钮直接被挤出可视区（用户反馈"点卡包后显示太大"）。
+     现在：可用高 = overlay-body 高 − 底部操作区高 − 提示文字/间距；
+     包高取这个值、再受宽度和 520px 上限约束；卡片宽 = 包宽 ÷ 1.16，
+     保证任何窗口下"包都比卡大一圈"，又永远不用滚动。 */
+  function heroPackW() {
     var vh = window.innerHeight || 640;
-    var ovW = (overlay.clientWidth || window.innerWidth || 360);
-    var cap = cardWidthCap();
-    var cardW = Math.min(cap, Math.max(160, (vh - 230) * 57 / 87));
-    /* 卡包必须明显比卡牌大：以“卡牌最大宽度”为基准，再受窗口宽高约束，
-       但无论如何不低于卡牌宽度的 1.18 倍，避免小窗口里包比卡还小。 */
-    var want = Math.max(cardW * 1.34, cap * 1.3);
-    var fitW = ovW - 40;
-    var fitH = (vh - 150) * 240 / 340;
-    var w = Math.min(want, fitW, Math.max(fitH, cap * 1.18));
-    return Math.round(Math.max(cap * 1.18, w));
+    var ovW = overlay.clientWidth || window.innerWidth || 360;
+    var body = overlay.querySelector('.overlay-body');
+    var bodyH = body ? body.clientHeight : (vh - 40);
+    var actH = actionsEl ? actionsEl.offsetHeight : 220;
+    var availH = Math.max(150, bodyH - actH - 62);
+    var availW = Math.max(150, (body ? body.clientWidth : ovW) - 40);
+    var h = Math.min(availH, availW * 340 / 240, vh * 0.54, 520);
+    h = Math.max(150, h);
+    return Math.round(h * 240 / 340);
+  }
+  function packWidthFor() { return heroPackW(); }
+  /* 卡面能有多大：跟包同一条高度预算（54% 视口高），再除 1.16 保证包比卡大 */
+  function heroCardW() {
+    var vh = window.innerHeight || 640;
+    var body = overlay.querySelector('.overlay-body');
+    var availW = Math.max(150, (body ? body.clientWidth : (window.innerWidth || 360)) - 40);
+    var h = Math.min(vh * 0.54, availW * 340 / 240, 520);
+    return Math.round(h * 240 / 340 / 1.16);
+  }
+  function fitPack() {
+    var scene = packStage.querySelector('.pk-scene');
+    if (!scene) return;
+    scene.style.setProperty('--pk-w', heroPackW() + 'px');
+    var wrap = document.getElementById('packBig');
+    if (wrap) wrap.style.removeProperty('width');
   }
 
   function buildPackScene(pack, topic) {
@@ -805,7 +834,7 @@
       var fx = 6 + f * 11 + (f % 2 ? 3 : 0);
       fibers += '<i class="pk-fiber" style="left:' + fx + '%;top:' + (56.6 + (f % 3) * 2.2).toFixed(1) + '%;height:' + (6 + (f % 4) * 4) + 'px;rotate:' + (f % 2 ? 14 : -18) + 'deg"></i>';
     }
-    return '<div class="pk-scene" style="--pk-w:' + packWidthFor() + 'px">' +
+    return '<div class="pk-scene" style="--pk-w:' + Math.min(packWidthFor(), 420) + 'px">' +
       '<div class="pk-glow"></div>' +
       '<div class="pk-wrap breathe" id="packBig">' +
         '<div class="pk-half pk-bot" style="clip-path:' + botClip + '">' + svg + '</div>' +
@@ -1104,6 +1133,8 @@
     /* 手机上原来 244px 的固定上限会让卡显得像公仔牌：窄屏改按可用宽度放大 */
     var capW = window.innerWidth <= 640 ? Math.max(cardWidthCap(), Math.min(availW, 360)) : cardWidthCap();
     var w = Math.min(availW, budget * 57 / 87, capW);
+    /* 包必须比卡大：小屏/矮窗口按包宽反推卡宽（包宽÷1.16） */
+    w = Math.min(w, heroCardW());
     if (w < 140) w = Math.max(Math.min(140, availW), 0);
     rail.style.setProperty('--cardw', Math.round(w) + 'px');
   }
