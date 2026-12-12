@@ -1185,7 +1185,9 @@
       }, 1020);
     });
     /* 义项卡横排：不显示滚动条；手机在卡面上左右滑，PC 在卡面上滚轮上下＝左右切换 */
-    if (senses.length > 1) bindRailSwitch(rail, senses.length);
+    /* 滚轮/横拖翻卡：单词只有一个义项时也要绑，否则单义词滚轮完全没反应，
+       表现就是"有时能翻、有时翻不动"（取决于抽到的词是不是多义词）。 */
+    bindRailSwitch(rail, Math.max(1, senses.length));
     /* 连续翻：滑到最后一张还在往前滑 → 下一个词；滑到第一张还在往回滑 → 上一个词 */
     bindSoloSwipe(rail, senses.length);
     /* 手机上左右滑动看义项，不要因为滑动触发"下一张" */
