@@ -202,7 +202,7 @@
 .cf .ex-en{display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
   font:400 68px/1.13 var(--serif-en); color:var(--ex-ink); text-align:left;}
 .cf .ex-en b{font-weight:700;}
-.cf .ex-cn{display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font:500 60px/1.2 var(--serif-cn); color:var(--ex-ink); opacity:.96; margin-top:5px; letter-spacing:0; white-space:normal;}
+.cf .ex-cn{display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font:500 72px/1.34 var(--serif-cn); color:var(--ex-ink); opacity:.96; margin-top:12px; letter-spacing:0; white-space:normal; text-align:left;}
 .cf .footer{position:absolute; left:60px; right:60px; bottom:8px; height:30px; z-index:6;
   display:flex; align-items:center; justify-content:space-between; gap:14px;
   font:600 40px/1 var(--serif-cn); letter-spacing:1.2px; color:var(--ink); opacity:.92;}
@@ -326,8 +326,8 @@
 .cf .meaning.long{font-size:76px; letter-spacing:0;}
 .cf .rule.dashed{top:1052px;}
 .cf .example{top:1064px; height:382px; padding:6px 24px; overflow:hidden;}
-.cf .ex-en{font-size:34px; line-height:1.16; display:block; overflow:visible; -webkit-line-clamp:unset; -webkit-box-orient:initial;}
-.cf .ex-cn{font-size:29px; line-height:1.2; display:block; overflow:visible; -webkit-line-clamp:unset; -webkit-box-orient:initial; margin-top:4px;}
+.cf .ex-en{font-size:41px; line-height:1.24; display:block; overflow:visible; -webkit-line-clamp:unset; -webkit-box-orient:initial;}
+.cf .ex-cn{font-size:35px; line-height:1.34; display:block; overflow:visible; -webkit-line-clamp:unset; -webkit-box-orient:initial; margin-top:12px; text-align:left;}
 .cf .footer{font-size:38px; bottom:8px;}
 .cf .meaning{overflow:hidden; text-overflow:clip; white-space:nowrap;}
 .cf .footer{bottom:24px; height:38px; font-size:36px;}
