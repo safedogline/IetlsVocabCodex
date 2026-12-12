@@ -24,8 +24,11 @@ for (const m of meta) if (m.hexcode && !m.skintone) emojiOf.set(m.hexcode.toUppe
 global.window = global.window || {};
 require(path.join(ROOT, 'cards', 'data.js'));
 require(path.join(ROOT, 'cards', 'senses.js'));
+require(path.join(ROOT, 'cards', 'senses-by-id.js'));
 const CARDS = global.window.CARDS;
 const SENSES = global.window.CARD_SENSES;
+const SENSES_BY_ID = global.window.CARD_SENSES_BY_ID || {};
+const sensesOf = (c) => SENSES_BY_ID[String(c.i)] || SENSES[c.w] || [];
 
 // gloss -> query key: strip POS tags, parentheticals, 使/把/被, trailing punctuation
 function qkey(g) {
@@ -52,7 +55,7 @@ async function run(topicArg, fetchDefs) {
     const rows = [];
     let fetched = 0, miss = 0;
     for (const c of cards) {
-      const list = SENSES[String(c.w).toLowerCase()] || [];
+      const list = sensesOf(c);
       for (let i = 0; i < list.length; i++) {
         const [sense, hex] = list[i];
         let def = '';

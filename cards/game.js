@@ -874,6 +874,8 @@
   /* 例句按义项取；没有义项例句时退回整词例句 */
   function exFor(c, idx) {
     var EXS = window.CARD_EXAMPLES || {}; /* 例句包懒加载，现取 */
+    var byId = (window.CARD_EXAMPLES_BY_ID || {})[String(c.i)];
+    if (byId && byId[idx] && byId[idx][0]) return { en: byId[idx][0], cn: byId[idx][1] || '' };
     var arr = EXS[String(c.w).toLowerCase()];
     if (arr && arr[idx] && arr[idx][0]) return { en: arr[idx][0], cn: arr[idx][1] || '' };
     return c.ex ? { en: c.ex, cn: c.ez || '' } : null;
@@ -883,7 +885,10 @@
   var USE_FACE = !/[?&]face=old/.test(location.search);
 
   function sensesOf(c) {
-    var arr = SENSES[String(c.w).toLowerCase()];
+    /* 同形词（如 core=中心/核心 与 core=果核）在按词表里会串义，
+       这些卡用 cards/senses-by-id.js 的按卡覆盖表，其余卡仍走按词表。 */
+    var ov = (window.CARD_SENSES_BY_ID || {})[String(c.i)];
+    var arr = (ov && ov.length) ? ov : SENSES[String(c.w).toLowerCase()];
     if (!arr || !arr.length) return [{ m: c.m, h: null }];
     return arr.map(function (s) { return { m: s[0], h: s[1] }; });
   }
@@ -896,7 +901,7 @@
       var stFlag = /(^| )solo/.test(extraCls || '') ? (isNew ? 1 : 0) : '';
       return '<div class="rcard ' + (extraCls || '') + (isNew ? ' new' : ' dupe') + '" data-sense="' + idx + '">' +
         '<div class="rcard-inner"><div class="rcard-face rcard-front" style="--paper:' + topic.pal[3] + '">' +
-        '<div class="cf-host" data-cf="' + esc(c.w) + '|' + idx + '|' + stFlag + '|' + totalN + '"></div>' +
+        '<div class="cf-host" data-cf-id="' + c.i + '" data-cf="' + esc(c.w) + '|' + idx + '|' + stFlag + '|' + totalN + '"></div>' +
         '</div></div></div>';
     }
     var rc = RAR[c.r] || {};
@@ -1565,7 +1570,7 @@
       '<div class="detail">' +
       '<div class="detail-art">' +
       (USE_FACE && window.CARDFACE
-        ? '<div class="cf-host cf-detail" data-cf="' + esc(c.w) + '|' + si + '||' + senses.length + '"></div>'
+        ? '<div class="cf-host cf-detail" data-cf-id="' + c.i + '" data-cf="' + esc(c.w) + '|' + si + '||' + senses.length + '"></div>'
         : artArt(c, cur, si) +
           '<div class="detail-sense">' + (senses.length > 1 ? '<i>' + (si + 1) + '/' + senses.length + '</i>' : '') + esc(cur.m) + '</div>' +
           '<div class="rar-line"><span style="color:' + rcolor(rar) + '">' + rshort(rar) + ' · ' + (RAR[rar] ? RAR[rar].label : '') + '</span><span class="dim">' + topic.n + ' / ' + (c.i) + '</span></div>') +

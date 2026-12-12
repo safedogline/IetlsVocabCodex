@@ -49,6 +49,8 @@
   }
 
   function exOf(c, idx) {
+    var byId = window.CARD_EXAMPLES_BY_ID && window.CARD_EXAMPLES_BY_ID[String(c.i)];
+    if (byId && byId[idx]) return { en: byId[idx][0], cn: byId[idx][1] };
     var by = window.CARD_EXAMPLES && window.CARD_EXAMPLES[String(c.w).toLowerCase()];
     if (by && by[idx]) return { en: by[idx][0], cn: by[idx][1] };
     if (c.ex) return { en: c.ex, cn: '' };
@@ -142,6 +144,7 @@
 
   /* 把 game.js 刚插进 DOM 的 [data-cf="word|idx|new|total"] 宿主挂上卡面 */
   var cardMap = null;
+  var cardIdMap = null;
   function cardOf(word) {
     if (!cardMap) {
       cardMap = {};
@@ -151,6 +154,14 @@
     }
     return cardMap[String(word || '').toLowerCase()] || null;
   }
+  /* 同形词（core=中心 / core=果核）按词查会拿到"另一个自己"，宿主带 data-cf-id 时以卡号为准 */
+  function cardOfId(id) {
+    if (!cardIdMap) {
+      cardIdMap = {};
+      (window.CARDS && window.CARDS.cards || []).forEach(function (c) { cardIdMap[String(c.i)] = c; });
+    }
+    return cardIdMap[String(id)] || null;
+  }
 
   function attachAll(root, force) {
     var nodes = (root || document).querySelectorAll('[data-cf]');
@@ -159,10 +170,12 @@
 
   function mountNode(el, force) {
       var parts = String(el.getAttribute('data-cf') || '').split('|');
-      var c = cardOf(parts[0]);
+      var cid = el.getAttribute('data-cf-id');
+      var c = cid ? cardOfId(cid) : cardOf(parts[0]);
       if (!c) return;
       var idx = parseInt(parts[1], 10) || 0;
-      var arr = (window.CARD_SENSES || {})[String(c.w).toLowerCase()] || [[c.m, null]];
+      var ov = (window.CARD_SENSES_BY_ID || {})[String(c.i)];
+      var arr = (ov && ov.length ? ov : (window.CARD_SENSES || {})[String(c.w).toLowerCase()]) || [[c.m, null]];
       idx = Math.min(idx, arr.length - 1);
       var sense = { m: arr[idx][0], h: arr[idx][1] };
       var box = el.parentElement && el.parentElement.clientWidth;

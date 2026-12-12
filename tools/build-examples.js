@@ -20,12 +20,21 @@ const SRC = path.join(ROOT, 'tools', 'examples.tsv');
 global.window = global.window || {};
 require(path.join(ROOT, 'cards', 'data.js'));
 require(path.join(ROOT, 'cards', 'senses.js'));
+require(path.join(ROOT, 'cards', 'senses-by-id.js'));
 const CARDS = global.window.CARDS;
 const SENSES = global.window.CARD_SENSES;
+const SENSES_BY_ID = global.window.CARD_SENSES_BY_ID || {};
+const sensesOf = (c) => SENSES_BY_ID[String(c.i)] || SENSES[c.w] || [];
 
 const byWord = new Map();
 for (const c of CARDS.cards) byWord.set(String(c.w).toLowerCase(), c);
-const senseCount = (w) => (SENSES[w] || []).length || 1;
+const senseCount = (w) => {
+  const list = SENSES[w] || [];
+  if (list.length) return list.length;
+  const c = byWord.get(String(w).toLowerCase());
+  const ov = c ? SENSES_BY_ID[String(c.i)] : null;
+  return (ov && ov.length) || 1;
+};
 
 const IRREG = {
   hang: ['hung'], mislead: ['misled'], shrink: ['shrank', 'shrunk'], withdraw: ['withdrew', 'withdrawn'],

@@ -22,7 +22,7 @@ function readKey() {
   return m ? m[1].replace(/['"]/g, '') : '';
 }
 
-const jobs = fs.readFileSync(path.join(root, 'tools/artgen/jobs.jsonl'), 'utf8').split('\n').filter(Boolean).map(JSON.parse);
+const jobs = fs.readFileSync(path.join(root, process.env.JOB_FILE || 'tools/artgen/jobs.jsonl'), 'utf8').split('\n').filter(Boolean).map(JSON.parse);
 
 let pick;
 const spec = process.argv[2] || '';
@@ -45,6 +45,7 @@ if (fs.existsSync(path.join(root, 'tools/artgen/regen.log.jsonl'))) {
     try { const o = JSON.parse(line); if (o.verdict === 'ok') okKeys.add(o.key); else okKeys.delete(o.key); } catch (e) {}
   }
 }
+if (process.env.IGNORE_OK === '1') okKeys.clear();
 pick = pick.filter(j => !okKeys.has(j.key));
 console.log('targets', pick.length, 'conc', CONC, 'skip-ok', okKeys.size);
 
