@@ -743,6 +743,10 @@ window.CARD_ART = (function () {
       '<clipPath id="pbk' + uid + '"><rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" rx="10"/></clipPath>' +
     '</defs>';
 
+    /* 全幅纸底：避免透明边（深色皮肤下会透出黑底/穿模） */
+    s2 += '<rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="9" fill="url(#kg' + uid + ')"/>';
+    s2 += '<rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="9" fill="none" stroke="' + EDGE + '" stroke-width=".9" opacity=".55"/>';
+
     /* 袋身：淡卡其纸 */
     s2 += '<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" rx="10" fill="url(#kg' + uid + ')"/>';
 
