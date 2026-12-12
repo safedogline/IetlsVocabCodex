@@ -72,7 +72,8 @@
     var pool = poolFor(pack);
     /* 整包都衰减到 0：刷新回 100% */
     if (packWeightsAllZero(pool)) resetPackWeights(pool);
-    function ok(c) { return cardWeight(c.i) > 0 && !(exclude && (exclude[c.i] || exclude['w:' + c.w])); }
+    function avoided(c) { return !!(exclude && (exclude[c.i] || exclude['w:' + c.w])); }
+    function ok(c) { return cardWeight(c.i) > 0 && !avoided(c); }
     function byRar(r, test) { return pool.filter(function (c) { return c.r === r && test(c); }); }
     function anyRar(test) {
       var order = ['SSR', 'SR', 'R', 'N', 'UR'], l = [];
@@ -82,14 +83,23 @@
     var list = byRar(rarity, ok);
     if (!list.length) list = anyRar(ok);
     if (!list.length) {
-      /* 权重都衰减到 0 了：先刷新权重，再按「回避」规则重挑，
+      /* 权重衰减到 0：先刷新权重，再按「回避」规则重挑，
          不能直接丢掉回避，否则会把最后几张有权的卡反复刷出来 */
       resetPackWeights(pool);
       list = byRar(rarity, ok);
       if (!list.length) list = anyRar(ok);
     }
-    if (!list.length) list = byRar(rarity, function () { return true; });
-    if (!list.length) list = pool;
+    if (!list.length) {
+      /* 稀有度挑不到：退到"整包还没出过的卡"里挑（硬约束，不重复） */
+      var fresh = pool.filter(function (c) { return !avoided(c); });
+      if (fresh.length) list = fresh;
+    }
+    if (!list.length) {
+      /* 整包在这一轮里已经全部出过一遍：才允许重复（并按权重衰减） */
+      openedExhausted = true;
+      list = byRar(rarity, function () { return true; });
+      if (!list.length) list = pool;
+    }
     return pickWeighted(list) || list[Math.floor(Math.random() * list.length)];
   }
 
@@ -360,6 +370,18 @@
     return { kind: 'ink', amount: cost };
   }
 
+  /* 一次开包会话里出过的卡：只有关掉开包页（closeOverlay）才清空。
+     规则：同一个卡包连续开多少次，都不允许重复出同一张卡；
+     关掉再打开＝新会话，才允许重复，且按权重衰减降低概率。 */
+  var openedSeen = {};
+  var openedExhausted = false;
+
+  function markOpened(card) {
+    if (!card) return;
+    openedSeen[card.i] = 1;
+    openedSeen['w:' + card.w] = 1;
+  }
+
   function pullOne(pack, opts) {
     var endless = !!(opts && opts.endless);
     var rarity;
@@ -398,12 +420,14 @@
     var results = [], totalRefund = 0, newCount = 0;
     /* 本包互斥 + 最近 8 张回避，避免同一包连出两张、或上一包刚出过又立刻再来 */
     var seen = {};
+    Object.keys(openedSeen).forEach(function (k) { seen[k] = 1; });
     (state.recent || []).forEach(function (id) { seen[id] = 1; if (byId[id]) seen['w:' + byId[id].w] = 1; });
     for (var i = 0; i < n; i++) {
       var r = pullOne(pack, { endless: endless, exclude: seen });
       if (!r) break;
       results.push(r);
       seen[r.card.i] = 1; seen['w:' + r.card.w] = 1;
+      markOpened(r.card);
       totalRefund += r.refund;
       if (r.isNew) newCount++;
     }
@@ -412,6 +436,10 @@
       state.recent.unshift(x.card.i);
     });
     state.recent = (state.recent || []).slice(0, 8);
+    if (openedExhausted) {
+      openedExhausted = false;
+      toast('这个卡包本轮已经全部抽过一遍了，再抽会开始重复（关掉重开可重置）');
+    }
     if (!endless) { state.packs++; checkAchievements(); }
     save();
     refreshHud();
@@ -1457,6 +1485,8 @@
   function closeOverlay() {
     clearAuto();
     autoPaused = false;
+    openedSeen = {};
+    openedExhausted = false;
     overlay.hidden = true;
     syncLock();
     revealWrap.hidden = true;
