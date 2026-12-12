@@ -1286,8 +1286,11 @@ body[data-theme="light"] .cardview-close,body[data-theme="paper"] .cardview-clos
 .stepper-sm button{width:28px;height:28px;font-size:.9rem}
 .stepper-sm output{min-width:44px}
 /* 无尽自动翻牌：顶栏状态胶囊 + 暂停态 */
-.solo-auto{font-size:.72rem;letter-spacing:.08em;color:var(--gold2);border:1px solid rgba(211,173,95,.55);
-  border-radius:99px;padding:2px 9px;background:rgba(211,173,95,.12);white-space:nowrap}
+.solo-auto{font:inherit;font-size:.72rem;letter-spacing:.08em;color:var(--gold2);border:1px solid rgba(211,173,95,.55);
+  border-radius:99px;padding:3px 10px;background:rgba(211,173,95,.12);white-space:nowrap;cursor:pointer;
+  display:inline-flex;align-items:center;gap:.3em;transition:background .18s,color .18s,border-color .18s}
+.solo-auto:hover{background:rgba(211,173,95,.24)}
+.solo-auto.on{background:var(--gold);border-color:var(--gold);color:#2a2110;font-weight:600}
 .solo-auto.paused{color:var(--dim);border-color:var(--line2);background:rgba(0,0,0,.18)}
 .reveal.auto-paused .solo-rail{transition:filter .25s}
 .reveal.auto-paused .solo-rail .rcard{filter:saturate(.82) brightness(.94)}

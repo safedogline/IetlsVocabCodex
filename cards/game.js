@@ -174,10 +174,31 @@
     if (!st || typeof st !== 'object') throw new Error('存档内容为空');
     var out = fresh();
     var LIM = { level: 9999, xp: 5000000, ink: 10000000, ticket: 9999, starTicket: 9999, pity: 999, ssrPity: 999, pulls: 1000000, packs: 1000000, tenDone: 1000000, born: 4102444800000 };
+    /* 旧版本存档码字段名不一样（drops/exp/lv…）：做一次别名兼容，
+       否则老码导入后墨滴/等级会被 normalize 回初始值（= 用户说的"没导入"） */
+    var ALIAS = {
+      ink: ['ink', 'drops', 'drip', 'mo', 'inkdrops', 'inkDrops'],
+      level: ['level', 'lv'],
+      xp: ['xp', 'exp', 'expPoints'],
+      ticket: ['ticket', 'tickets', 'coupon'],
+      starTicket: ['starTicket', 'starTickets', 'star'],
+    };
+    var givenKeys = {};
     Object.keys(LIM).forEach(function (k) {
-      var v = Number(st[k]);
+      var raw = st[k];
+      if (raw == null && ALIAS[k]) {
+        for (var ai = 0; ai < ALIAS[k].length; ai += 1) {
+          var cand = ALIAS[k][ai];
+          if (st[cand] != null) { raw = st[cand]; break; }
+        }
+      }
+      if (raw == null) return;
+      givenKeys[k] = 1;
+      var v = Number(raw);
       if (isFinite(v) && v >= 0) out[k] = Math.min(LIM[k], Math.floor(v));
     });
+    /* 非枚举字段：告诉 importSave 这份码里到底带了哪些项 */
+    try { Object.defineProperty(out, '_given', { value: givenKeys, enumerable: false }); } catch (e) {}
     if (out.level < 1) out.level = 1;
     var own = st.own || {};
     Object.keys(own).forEach(function (id) {
@@ -279,17 +300,19 @@
         state.chal.pass[id] = a ? Math.min(a, b) : b;
       });
       if (state.chal.active == null && next.chal.active != null) state.chal.active = next.chal.active;
-      state.ink = Math.max(state.ink, next.ink);
-      state.ticket = Math.max(state.ticket, next.ticket);
-      state.starTicket = Math.max(state.starTicket, next.starTicket);
-      state.xp = Math.max(state.xp, next.xp);
-      state.level = Math.max(state.level, next.level);
-      state.pity = Math.max(state.pity || 0, next.pity || 0);
-      state.ssrPity = Math.max(state.ssrPity || 0, next.ssrPity || 0);
+      var g1 = (next && next._given) || {};
+      ['ink', 'ticket', 'starTicket', 'xp', 'level', 'pity', 'ssrPity'].forEach(function (k) {
+        if (g1[k]) state[k] = Math.max(state[k] || 0, next[k] || 0);
+      });
       state.pulls += next.pulls;
       state.packs += next.packs;
     } else {
+      var keep = {}, g2 = (next && next._given) || {};
+      ['ink', 'ticket', 'starTicket', 'xp', 'level', 'pity', 'ssrPity'].forEach(function (k) {
+        if (!g2[k]) keep[k] = state[k];
+      });
       state = next;
+      Object.keys(keep).forEach(function (k) { state[k] = keep[k]; });
     }
     save();
     refreshAll();
@@ -1151,9 +1174,17 @@
       '<span class="solo-step">' + (endlessMode ? '无尽 · 第 ' + (i + 1) + ' 张' : (i + 1) + ' / ' + n) + '</span>' +
       (endlessMode ? '' : '<span class="solo-dots">' + dots + '</span>') +
       (senses.length > 1 ? '<span class="solo-senses" aria-hidden="true">' + sdots + '</span>' : '') +
-      (ui.autoTurn && endlessMode ? '<span class="solo-auto" id="soloAuto"></span>' : '') +
+      (endlessMode ? '<button type="button" class="solo-auto" id="autoToggle"></button>' : '') +
       '<span class="solo-rar" style="--rc:' + rc.color + '">' + (rc.short || c.r) + '</span>' +
       '</div>';
+    var autoBtn = document.getElementById('autoToggle');
+    if (autoBtn) {
+      autoBtn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        toggleAuto();
+      });
+    }
     revealEl.className = 'reveal solo';
     revealEl.innerHTML = '';
     if (senses.length > 1) {
@@ -1187,6 +1218,7 @@
     revealEl.appendChild(rail);
     solo.card = rail;
     solo.rail = rail;
+    solo.si = 0;
     sizeSoloCards(rail);
     if (USE_FACE && window.CARDFACE) window.CARDFACE.attachAll(rail, true);
     /* 卡背 → 翻牌：第一张翻到正面的一刻播稀有度仪式 */
@@ -1276,16 +1308,54 @@
     if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
   }
 
+  function autoLabel(btn) {
+    if (!ui.autoTurn) { btn.textContent = '▶ 自动翻牌'; btn.title = '开始自动翻牌（' + ui.autoSec + ' 秒一张）'; return; }
+    if (autoPaused) { btn.textContent = '▶ 继续自动'; btn.title = '继续自动翻牌'; return; }
+    var total = 1, here = 1;
+    if (solo.out) {
+      var res = solo.out.results[solo.idx];
+      var senses = res ? sensesOf(res.card) : [];
+      total = Math.max(1, senses.length);
+      here = Math.min(total, (typeof solo.si === 'number' ? solo.si : 0) + 1);
+    }
+    btn.textContent = total > 1 ? '❚❚ 取消自动 · 义项 ' + here + '/' + total : '❚❚ 取消自动';
+    btn.title = '点击暂停自动翻牌';
+  }
   function syncAutoUi() {
-    var chip = document.getElementById('soloAuto');
-    if (chip) {
-      chip.className = 'solo-auto' + (autoPaused ? ' paused' : '');
-      chip.textContent = autoPaused ? '⏸ 已暂停' : '▶ 自动 ' + ui.autoSec + 's';
+    var btn = document.getElementById('autoToggle');
+    if (btn) {
+      btn.classList.toggle('on', !!(ui.autoTurn && !autoPaused));
+      btn.classList.toggle('paused', !!(ui.autoTurn && autoPaused));
+      autoLabel(btn);
     }
     var rv = document.getElementById('reveal');
-    if (rv) rv.classList.toggle('auto-paused', !!autoPaused);
+    if (rv) rv.classList.toggle('auto-paused', !!(ui.autoTurn && autoPaused));
+  }
+  function toggleAuto() {
+    if (!ui.autoTurn) { ui.autoTurn = true; autoPaused = false; saveUI(); syncAutoSetting(); return; }
+    if (autoPaused) { autoPaused = false; saveUI(); syncAutoSetting(); return; }
+    ui.autoTurn = false; autoPaused = false; saveUI(); syncAutoSetting();
   }
 
+  /* 自动翻牌走"义项优先"：一个词有 3 个意思就连着翻 3 屏，再进下一个词，
+     这样学习时不会只看一个意思就把词跳过去 */
+  function autoAdvance() {
+    if (!solo.out) { soloNext(); return; }
+    var res = solo.out.results[solo.idx];
+    var senses = res ? sensesOf(res.card) : [];
+    if (senses.length > 1 && solo.rail && solo.rail.children.length > 1) {
+      var k = typeof solo.si === 'number' ? solo.si : 0;
+      var seen = railIndex(solo.rail);
+      if (seen > k) k = seen;
+      if (k < senses.length - 1) {
+        solo.si = k + 1;
+        railTo(solo.rail, solo.si);
+        scheduleAuto();
+        return;
+      }
+    }
+    soloNext();
+  }
   function scheduleAuto() {
     clearAuto();
     if (!autoActive() || autoPaused) { syncAutoUi(); return; }
@@ -1293,7 +1363,7 @@
     autoTimer = setTimeout(function () {
       autoTimer = null;
       if (!autoActive() || autoPaused) return;
-      soloNext();
+      autoAdvance();
     }, ui.autoSec * 1000);
   }
 
@@ -1378,7 +1448,10 @@
     rail.addEventListener('pointerup', endDrag);
     rail.addEventListener('pointercancel', endDrag);
     rail.addEventListener('pointerleave', endDrag);
-    rail.addEventListener('scroll', function () { syncSenseDots(rail); }, { passive: true });
+    rail.addEventListener('scroll', function () {
+      solo.si = railIndex(rail);
+      syncSenseDots(rail);
+    }, { passive: true });
   }
 
   /* 触摸「滑到头继续滑」：多义词滑过最后一张进下一个词，滑过第一张回上一个词；
@@ -2328,11 +2401,19 @@
       setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 500);
       toast('存档文件已下载');
     });
+    function importParts(st) {
+      var g = (st && st._given) || {};
+      var arr = ['收录 ' + Object.keys(st.own).length + ' 种'];
+      if (g.level) arr.push('等级 ' + st.level);
+      if (g.ink) arr.push('墨滴 ' + st.ink);
+      if (g.ticket) arr.push('抽卡券 ' + st.ticket);
+      return arr.join(' · ');
+    }
     function doImport(merge) {
       var box = document.getElementById('saveCode');
       try {
         var st = importSave(box ? box.value : '', merge);
-        toast((merge ? '已合并存档' : '已导入存档') + ' · 收录 ' + Object.keys(st.own).length + ' 种');
+        toast((merge ? '已合并存档' : '已导入存档') + ' · ' + importParts(st));
       } catch (e) {
         toast('存档读不出来：' + (e && e.message ? e.message : '格式不对'));
       }
@@ -2360,7 +2441,7 @@
       reader.onload = function () {
         try {
           var st = importSave(String(reader.result || ''), false);
-          toast('已从文件导入 · 收录 ' + Object.keys(st.own).length + ' 种');
+          toast('已从文件导入 · ' + importParts(st));
         } catch (e) { toast('文件读不出来：' + (e && e.message ? e.message : '格式不对')); }
       };
       reader.onerror = function () { toast('文件读取失败'); };
