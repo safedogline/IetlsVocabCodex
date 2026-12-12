@@ -1273,3 +1273,16 @@ body[data-theme="light"] .save-code,body[data-theme="paper"] .save-code{backgrou
 .chip-own.on{background:linear-gradient(180deg,var(--goldA),var(--goldB));color:var(--on-gold);border-color:transparent!important}
 .chip-own.on em{opacity:.75}
 .grid-empty{grid-column:1/-1;text-align:center;padding:56px 20px;color:var(--dim);font-size:.84rem;line-height:1.9}
+
+/* 设置：无尽自动翻牌（开关 + 秒数步进） */
+.set-inline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stepper-sm{gap:6px}
+.stepper-sm button{width:28px;height:28px;font-size:.9rem}
+.stepper-sm output{min-width:44px}
+/* 无尽自动翻牌：顶栏状态胶囊 + 暂停态 */
+.solo-auto{font-size:.72rem;letter-spacing:.08em;color:var(--gold2);border:1px solid rgba(211,173,95,.55);
+  border-radius:99px;padding:2px 9px;background:rgba(211,173,95,.12);white-space:nowrap}
+.solo-auto.paused{color:var(--dim);border-color:var(--line2);background:rgba(0,0,0,.18)}
+.reveal.auto-paused .solo-rail{transition:filter .25s}
+.reveal.auto-paused .solo-rail .rcard{filter:saturate(.82) brightness(.94)}
+.rcard.auto-card{cursor:pointer}

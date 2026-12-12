@@ -248,6 +248,18 @@ html.booting{overflow:hidden}
         <span class="set-label">卡牌例句</span>
         <label class="set-toggle"><input type="checkbox" id="exampleChip"> 在卡面显示例句</label>
       </div>
+      <div class="set-row" id="autoTurnRow">
+        <span class="set-label">无尽自动翻牌</span>
+        <div class="set-inline">
+          <label class="set-toggle"><input type="checkbox" id="autoTurnChip"> 开启</label>
+          <div class="stepper stepper-sm">
+            <button type="button" data-autosec="-1" aria-label="减少秒数">−</button>
+            <output id="autoSecOut">4s</output>
+            <button type="button" data-autosec="1" aria-label="增加秒数">+</button>
+          </div>
+        </div>
+        <p class="set-note">只在<b>无尽模式</b>生效：到点自动翻到下一张，像幻灯片一样一直看下去。看的时候点一下卡牌<b>暂停</b>，再点一下<b>继续</b>。</p>
+      </div>
       <div class="set-row">
         <span class="set-label">开包音效</span>
         <label class="set-toggle"><input type="checkbox" id="sfxChip"> 撕包、翻牌、出货音效</label>

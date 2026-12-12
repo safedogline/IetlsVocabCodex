@@ -1123,6 +1123,7 @@
       '<span class="solo-step">' + (endlessMode ? '无尽 · 第 ' + (i + 1) + ' 张' : (i + 1) + ' / ' + n) + '</span>' +
       (endlessMode ? '' : '<span class="solo-dots">' + dots + '</span>') +
       (senses.length > 1 ? '<span class="solo-senses" aria-hidden="true">' + sdots + '</span>' : '') +
+      (ui.autoTurn && endlessMode ? '<span class="solo-auto" id="soloAuto"></span>' : '') +
       '<span class="solo-rar" style="--rc:' + rc.color + '">' + (rc.short || c.r) + '</span>' +
       '</div>';
     revealEl.className = 'reveal solo';
@@ -1144,7 +1145,11 @@
       var holder = document.createElement('div');
       holder.innerHTML = senseCardHTML(c, s, si, res.isNew, 'solo');
       var card = holder.firstChild;
-      card.addEventListener('click', soloNext);
+      if (ui.autoTurn && endlessMode) card.classList.add('auto-card');
+      card.addEventListener('click', function () {
+        if (ui.autoTurn && endlessMode && solo.out) { setAutoPaused(!autoPaused); return; }
+        soloNext();
+      });
       var slide = document.createElement('div');
       slide.className = 'slide';
       slide.appendChild(card);
@@ -1224,10 +1229,59 @@
       if (btnPrev) btnPrev.onclick = prevSolo;
       document.getElementById('btnSkip').onclick = showSummary;
     }
+    scheduleAuto();
   }
 
   function soloNext() {
     advanceSolo();
+  }
+
+  /* ---------- 无尽模式自动翻牌（幻灯片式） ---------- */
+  var autoTimer = null;
+  var autoPaused = false;
+
+  function autoActive() {
+    return !!(ui.autoTurn && endlessMode && solo.out && !overlay.hidden);
+  }
+
+  function clearAuto() {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+  }
+
+  function syncAutoUi() {
+    var chip = document.getElementById('soloAuto');
+    if (chip) {
+      chip.className = 'solo-auto' + (autoPaused ? ' paused' : '');
+      chip.textContent = autoPaused ? '⏸ 已暂停' : '▶ 自动 ' + ui.autoSec + 's';
+    }
+    var rv = document.getElementById('reveal');
+    if (rv) rv.classList.toggle('auto-paused', !!autoPaused);
+  }
+
+  function scheduleAuto() {
+    clearAuto();
+    if (!autoActive() || autoPaused) { syncAutoUi(); return; }
+    syncAutoUi();
+    autoTimer = setTimeout(function () {
+      autoTimer = null;
+      if (!autoActive() || autoPaused) return;
+      soloNext();
+    }, ui.autoSec * 1000);
+  }
+
+  function setAutoPaused(v) {
+    autoPaused = !!v;
+    scheduleAuto();
+  }
+
+  function syncAutoSetting() {
+    var chip = document.getElementById('autoTurnChip');
+    if (chip) chip.checked = !!ui.autoTurn;
+    var out = document.getElementById('autoSecOut');
+    if (out) out.textContent = ui.autoSec + 's';
+    if (!autoActive()) { autoPaused = false; clearAuto(); }
+    else scheduleAuto();
+    syncAutoUi();
   }
 
   /* ---------- 义项横排的切换：不显示滚动条 ---------- */
@@ -1401,6 +1455,8 @@
   }
 
   function closeOverlay() {
+    clearAuto();
+    autoPaused = false;
     overlay.hidden = true;
     syncLock();
     revealWrap.hidden = true;
@@ -2078,7 +2134,7 @@
 
   /* ---------- 显示设置（字号 / 皮肤）：网页里和 exe 里都用同一套 ---------- */
   var UI_KEY = 'ielts-cards-ui';
-  var ui = { scale: 1, theme: 'light', glass: 0.86, example: true, cardSize: 1 };
+  var ui = { scale: 1, theme: 'light', glass: 0.86, example: true, cardSize: 1, autoTurn: false, autoSec: 4 };
   var THEMES = [['night', '夜馆', '#0b0d11'], ['light', '雪白', '#f7f3e9'], ['paper', '米纸', '#efe6d2']];
   function loadUI() {
     try {
@@ -2093,6 +2149,8 @@
       else if (raw && !raw.skin2) ui.skin2 = 1;
       if (raw && typeof raw.glass === 'number' && isFinite(raw.glass)) ui.glass = Math.min(1, Math.max(0, raw.glass));
       if (raw && typeof raw.example === 'boolean') ui.example = raw.example;
+      if (raw && typeof raw.autoTurn === 'boolean') ui.autoTurn = raw.autoTurn;
+      if (raw && typeof raw.autoSec === 'number' && isFinite(raw.autoSec)) ui.autoSec = Math.min(10, Math.max(2, Math.round(raw.autoSec)));
       if (raw && typeof raw.cardSize === 'number' && isFinite(raw.cardSize)) ui.cardSize = Math.min(1.6, Math.max(.7, raw.cardSize));
       if (ui.skin2 && !(raw && raw.skin2)) saveUI();   // 把一次性迁移落盘
     } catch (e) {}
@@ -2605,6 +2663,26 @@ function initShell() {
         if (lastDetail && !document.getElementById('view-detail').hidden) openDetail(lastDetail.c, lastDetail.si, { replace: true });
       });
     }
+    var autoChip = document.getElementById('autoTurnChip');
+    if (autoChip) {
+      autoChip.checked = !!ui.autoTurn;
+      autoChip.addEventListener('change', function () {
+        ui.autoTurn = !!autoChip.checked;
+        autoPaused = false;
+        saveUI();
+        syncAutoSetting();
+      });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-autosec]'), function (b) {
+      b.addEventListener('click', function () {
+        var d = Number(b.getAttribute('data-autosec')) || 0;
+        ui.autoSec = Math.min(10, Math.max(2, (ui.autoSec || 4) + d));
+        saveUI();
+        syncAutoSetting();
+      });
+    });
+    syncAutoSetting();
+
     var sfxChip = document.getElementById('sfxChip');
     if (sfxChip && window.FX) {
       sfxChip.checked = FX.soundOn();
